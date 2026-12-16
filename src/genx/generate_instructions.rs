@@ -3084,13 +3084,20 @@ fn add_end_of_turn_instructions(
     for side_ref in sides {
         let side = state.get_side(side_ref);
         let side_wish = side.wish;
+        let heal_blocked = side
+            .volatile_statuses
+            .contains(&PokemonVolatileStatus::HEALBLOCK);
         let active_pkmn = side.get_active();
 
         if side_wish.0 > 0 {
             let decrement_wish_instruction = Instruction::DecrementWish(DecrementWishInstruction {
                 side_ref: *side_ref,
             });
-            if side_wish.0 == 1 && 0 < active_pkmn.hp && active_pkmn.hp < active_pkmn.maxhp {
+            if side_wish.0 == 1
+                && !heal_blocked
+                && 0 < active_pkmn.hp
+                && active_pkmn.hp < active_pkmn.maxhp
+            {
                 #[cfg(not(feature = "gen4"))]
                 let heal_amount = cmp::min(active_pkmn.maxhp - active_pkmn.hp, side_wish.1);
 
@@ -10055,6 +10062,35 @@ mod tests {
     }
 
     #[test]
+    fn test_healblock_blocks_wish_and_still_decrements() {
+        let mut state = State::default();
+        state.side_one.wish = (1, 50);
+        state.side_one.get_active().hp = 50;
+        state
+            .side_one
+            .volatile_statuses
+            .insert(PokemonVolatileStatus::HEALBLOCK);
+
+        let mut incoming_instructions = StateInstructions::default();
+        add_end_of_turn_instructions(
+            &mut state,
+            &mut incoming_instructions,
+            &SideReference::SideOne,
+        );
+
+        let expected_instructions = StateInstructions {
+            percentage: 100.0,
+            instruction_list: vec![Instruction::DecrementWish(DecrementWishInstruction {
+                side_ref: SideReference::SideOne,
+            })],
+        };
+
+        assert_eq!(expected_instructions, incoming_instructions);
+        assert_eq!(state.side_one.get_active().hp, 50);
+        assert_eq!(state.side_one.wish, (0, 50));
+    }
+
+    #[test]
     fn test_leftovers_heals_at_end_of_turn() {
         let mut state = State::default();
         state.side_one.get_active().hp = 50;
@@ -10142,6 +10178,32 @@ mod tests {
         };
 
         assert_eq!(expected_instructions, incoming_instructions)
+    }
+
+    #[test]
+    fn test_healblock_blocks_leftovers() {
+        let mut state = State::default();
+        state.side_one.get_active().hp = 50;
+        state.side_one.get_active().item = Items::LEFTOVERS;
+        state
+            .side_one
+            .volatile_statuses
+            .insert(PokemonVolatileStatus::HEALBLOCK);
+
+        let mut incoming_instructions = StateInstructions::default();
+        add_end_of_turn_instructions(
+            &mut state,
+            &mut incoming_instructions,
+            &SideReference::SideOne,
+        );
+
+        let expected_instructions = StateInstructions {
+            percentage: 100.0,
+            instruction_list: vec![],
+        };
+
+        assert_eq!(expected_instructions, incoming_instructions);
+        assert_eq!(state.side_one.get_active().hp, 50);
     }
 
     #[test]
