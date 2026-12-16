@@ -10186,11 +10186,58 @@ mod tests {
             percentage: 100.0,
             instruction_list: vec![Instruction::Damage(DamageInstruction {
                 side_ref: SideReference::SideOne,
-                damage_amount: 6,
+                damage_amount: 12,
             })],
         };
 
         assert_eq!(expected_instructions, incoming_instructions)
+    }
+
+    #[test]
+    fn test_blacksludge_damages_at_full_hp_as_non_poison_type() {
+        let mut state = State::default();
+        state.side_one.get_active().hp = 100;
+        state.side_one.get_active().item = Items::BLACKSLUDGE;
+
+        let mut incoming_instructions = StateInstructions::default();
+        add_end_of_turn_instructions(
+            &mut state,
+            &mut incoming_instructions,
+            &SideReference::SideOne,
+        );
+
+        let expected_instructions = StateInstructions {
+            percentage: 100.0,
+            instruction_list: vec![Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideOne,
+                damage_amount: 12,
+            })],
+        };
+
+        assert_eq!(expected_instructions, incoming_instructions)
+    }
+
+    #[test]
+    fn test_blacksludge_damage_blocked_by_magic_guard() {
+        let mut state = State::default();
+        state.side_one.get_active().hp = 50;
+        state.side_one.get_active().item = Items::BLACKSLUDGE;
+        state.side_one.get_active().ability = Abilities::MAGICGUARD;
+
+        let mut incoming_instructions = StateInstructions::default();
+        add_end_of_turn_instructions(
+            &mut state,
+            &mut incoming_instructions,
+            &SideReference::SideOne,
+        );
+
+        let expected_instructions = StateInstructions {
+            percentage: 100.0,
+            instruction_list: vec![],
+        };
+
+        assert_eq!(expected_instructions, incoming_instructions);
+        assert_eq!(state.side_one.get_active().hp, 50);
     }
 
     #[test]
