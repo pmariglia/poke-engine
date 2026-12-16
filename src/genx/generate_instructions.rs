@@ -3631,6 +3631,7 @@ fn hit_with_damage_times(
             && defender_active.ability != Abilities::SHELLARMOR
         {
             regular_damage = (max_crit_damage as f32 * 0.925) as i16;
+            let applied = incoming_instructions.instruction_list.len();
             anger_point(
                 defender_side,
                 &attacking_side.get_other_side(),
@@ -3638,6 +3639,9 @@ fn hit_with_damage_times(
                 hit_count,
                 &mut incoming_instructions,
             );
+            // `state` already holds `incoming_instructions` and reverses them all at the end, so
+            // the boost must be applied too (the other branches are applied whole when run)
+            state.apply_instructions(&incoming_instructions.instruction_list[applied..].to_vec());
         } else {
             regular_damage = avg_damage_dealt;
         }
@@ -3834,6 +3838,10 @@ fn independent_kill_chance(
                 .max(0);
                 let after = (hp_left as i16 - dealt).max(0) as usize;
                 next_eaten[after] += eaten_chance * roll_chance;
+                // past the starting HP only the eaten chances are left (a heal took them there)
+                if *held_chance == 0.0 {
+                    continue;
+                }
                 match sitrus {
                     Some((at, heal)) if after > 0 && after as i16 <= at => {
                         next_eaten[after + heal as usize] += held_chance * roll_chance

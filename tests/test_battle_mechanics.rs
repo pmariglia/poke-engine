@@ -29118,6 +29118,43 @@ fn test_an_intimidate_wandering_spirit_takes_starts_for_its_new_holder() {
 }
 
 #[test]
+fn test_anger_point_after_a_guaranteed_crit_leaves_the_state_as_it_was() {
+    let mut state = State::default();
+    state.side_two.get_active().ability = Abilities::ANGERPOINT;
+    state.side_two.get_active().hp = 500;
+    state.side_two.get_active().maxhp = 500;
+    state
+        .side_one
+        .get_active()
+        .replace_move(PokemonMoveIndex::M0, Choices::FLOWERTRICK);
+    let before = state.serialize();
+    for branch_on_damage in [false, true] {
+        generate_instructions_from_move_pair(
+            &mut state,
+            &MoveChoice::Move(PokemonMoveIndex::M0),
+            &MoveChoice::None,
+            branch_on_damage,
+        );
+        assert_eq!(before, state.serialize());
+    }
+}
+
+#[test]
+fn test_a_sitrus_berry_still_held_below_half_hp_between_hits() {
+    // Primarina at 70 of 187 HP still holds its Sitrus Berry; Mega Heracross's Pin Missile hits 5
+    // times, so the berry can heal it past where it started and a later hit leave it at half again
+    let mut state = State::deserialize("GLISCOR,50,GROUND,FLYING,GROUND,FLYING,0,177,POISONHEAL,POISONHEAL,TOXICORB,CAREFUL,27;0;3;0;21;15,115,148,58,127,130,TOXIC,0,0,42.5,THROATCHOP;false;16,SUBSTITUTE;false;12,STEALTHROCK;false;20,EARTHQUAKE;false;12,false,false,TYPELESS,NONE=MEOWSCARADA,50,GRASS,DARK,GRASS,DARK,153,153,PROTEAN,PROTEAN,CHOICESCARF,JOLLY,2;32;0;0;0;32,162,90,90,90,192,NONE,0,0,31.2,TRIPLEAXEL;false;12,FLOWERTRICK;false;12,UTURN;false;20,KNOCKOFF;false;20,false,false,TYPELESS,NONE=HERACROSS,50,BUG,FIGHTING,BUG,FIGHTING,157,157,MOXIE,MOXIE,HERACRONITE,ADAMANT,2;32;0;0;0;32,194,95,54,115,137,NONE,0,0,54,CLOSECOMBAT;false;8,BULLETSEED;false;20,ROCKBLAST;false;12,PINMISSILE;false;20,false,false,TYPELESS,NONE=NONE,100,NORMAL,TYPELESS,NORMAL,TYPELESS,0,100,NONE,NONE,NONE,SERIOUS,11;11;11;11;11;11,100,100,100,100,100,NONE,0,0,1,NONE;false;32,NONE;false;32,NONE;false;32,NONE;false;32,false,false,NORMAL,NONE=NONE,100,NORMAL,TYPELESS,NORMAL,TYPELESS,0,100,NONE,NONE,NONE,SERIOUS,11;11;11;11;11;11,100,100,100,100,100,NONE,0,0,1,NONE;false;32,NONE;false;32,NONE;false;32,NONE;false;32,false,false,NORMAL,NONE=NONE,100,NORMAL,TYPELESS,NORMAL,TYPELESS,0,100,NONE,NONE,NONE,SERIOUS,11;11;11;11;11;11,100,100,100,100,100,NONE,0,0,1,NONE;false;32,NONE;false;32,NONE;false;32,NONE;false;32,false,false,NORMAL,NONE=2=0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0==0;0;0;0;0;0;0;0=44=0=0=0=0=0=0=0=0=0=0=0=false=NONE=false=false=false=switch:0=false/GARCHOMP,50,DRAGON,GROUND,DRAGON,GROUND,185,185,ROUGHSKIN,ROUGHSKIN,FOCUSSASH,JOLLY,2;32;0;0;0;32,182,115,90,105,169,NONE,0,0,95,STEALTHROCK;false;20,POISONJAB;false;20,EARTHQUAKE;false;12,DRACOMETEOR;false;8,false,false,TYPELESS,NONE=STARMIE,50,WATER,PSYCHIC,WATER,PSYCHIC,137,137,NATURALCURE,NATURALCURE,STARMINITE,JOLLY,2;32;0;0;0;32,127,105,108,105,183,NONE,0,0,80,AQUAJET;false;20,ICESPINNER;false;16,LIQUIDATION;false;12,FLIPTURN;false;20,false,false,TYPELESS,NONE=PRIMARINA,50,WATER,FAIRY,WATER,FAIRY,70,187,TORRENT,TORRENT,SITRUSBERRY,MODEST,32;0;0;14;20;0,84,94,176,156,80,NONE,0,0,44,AQUAJET;false;20,SPARKLINGARIA;false;12,ENCORE;false;8,MOONBLAST;false;16,false,false,TYPELESS,NONE=NONE,100,NORMAL,TYPELESS,NORMAL,TYPELESS,0,100,NONE,NONE,NONE,SERIOUS,11;11;11;11;11;11,100,100,100,100,100,NONE,0,0,1,NONE;false;32,NONE;false;32,NONE;false;32,NONE;false;32,false,false,NORMAL,NONE=NONE,100,NORMAL,TYPELESS,NORMAL,TYPELESS,0,100,NONE,NONE,NONE,SERIOUS,11;11;11;11;11;11,100,100,100,100,100,NONE,0,0,1,NONE;false;32,NONE;false;32,NONE;false;32,NONE;false;32,false,false,NORMAL,NONE=NONE,100,NORMAL,TYPELESS,NORMAL,TYPELESS,0,100,NONE,NONE,NONE,SERIOUS,11;11;11;11;11;11,100,100,100,100,100,NONE,0,0,1,NONE;false;32,NONE;false;32,NONE;false;32,NONE;false;32,false,false,NORMAL,NONE=2=0;0;0;0;0;0;0;0;0;0;0;0;0;1;0;0;0;0;0==0;0;0;0;0;0;0;0=0=0=0=2=2=0=0=0=0=0=0=0=false=NONE=false=false=false=switch:0=false/NONE;0/NONE;0/false;0/false");
+    let vec_of_instructions = generate_instructions_from_move_pair(
+        &mut state,
+        &MoveChoice::MoveMega(PokemonMoveIndex::M3),
+        &MoveChoice::Move(PokemonMoveIndex::M2),
+        true,
+    );
+    let total: f32 = vec_of_instructions.iter().map(|b| b.percentage).sum();
+    assert!((total - 100.0).abs() < 0.01, "{}", total);
+}
+
+#[test]
 fn test_a_sitrus_berry_eaten_between_two_hits_saves_its_holder() {
     // each of Double Kick's hits takes 51 or more of 100 HP; the Sitrus Berry eaten after the
     // first keeps the second from knocking out
