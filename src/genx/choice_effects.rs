@@ -17,16 +17,61 @@ use crate::instruction::{
     ApplyVolatileStatusInstruction, BoostInstruction, ChangeAbilityInstruction,
     ChangeItemInstruction, ChangeSideConditionInstruction, ChangeStatusInstruction,
     ChangeSubsituteHealthInstruction, ChangeTerrain, ChangeType, ChangeWeather,
-    ChangeWishInstruction, DamageInstruction, HealInstruction, Instruction,
+    ChangeWishInstruction, DamageInstruction, EnableMoveInstruction, HealInstruction, Instruction,
     RemoveVolatileStatusInstruction, SetFutureSightInstruction, SetSleepTurnsInstruction,
     StateInstructions, ToggleTrickRoomInstruction,
 };
 use crate::pokemon::PokemonName;
 use crate::state::{
-    pokemon_index_iter, LastUsedMove, Pokemon, PokemonBoostableStat, PokemonSideCondition,
+    pokemon_index_iter, LastUsedMove, Pokemon, PokemonBoostableStat, PokemonMoveIndex, PokemonSideCondition,
     PokemonStatus, PokemonType, Side, SideReference, State,
 };
 use std::cmp;
+
+fn is_choice_item(item: Items) -> bool {
+    matches!(
+        item,
+        Items::CHOICEBAND | Items::CHOICESPECS | Items::CHOICESCARF
+    )
+}
+
+/// A Pokémon locked by its Choice item is free once the item has left it for one that is not a Choice item
+/// (Showdown drops the lock then): the moves the lock disabled come back. The engine keeps no other record of
+/// the lock than the disabled moves, so with Disable on the side, where a move may be disabled for that
+/// instead, nothing is re-enabled.
+fn release_choice_lock(
+    side: &mut Side,
+    side_ref: SideReference,
+    lost: Items,
+    instructions: &mut StateInstructions,
+) {
+    let active = side.get_active();
+    if !is_choice_item(lost)
+        || is_choice_item(active.item)
+        || side
+            .volatile_statuses
+            .contains(&PokemonVolatileStatus::DISABLE)
+    {
+        return;
+    }
+    let active = side.get_active();
+    for (move_index, m) in [
+        (PokemonMoveIndex::M0, &mut active.moves.m0),
+        (PokemonMoveIndex::M1, &mut active.moves.m1),
+        (PokemonMoveIndex::M2, &mut active.moves.m2),
+        (PokemonMoveIndex::M3, &mut active.moves.m3),
+    ] {
+        if m.disabled {
+            m.disabled = false;
+            instructions
+                .instruction_list
+                .push(Instruction::EnableMove(EnableMoveInstruction {
+                    side_ref,
+                    move_index,
+                }));
+        }
+    }
+}
 
 const CHOICE_THAWS_USER: [Choices; 10] = [
     Choices::FLAMEWHEEL,
@@ -997,7 +1042,14 @@ pub fn choice_after_damage_hit(
                     item_change: Items::NONE as i16 - defender_active.item as i16,
                 });
                 instructions.instruction_list.push(instruction);
+                let lost = defender_active.item;
                 defender_active.item = Items::NONE;
+                release_choice_lock(
+                    defending_side,
+                    attacking_side_ref.get_other_side(),
+                    lost,
+                    instructions,
+                );
             }
         }
         Choices::THIEF | Choices::COVET => {
@@ -1923,6 +1975,18 @@ pub fn choice_special_effect(
             instructions
                 .instruction_list
                 .push(change_defender_item_instruction);
+            release_choice_lock(
+                attacking_side,
+                *attacking_side_ref,
+                attacker_item,
+                instructions,
+            );
+            release_choice_lock(
+                defending_side,
+                attacking_side_ref.get_other_side(),
+                defender_item,
+                instructions,
+            );
         }
         Choices::SUNNYDAY => {
             let turns = weather_turns(

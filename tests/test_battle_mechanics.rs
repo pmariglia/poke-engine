@@ -14465,6 +14465,96 @@ fn test_trick() {
 }
 
 #[test]
+fn test_trick_away_a_choice_item_frees_the_user() {
+    // Locked by its Choice Scarf into Trick (the lock disables its other moves), the user is free once the
+    // Scarf is gone, as in Showdown; the target, moving after it with the Scarf, is locked into its move.
+    let mut state = State::default();
+    state.side_one.get_active().item = Items::CHOICESCARF;
+    state.side_two.get_active().item = Items::EXPERTBELT;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::TRICK,
+        Choices::SPLASH,
+    );
+
+    let list = &vec_of_instructions[0].instruction_list;
+    for index in [PokemonMoveIndex::M1, PokemonMoveIndex::M2, PokemonMoveIndex::M3] {
+        let disabled = list.iter().position(|i| {
+            *i == Instruction::DisableMove(DisableMoveInstruction {
+                side_ref: SideReference::SideOne,
+                move_index: index,
+            })
+        });
+        let enabled = list.iter().position(|i| {
+            *i == Instruction::EnableMove(EnableMoveInstruction {
+                side_ref: SideReference::SideOne,
+                move_index: index,
+            })
+        });
+        assert!(disabled.is_some() && enabled.is_some() && disabled < enabled, "{:?}", list);
+    }
+    assert!(list.iter().any(|i| matches!(
+        i,
+        Instruction::DisableMove(DisableMoveInstruction {
+            side_ref: SideReference::SideTwo,
+            ..
+        })
+    )));
+}
+
+#[test]
+fn test_trick_one_choice_item_for_another_keeps_the_lock() {
+    let mut state = State::default();
+    state.side_one.get_active().item = Items::CHOICESCARF;
+    state.side_two.get_active().item = Items::CHOICESPECS;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::TRICK,
+        Choices::SPLASH,
+    );
+
+    let list = &vec_of_instructions[0].instruction_list;
+    assert!(
+        !list.iter().any(|i| matches!(i, Instruction::EnableMove(_))),
+        "{:?}",
+        list
+    );
+}
+
+#[test]
+fn test_knockoff_on_a_choice_locked_pokemon_frees_it() {
+    let mut state = State::default();
+    state.side_two.get_active().item = Items::CHOICEBAND;
+    state.side_two.get_active().moves[&PokemonMoveIndex::M1].disabled = true;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::KNOCKOFF,
+        Choices::SPLASH,
+    );
+
+    for branch in &vec_of_instructions {
+        let list = &branch.instruction_list;
+        let removed = list.iter().any(|i| {
+            *i == Instruction::ChangeItem(ChangeItemInstruction {
+                side_ref: SideReference::SideTwo,
+                item_change: Items::NONE as i16 - Items::CHOICEBAND as i16,
+            })
+        });
+        let freed = list.iter().any(|i| {
+            *i == Instruction::EnableMove(EnableMoveInstruction {
+                side_ref: SideReference::SideTwo,
+                move_index: PokemonMoveIndex::M1,
+            })
+        });
+        assert_eq!(removed, freed, "{:?}", list);
+    }
+    assert!(vec_of_instructions.iter().any(|b| b.instruction_list.iter().any(|i| matches!(i, Instruction::EnableMove(_)))));
+}
+
+#[test]
 fn test_trick_fails_versus_arceus_with_plate() {
     let mut state = State::default();
     state.side_one.get_active().item = Items::SILVERPOWDER;
