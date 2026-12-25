@@ -5,8 +5,8 @@ use poke_engine::engine::generate_instructions::generate_instructions_from_move_
 use poke_engine::engine::state::{MoveChoice, PokemonVolatileStatus, Weather};
 use poke_engine::instruction::{
     ChangeDamageDealtDamageInstruction, ChangeDamageDealtMoveCategoryInstruction,
-    DamageInstruction, Instruction, RemoveVolatileStatusInstruction, StateInstructions,
-    ToggleDamageDealtHitSubstituteInstruction,
+    DamageInstruction, HealInstruction, Instruction, RemoveVolatileStatusInstruction,
+    StateInstructions, ToggleDamageDealtHitSubstituteInstruction,
 };
 use poke_engine::state::{PokemonMoveIndex, PokemonType, SideReference, State};
 
@@ -51,6 +51,10 @@ fn test_previous_damage_dealt_resets_and_then_goes_to_a_new_value() {
                 side_ref: SideReference::SideTwo,
                 damage_amount: 96,
             }),
+            Instruction::ChangeDamageDealtDamage(ChangeDamageDealtDamageInstruction {
+                side_ref: SideReference::SideOne,
+                damage_change: 96,
+            }),
         ],
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
@@ -91,6 +95,10 @@ fn test_counter_after_physical_hit() {
             Instruction::Damage(DamageInstruction {
                 side_ref: SideReference::SideTwo,
                 damage_amount: 96,
+            }),
+            Instruction::ChangeDamageDealtDamage(ChangeDamageDealtDamageInstruction {
+                side_ref: SideReference::SideOne,
+                damage_change: 96,
             }),
         ],
     }];
@@ -255,6 +263,10 @@ fn test_metalburst_after_physical_move() {
                 side_ref: SideReference::SideTwo,
                 damage_amount: 72,
             }),
+            Instruction::ChangeDamageDealtDamage(ChangeDamageDealtDamageInstruction {
+                side_ref: SideReference::SideOne,
+                damage_change: 72,
+            }),
         ],
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
@@ -295,6 +307,10 @@ fn test_comeuppance_after_physical_move() {
             Instruction::Damage(DamageInstruction {
                 side_ref: SideReference::SideTwo,
                 damage_amount: 72,
+            }),
+            Instruction::ChangeDamageDealtDamage(ChangeDamageDealtDamageInstruction {
+                side_ref: SideReference::SideOne,
+                damage_change: 72,
             }),
         ],
     }];
@@ -341,6 +357,10 @@ fn test_metalburst_after_special_move() {
             Instruction::Damage(DamageInstruction {
                 side_ref: SideReference::SideTwo,
                 damage_amount: 48,
+            }),
+            Instruction::ChangeDamageDealtDamage(ChangeDamageDealtDamageInstruction {
+                side_ref: SideReference::SideOne,
+                damage_change: 48,
             }),
         ],
     }];
@@ -548,6 +568,15 @@ fn test_mirrorcoat_after_special_hit() {
                 side_ref: SideReference::SideTwo,
                 damage_amount: 64,
             }),
+            Instruction::ChangeDamageDealtDamage(ChangeDamageDealtDamageInstruction {
+                side_ref: SideReference::SideOne,
+                damage_change: 64,
+            }),
+            Instruction::ChangeDamageDealtMoveCatagory(ChangeDamageDealtMoveCategoryInstruction {
+                side_ref: SideReference::SideOne,
+                move_category: MoveCategory::Special,
+                previous_move_category: MoveCategory::Physical,
+            }),
         ],
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
@@ -722,4 +751,36 @@ fn test_focuspunch_after_status_move() {
         ],
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[test]
+fn test_mirrorcoat_with_life_orb_takes_recoil() {
+    let mut state = State::default();
+    state.use_damage_dealt = true;
+    state.side_one.get_active().item = poke_engine::engine::items::Items::LIFEORB;
+    state
+        .side_one
+        .get_active()
+        .replace_move(PokemonMoveIndex::M0, Choices::MIRRORCOAT);
+    state
+        .side_two
+        .get_active()
+        .replace_move(PokemonMoveIndex::M0, Choices::WATERGUN);
+
+    let vec_of_instructions = generate_instructions_from_move_pair(
+        &mut state,
+        &MoveChoice::Move(PokemonMoveIndex::M0),
+        &MoveChoice::Move(PokemonMoveIndex::M0),
+        false,
+    );
+    let recoil = vec_of_instructions[0].instruction_list.iter().any(|i| {
+        matches!(
+            i,
+            Instruction::Heal(HealInstruction {
+                side_ref: SideReference::SideOne,
+                heal_amount,
+            }) if *heal_amount < 0
+        )
+    });
+    assert!(recoil, "{:?}", vec_of_instructions);
 }

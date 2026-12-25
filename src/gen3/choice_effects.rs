@@ -56,6 +56,7 @@ pub fn modify_choice(
                         special_defense: 0,
                         speed: 0,
                         accuracy: 0,
+                        evasion: 0,
                     },
                 });
             }
@@ -211,8 +212,7 @@ pub fn choice_after_damage_hit(
             {
                 let instruction = Instruction::ChangeItem(ChangeItemInstruction {
                     side_ref: attacking_side_ref.get_other_side(),
-                    current_item: defender_active.item,
-                    new_item: Items::NONE,
+                    item_change: Items::NONE as i16 - defender_active.item as i16,
                 });
                 instructions.instruction_list.push(instruction);
                 defender_active.item = Items::NONE;
@@ -230,16 +230,14 @@ pub fn choice_after_damage_hit(
 
                 let instruction = Instruction::ChangeItem(ChangeItemInstruction {
                     side_ref: attacking_side_ref.get_other_side(),
-                    current_item: defender_item,
-                    new_item: Items::NONE,
+                    item_change: Items::NONE as i16 - defender_item as i16,
                 });
                 instructions.instruction_list.push(instruction);
                 defender_active.item = Items::NONE;
 
                 let instruction = Instruction::ChangeItem(ChangeItemInstruction {
                     side_ref: *attacking_side_ref,
-                    current_item: Items::NONE,
-                    new_item: defender_item,
+                    item_change: defender_item as i16 - Items::NONE as i16,
                 });
                 instructions.instruction_list.push(instruction);
                 attacker_active.item = defender_item;
@@ -654,13 +652,11 @@ pub fn choice_special_effect(
             }
             let change_attacker_item_instruction = Instruction::ChangeItem(ChangeItemInstruction {
                 side_ref: *attacking_side_ref,
-                current_item: attacker_item,
-                new_item: defender_item,
+                item_change: defender_item as i16 - attacker_item as i16,
             });
             let change_defender_item_instruction = Instruction::ChangeItem(ChangeItemInstruction {
                 side_ref: attacking_side_ref.get_other_side(),
-                current_item: defender_item,
-                new_item: attacker_item,
+                item_change: attacker_item as i16 - defender_item as i16,
             });
             attacker.item = defender_item;
             defender.item = attacker_item;

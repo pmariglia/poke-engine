@@ -181,6 +181,8 @@ define_enum_with_from_str! {
         UPROAR,
         YAWN,
         TRAPPED,
+        // a counter, kept in the volatile status durations, of the hits taken since switching in
+        TIMESATTACKED,
     },
     default = NONE
 }

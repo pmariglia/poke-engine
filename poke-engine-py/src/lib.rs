@@ -278,7 +278,7 @@ impl PySide {
         active_index="0".to_string(),
         baton_passing=false,
         shed_tailing=false,
-        volatile_status_durations=PyVolatileStatusDurations::new(0, 0, 0, 0, 0, 0),
+        volatile_status_durations=PyVolatileStatusDurations::new(0, 0, 0, 0, 0, 0, 0, 0),
         wish=(0, 0),
         future_sight=(0, "0".to_string()),
         force_switch=false,
@@ -372,6 +372,8 @@ pub struct PyVolatileStatusDurations {
     pub slowstart: i8,
     pub taunt: i8,
     pub yawn: i8,
+    pub disable: i8,
+    pub times_attacked: i8,
 }
 
 impl From<VolatileStatusDurations> for PyVolatileStatusDurations {
@@ -383,6 +385,8 @@ impl From<VolatileStatusDurations> for PyVolatileStatusDurations {
             slowstart: other.slowstart,
             taunt: other.taunt,
             yawn: other.yawn,
+            disable: other.disable,
+            times_attacked: other.times_attacked,
         }
     }
 }
@@ -396,6 +400,8 @@ impl Into<VolatileStatusDurations> for PyVolatileStatusDurations {
             slowstart: self.slowstart,
             taunt: self.taunt,
             yawn: self.yawn,
+            disable: self.disable,
+            times_attacked: self.times_attacked,
         }
     }
 }
@@ -410,6 +416,8 @@ impl PyVolatileStatusDurations {
         slowstart=0,
         taunt=0,
         yawn=0,
+        disable=0,
+        times_attacked=0,
     ))]
     fn new(
         confusion: i8,
@@ -418,6 +426,8 @@ impl PyVolatileStatusDurations {
         slowstart: i8,
         taunt: i8,
         yawn: i8,
+        disable: i8,
+        times_attacked: i8,
     ) -> PyVolatileStatusDurations {
         PyVolatileStatusDurations {
             confusion,
@@ -426,6 +436,8 @@ impl PyVolatileStatusDurations {
             slowstart,
             taunt,
             yawn,
+            disable,
+            times_attacked,
         }
     }
 }
@@ -606,6 +618,7 @@ pub struct PyPokemon {
     pub mega_evolved: bool,
     pub terastallized: bool,
     pub tera_type: String,
+    pub eaten_berry: String,
     pub moves: Vec<PyMove>,
 }
 
@@ -645,6 +658,7 @@ impl From<Pokemon> for PyPokemon {
             mega_evolved: other.mega_evolved,
             terastallized: other.terastallized,
             tera_type: other.tera_type.to_string(),
+            eaten_berry: other.eaten_berry.to_string(),
             moves: other
                 .moves
                 .into_iter()
@@ -692,6 +706,7 @@ impl Into<Pokemon> for PyPokemon {
             mega_evolved: self.mega_evolved,
             terastallized: self.terastallized,
             tera_type: PokemonType::from_str(&self.tera_type).unwrap(),
+            eaten_berry: Items::from_str(&self.eaten_berry).unwrap(),
             moves: PokemonMoves {
                 m0: moves_vec[0].clone().into(),
                 m1: moves_vec[1].clone().into(),
@@ -730,6 +745,7 @@ impl PyPokemon {
         mega_evolved=false,
         terastallized=false,
         tera_type="typeless".to_string(),
+        eaten_berry="none".to_string(),
     ))]
     fn new(
         id: String,
@@ -756,6 +772,7 @@ impl PyPokemon {
         mega_evolved: bool,
         terastallized: bool,
         tera_type: String,
+        eaten_berry: String,
     ) -> Self {
         if base_ability == "" {
             base_ability = ability.clone();
@@ -784,6 +801,7 @@ impl PyPokemon {
             mega_evolved,
             terastallized,
             tera_type,
+            eaten_berry,
             moves,
         }
     }

@@ -1,4 +1,4 @@
-use super::abilities::{ignores_target_ability, Abilities};
+use super::abilities::{ignores_target_ability, Abilities, PARENTAL_BOND_MULTIPLIER};
 use super::state::{PokemonVolatileStatus, Terrain, Weather};
 use crate::choices::{Choice, MoveCategory};
 use crate::choices::{Choices, MOVES};
@@ -296,12 +296,9 @@ fn volatile_status_modifier(choice: &Choice, attacking_side: &Side, defending_si
     if def.contains(&PokemonVolatileStatus::TARSHOT) && choice.move_type == PokemonType::FIRE {
         modifier *= 2.0;
     }
-    if def.contains(&PokemonVolatileStatus::PHANTOMFORCE)
-        || def.contains(&PokemonVolatileStatus::SHADOWFORCE)
-        || def.contains(&PokemonVolatileStatus::BOUNCE)
-        || def.contains(&PokemonVolatileStatus::DIG)
-        || def.contains(&PokemonVolatileStatus::DIVE)
-        || def.contains(&PokemonVolatileStatus::FLY)
+    if defending_side.active_is_semi_invulnerable()
+        && attacking_side.get_active_immutable().ability != Abilities::NOGUARD
+        && defending_side.get_active_immutable().ability != Abilities::NOGUARD
     {
         return 0.0;
     }
@@ -322,6 +319,20 @@ fn volatile_status_modifier(choice: &Choice, attacking_side: &Side, defending_si
     }
 
     modifier
+}
+
+/// The move's type effectiveness against the defender, as the damage is calculated (Scrappy,
+/// Roost and the like included)
+pub fn effectiveness_of_hit(
+    defending_side: &Side,
+    defender: &Pokemon,
+    attacker: &Pokemon,
+    choice: &Choice,
+) -> f32 {
+    _type_effectiveness_modifier(
+        &choice.move_type,
+        &get_defending_types(defending_side, defender, attacker, choice),
+    )
 }
 
 fn get_defending_types(
@@ -597,11 +608,45 @@ fn common_pkmn_damage_calc(
     damage_modifier *= burn_modifier(&choice, &attacker);
     damage_modifier *= volatile_status_modifier(&choice, attacking_side, defending_side);
     damage_modifier *= terrain_modifier(terrain, attacker, defender, &choice);
+    // Parental Bond scales the damage after the base formula's +2, not the base power
+    if choice.hits_twice {
+        damage_modifier *= PARENTAL_BOND_MULTIPLIER / 2.0;
+    }
 
     damage = damage * damage_modifier;
     crit_damage = crit_damage * damage_modifier;
 
     (damage, crit_damage)
+}
+
+/// The defender's abilities that scale the final damage, crits' too (Showdown's
+/// onSourceModifyDamage): scaling the base power instead would leave the formula's +2 whole
+fn defender_ability_damage_modifier(
+    attacker: &Pokemon,
+    defender: &Pokemon,
+    choice: &Choice,
+) -> f32 {
+    if ignores_target_ability(attacker, choice, &defender.ability) {
+        return 1.0;
+    }
+    let super_effective = type_effectiveness_modifier(&choice.move_type, defender) > 1.0;
+    match defender.ability {
+        Abilities::MULTISCALE | Abilities::SHADOWSHIELD if defender.hp == defender.maxhp => 0.5,
+        Abilities::FILTER | Abilities::SOLIDROCK | Abilities::PRISMARMOR if super_effective => 0.75,
+        Abilities::ICESCALES if choice.category == MoveCategory::Special => 0.5,
+        Abilities::PUNKROCK if choice.flags.sound => 0.5,
+        Abilities::AURAGUARD if choice.flags.contact => 0.5,
+        Abilities::FLUFFY => {
+            let contact = if choice.flags.contact { 0.5 } else { 1.0 };
+            let fire = if choice.move_type == PokemonType::FIRE {
+                2.0
+            } else {
+                1.0
+            };
+            contact * fire
+        }
+        _ => 1.0,
+    }
 }
 
 // This is a basic damage calculation function that assumes special effects/modifiers
@@ -666,6 +711,10 @@ pub fn calculate_damage(
             damage *= 0.5
         }
     }
+
+    let defender_modifier = defender_ability_damage_modifier(attacker, defender, choice);
+    damage *= defender_modifier;
+    crit_damage *= defender_modifier;
 
     crit_damage *= CRIT_MULTIPLIER;
     if attacker.ability == Abilities::SNIPER {

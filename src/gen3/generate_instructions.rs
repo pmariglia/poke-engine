@@ -511,15 +511,13 @@ fn get_instructions_from_status_effects(
         target_pkmn.item = Items::NONE;
         Instruction::ChangeItem(ChangeItemInstruction {
             side_ref: target_side_ref,
-            current_item: Items::LUMBERRY,
-            new_item: Items::NONE,
+            item_change: Items::NONE as i16 - Items::LUMBERRY as i16,
         })
     } else if target_pkmn.item == Items::CHESTOBERRY && status.status == PokemonStatus::SLEEP {
         target_pkmn.item = Items::NONE;
         Instruction::ChangeItem(ChangeItemInstruction {
             side_ref: target_side_ref,
-            current_item: Items::CHESTOBERRY,
-            new_item: Items::NONE,
+            item_change: Items::NONE as i16 - Items::CHESTOBERRY as i16,
         })
     } else {
         let old_status = target_pkmn.status;
@@ -736,8 +734,7 @@ fn get_instructions_from_secondaries(
                             .instruction_list
                             .push(Instruction::ChangeItem(ChangeItemInstruction {
                                 side_ref: secondary_target_side_ref,
-                                current_item: target_pkmn.item.clone(),
-                                new_item: Items::NONE,
+                                item_change: Items::NONE as i16 - target_pkmn.item.clone() as i16,
                             }));
                         target_pkmn.item = Items::NONE;
                     }

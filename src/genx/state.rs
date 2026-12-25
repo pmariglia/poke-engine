@@ -30,7 +30,7 @@ fn stat_points_to_effective_ev(stat_points: u16) -> u16 {
     }
 }
 
-fn multiply_boost(boost_num: i8, stat_value: i16) -> i16 {
+pub fn multiply_boost(boost_num: i8, stat_value: i16) -> i16 {
     match boost_num {
         -6 => stat_value * 2 / 8,
         -5 => stat_value * 2 / 7,
@@ -265,6 +265,10 @@ define_enum_with_from_str! {
         UPROAR,
         YAWN,
         TRAPPED,
+        TRANSFORM,
+        CUDCHEW,
+        // a counter, kept in the volatile status durations, of the hits taken since switching in
+        TIMESATTACKED,
     },
     default = NONE
 }
@@ -494,6 +498,7 @@ impl Pokemon {
         last_used_move: &LastUsedMove,
         encored: bool,
         taunted: bool,
+        throat_chopped: bool,
         can_tera: bool,
         side_can_mega: bool,
     ) {
@@ -519,6 +524,15 @@ impl Pokemon {
                 }
                 if (self.item == Items::ASSAULTVEST || taunted)
                     && self.moves[&iter.pokemon_move_index].choice.category == MoveCategory::Status
+                {
+                    continue;
+                }
+                if throat_chopped && self.moves[&iter.pokemon_move_index].choice.flags.sound {
+                    continue;
+                }
+                // Belch needs a Berry eaten this battle
+                if self.moves[&iter.pokemon_move_index].id == Choices::BELCH
+                    && self.eaten_berry == Items::NONE
                 {
                     continue;
                 }
@@ -731,15 +745,22 @@ impl Pokemon {
         true
     }
 
+    /// `ability_ignored`: the user's Mold Breaker (or the like) ignores this Pokemon's ability
     pub fn volatile_status_can_be_applied(
         &self,
         volatile_status: &PokemonVolatileStatus,
         active_volatiles: &VolatileStatusBitset,
         first_move: bool,
+        ability_ignored: bool,
     ) -> bool {
         if active_volatiles.contains(volatile_status) || self.hp == 0 {
             return false;
         }
+        let ability = if ability_ignored {
+            Abilities::NONE
+        } else {
+            self.ability
+        };
         match volatile_status {
             PokemonVolatileStatus::LEECHSEED => {
                 if self.has_type(&PokemonType::GRASS)
@@ -763,18 +784,25 @@ impl Pokemon {
             }
             PokemonVolatileStatus::SUBSTITUTE => self.hp > self.maxhp / 4,
             PokemonVolatileStatus::FLINCH => {
-                if !first_move || [Abilities::INNERFOCUS].contains(&self.ability) {
+                if !first_move || ability == Abilities::INNERFOCUS {
                     return false;
                 }
                 true
             }
             PokemonVolatileStatus::PROTECT => first_move,
             PokemonVolatileStatus::TAUNT
+                if cfg!(not(any(feature = "gen4", feature = "gen5")))
+                    && ability == Abilities::OBLIVIOUS =>
+            {
+                false
+            }
+            PokemonVolatileStatus::ATTRACT if ability == Abilities::OBLIVIOUS => false,
+            PokemonVolatileStatus::TAUNT
             | PokemonVolatileStatus::TORMENT
             | PokemonVolatileStatus::ENCORE
             | PokemonVolatileStatus::DISABLE
             | PokemonVolatileStatus::HEALBLOCK
-            | PokemonVolatileStatus::ATTRACT => self.ability != Abilities::AROMAVEIL,
+            | PokemonVolatileStatus::ATTRACT => ability != Abilities::AROMAVEIL,
             _ => true,
         }
     }
@@ -819,6 +847,18 @@ const ALL_POKEMON_INDICES: [PokemonIndex; 6] = [
 ];
 
 impl Side {
+    /// Whether the active Pokemon is out of reach in the middle of a two-turn move (Fly, Dig,
+    /// Phantom Force...): moves aimed at it fail unless either side has No Guard
+    pub fn active_is_semi_invulnerable(&self) -> bool {
+        let volatiles = &self.volatile_statuses;
+        volatiles.contains(&PokemonVolatileStatus::PHANTOMFORCE)
+            || volatiles.contains(&PokemonVolatileStatus::SHADOWFORCE)
+            || volatiles.contains(&PokemonVolatileStatus::BOUNCE)
+            || volatiles.contains(&PokemonVolatileStatus::DIG)
+            || volatiles.contains(&PokemonVolatileStatus::DIVE)
+            || volatiles.contains(&PokemonVolatileStatus::FLY)
+    }
+
     // generates BSS team preview options
     // BSS is a 6v6 game at team preview, but only 3v3 in battle.
     // This should generate all 60 options for both sides using MoveChoice::TeamPreview.
@@ -1208,11 +1248,16 @@ impl State {
                 .side_one
                 .volatile_statuses
                 .contains(&PokemonVolatileStatus::TAUNT);
+            let throat_chopped = self
+                .side_one
+                .volatile_statuses
+                .contains(&PokemonVolatileStatus::THROATCHOP);
             self.side_one.get_active_immutable().add_available_moves(
                 &mut s1_options,
                 &self.side_one.last_used_move,
                 encored,
                 taunted,
+                throat_chopped,
                 self.side_one.can_use_tera(),
                 self.side_one.can_use_mega(),
             );
@@ -1236,11 +1281,16 @@ impl State {
                 .side_two
                 .volatile_statuses
                 .contains(&PokemonVolatileStatus::TAUNT);
+            let throat_chopped = self
+                .side_two
+                .volatile_statuses
+                .contains(&PokemonVolatileStatus::THROATCHOP);
             self.side_two.get_active_immutable().add_available_moves(
                 &mut s2_options,
                 &self.side_two.last_used_move,
                 encored,
                 taunted,
+                throat_chopped,
                 self.side_two.can_use_tera(),
                 self.side_two.can_use_mega(),
             );
@@ -1325,11 +1375,16 @@ impl State {
                 .side_one
                 .volatile_statuses
                 .contains(&PokemonVolatileStatus::TAUNT);
+            let throat_chopped = self
+                .side_one
+                .volatile_statuses
+                .contains(&PokemonVolatileStatus::THROATCHOP);
             self.side_one.get_active_immutable().add_available_moves(
                 &mut side_one_options,
                 &self.side_one.last_used_move,
                 encored,
                 taunted,
+                throat_chopped,
                 self.side_one.can_use_tera(),
                 self.side_one.can_use_mega(),
             );
@@ -1355,11 +1410,16 @@ impl State {
                 .side_two
                 .volatile_statuses
                 .contains(&PokemonVolatileStatus::TAUNT);
+            let throat_chopped = self
+                .side_two
+                .volatile_statuses
+                .contains(&PokemonVolatileStatus::THROATCHOP);
             self.side_two.get_active_immutable().add_available_moves(
                 &mut side_two_options,
                 &self.side_two.last_used_move,
                 encored,
                 taunted,
+                throat_chopped,
                 self.side_two.can_use_tera(),
                 self.side_two.can_use_mega(),
             );
@@ -1448,6 +1508,17 @@ impl State {
                     side.volatile_status_durations.yawn = 0;
                     false
                 }
+                PokemonVolatileStatus::DISABLE => {
+                    instructions.push(Instruction::ChangeVolatileStatusDuration(
+                        ChangeVolatileStatusDurationInstruction {
+                            side_ref: *side_ref,
+                            volatile_status: *pkmn_volatile_status,
+                            amount: -1 * side.volatile_status_durations.disable,
+                        },
+                    ));
+                    side.volatile_status_durations.disable = 0;
+                    false
+                }
                 PokemonVolatileStatus::TAUNT => {
                     instructions.push(Instruction::ChangeVolatileStatusDuration(
                         ChangeVolatileStatusDurationInstruction {
@@ -1475,6 +1546,18 @@ impl State {
 
         // Clean up by re-setting the volatile statuses
         side.volatile_statuses = volatile_statuses;
+
+        // the hits Rage Fist counts start again from a switch-in, unless passed by Baton Pass
+        if side.volatile_status_durations.times_attacked != 0 && !baton_passing {
+            instructions.push(Instruction::ChangeVolatileStatusDuration(
+                ChangeVolatileStatusDurationInstruction {
+                    side_ref: *side_ref,
+                    volatile_status: PokemonVolatileStatus::TIMESATTACKED,
+                    amount: -side.volatile_status_durations.times_attacked,
+                },
+            ));
+            side.volatile_status_durations.times_attacked = 0;
+        }
     }
 
     pub fn terrain_is_active(&self, terrain: &Terrain) -> bool {
@@ -1544,13 +1627,25 @@ impl State {
     }
 
     pub fn set_last_used_move_flag(&mut self) {
-        if self._state_contains_any_move(&[
-            Choices::ENCORE,
-            Choices::FAKEOUT,
-            Choices::FIRSTIMPRESSION,
-            Choices::BLOODMOON,
-            Choices::GIGATONHAMMER,
-        ]) {
+        // Speed Boost (Mega Blaziken's too) needs to know whether its holder came in this turn, and
+        // Disable and Cursed Body take the last move used
+        let has_last_move_ability = [&self.side_one, &self.side_two].iter().any(|s| {
+            s.pokemon.into_iter().any(|pkmn| {
+                pkmn.ability == Abilities::SPEEDBOOST
+                    || pkmn.ability == Abilities::CURSEDBODY
+                    || pkmn.id == PokemonName::BLAZIKEN
+            })
+        });
+        if has_last_move_ability
+            || self._state_contains_any_move(&[
+                Choices::DISABLE,
+                Choices::ENCORE,
+                Choices::FAKEOUT,
+                Choices::FIRSTIMPRESSION,
+                Choices::BLOODMOON,
+                Choices::GIGATONHAMMER,
+            ])
+        {
             self.use_last_used_move = true
         }
     }

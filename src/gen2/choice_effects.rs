@@ -128,16 +128,14 @@ pub fn choice_after_damage_hit(
 
                 let instruction = Instruction::ChangeItem(ChangeItemInstruction {
                     side_ref: attacking_side_ref.get_other_side(),
-                    current_item: defender_item,
-                    new_item: Items::NONE,
+                    item_change: Items::NONE as i16 - defender_item as i16,
                 });
                 instructions.instruction_list.push(instruction);
                 defender_active.item = Items::NONE;
 
                 let instruction = Instruction::ChangeItem(ChangeItemInstruction {
                     side_ref: *attacking_side_ref,
-                    current_item: Items::NONE,
-                    new_item: defender_item,
+                    item_change: defender_item as i16 - Items::NONE as i16,
                 });
                 instructions.instruction_list.push(instruction);
                 attacker_active.item = defender_item;

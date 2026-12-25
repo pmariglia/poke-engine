@@ -99,8 +99,7 @@ fn test_chestoberry_activates_when_being_put_to_sleep() {
         percentage: 100.0,
         instruction_list: vec![Instruction::ChangeItem(ChangeItemInstruction {
             side_ref: SideReference::SideOne,
-            current_item: Items::CHESTOBERRY,
-            new_item: Items::NONE,
+            item_change: Items::NONE as i16 - Items::CHESTOBERRY as i16,
         })],
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
@@ -142,8 +141,7 @@ fn test_chestoberry_activates_when_using_rest() {
             }),
             Instruction::ChangeItem(ChangeItemInstruction {
                 side_ref: SideReference::SideOne,
-                current_item: Items::CHESTOBERRY,
-                new_item: Items::NONE,
+                item_change: Items::NONE as i16 - Items::CHESTOBERRY as i16,
             }),
             Instruction::ChangeStatus(ChangeStatusInstruction {
                 side_ref: SideReference::SideOne,

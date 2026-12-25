@@ -13,7 +13,7 @@ use crate::state::{
 use std::cmp;
 
 define_enum_with_from_str! {
-    #[repr(u8)]
+    #[repr(i16)]
     #[derive(Debug, PartialEq, Clone, Copy)]
     Items {
         NONE,
@@ -225,8 +225,7 @@ fn lum_berry(
         .instruction_list
         .push(Instruction::ChangeItem(ChangeItemInstruction {
             side_ref: *side_ref,
-            current_item: Items::LUMBERRY,
-            new_item: Items::NONE,
+            item_change: Items::NONE as i16 - Items::LUMBERRY as i16,
         }));
     active_pkmn.item = Items::NONE;
 }
@@ -249,8 +248,7 @@ fn sitrus_berry(
         .instruction_list
         .push(Instruction::ChangeItem(ChangeItemInstruction {
             side_ref: *side_ref,
-            current_item: Items::SITRUSBERRY,
-            new_item: Items::NONE,
+            item_change: Items::NONE as i16 - Items::SITRUSBERRY as i16,
         }));
     active_pkmn.item = Items::NONE;
 }
@@ -270,8 +268,7 @@ fn status_cure_berry(
         .instruction_list
         .push(Instruction::ChangeItem(ChangeItemInstruction {
             side_ref: *side_ref,
-            current_item: berry,
-            new_item: Items::NONE,
+            item_change: Items::NONE as i16 - berry as i16,
         }));
     active_pkmn.item = Items::NONE;
     add_remove_status_instructions(instructions, active_index, *side_ref, attacking_side);
@@ -296,8 +293,7 @@ fn boost_berry(
         .instruction_list
         .push(Instruction::ChangeItem(ChangeItemInstruction {
             side_ref: *side_ref,
-            current_item: attacker.item,
-            new_item: Items::NONE,
+            item_change: Items::NONE as i16 - attacker.item as i16,
         }));
     attacker.item = Items::NONE;
 }

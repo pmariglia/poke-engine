@@ -791,6 +791,8 @@ pub struct VolatileStatusDurations {
     pub slowstart: i8,
     pub taunt: i8,
     pub yawn: i8,
+    pub disable: i8,
+    pub times_attacked: i8,
 }
 
 impl Default for VolatileStatusDurations {
@@ -802,6 +804,8 @@ impl Default for VolatileStatusDurations {
             slowstart: 0,
             taunt: 0,
             yawn: 0,
+            disable: 0,
+            times_attacked: 0,
         }
     }
 }
@@ -815,6 +819,8 @@ impl VolatileStatusDurations {
             ("slowstart", self.slowstart),
             ("taunt", self.taunt),
             ("yawn", self.yawn),
+            ("disable", self.disable),
+            ("times_attacked", self.times_attacked),
         ];
 
         let mut output = String::new();
@@ -831,8 +837,15 @@ impl VolatileStatusDurations {
 
     pub fn serialize(&self) -> String {
         format!(
-            "{};{};{};{};{};{}",
-            self.confusion, self.encore, self.lockedmove, self.slowstart, self.taunt, self.yawn
+            "{};{};{};{};{};{};{};{}",
+            self.confusion,
+            self.encore,
+            self.lockedmove,
+            self.slowstart,
+            self.taunt,
+            self.yawn,
+            self.disable,
+            self.times_attacked
         )
     }
     pub fn deserialize(serialized: &str) -> VolatileStatusDurations {
@@ -844,6 +857,9 @@ impl VolatileStatusDurations {
             slowstart: split[3].parse::<i8>().unwrap(),
             taunt: split[4].parse::<i8>().unwrap(),
             yawn: split[5].parse::<i8>().unwrap(),
+            // a state written before Disable had a duration has none
+            disable: split.get(6).map_or(0, |d| d.parse::<i8>().unwrap()),
+            times_attacked: split.get(7).map_or(0, |d| d.parse::<i8>().unwrap()),
         }
     }
 }
@@ -874,6 +890,8 @@ pub struct Pokemon {
     pub terastallized: bool,
     pub tera_type: PokemonType,
     pub moves: PokemonMoves,
+    // the Berry it ate last (Showdown's lastItem), which Harvest regrows
+    pub eaten_berry: Items,
 }
 
 impl Default for Pokemon {
@@ -908,6 +926,7 @@ impl Default for Pokemon {
                 m2: Default::default(),
                 m3: Default::default(),
             },
+            eaten_berry: Items::NONE,
         }
     }
 }
@@ -964,7 +983,7 @@ impl Pokemon {
             self.evs.0, self.evs.1, self.evs.2, self.evs.3, self.evs.4, self.evs.5
         );
         format!(
-            "{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}",
+            "{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}",
             self.id,
             self.level,
             self.types.0.to_string(),
@@ -994,6 +1013,7 @@ impl Pokemon {
             self.mega_evolved,
             self.terastallized,
             self.tera_type.to_string(),
+            self.eaten_berry.to_string(),
         )
     }
 
@@ -1048,6 +1068,10 @@ impl Pokemon {
             mega_evolved: split[26].parse::<bool>().unwrap(),
             terastallized: split[27].parse::<bool>().unwrap(),
             tera_type: PokemonType::from_str(split[28]).unwrap(),
+            // a Pokemon written before eaten Berries were kept has none
+            eaten_berry: split
+                .get(29)
+                .map_or(Items::NONE, |item| Items::from_str(item).unwrap()),
         }
     }
 }
@@ -1626,6 +1650,12 @@ impl State {
             PokemonVolatileStatus::SLOWSTART => {
                 side.volatile_status_durations.slowstart += amount;
             }
+            PokemonVolatileStatus::DISABLE => {
+                side.volatile_status_durations.disable += amount;
+            }
+            PokemonVolatileStatus::TIMESATTACKED => {
+                side.volatile_status_durations.times_attacked += amount;
+            }
             PokemonVolatileStatus::TAUNT => {
                 side.volatile_status_durations.taunt += amount;
             }
@@ -1647,8 +1677,9 @@ impl State {
         self.get_side(side_reference).get_active().types = new_types;
     }
 
-    fn change_item(&mut self, side_reference: &SideReference, new_item: Items) {
-        self.get_side(side_reference).get_active().item = new_item;
+    fn change_item(&mut self, side_reference: &SideReference, item_change: i16) {
+        let active = self.get_side(side_reference).get_active();
+        active.item = Items::from(active.item as i16 + item_change);
     }
 
     fn change_weather(&mut self, weather_type: Weather, turns_remaining: i8) {
@@ -1857,7 +1888,7 @@ impl State {
                 self.heal(&instruction.side_ref, instruction.heal_amount)
             }
             Instruction::ChangeItem(instruction) => {
-                self.change_item(&instruction.side_ref, instruction.new_item)
+                self.change_item(&instruction.side_ref, instruction.item_change)
             }
             Instruction::ChangeAttack(instruction) => {
                 self.get_side(&instruction.side_ref).get_active().attack += instruction.amount;
@@ -1953,6 +1984,22 @@ impl State {
                 SideReference::SideOne => self.side_one.get_active().mega_evolved ^= true,
                 SideReference::SideTwo => self.side_two.get_active().mega_evolved ^= true,
             },
+            Instruction::ChangeMove(instruction) => {
+                let active = self.get_side(&instruction.side_ref).get_active();
+                let move_id =
+                    active.moves[&instruction.move_index].id as i16 + instruction.move_change;
+                active.replace_move(instruction.move_index, Choices::from(move_id as u16));
+            }
+            Instruction::ChangeEatenBerry(instruction) => {
+                let active = self.get_side(&instruction.side_ref).get_active();
+                active.eaten_berry =
+                    Items::from(active.eaten_berry as i16 + instruction.item_change);
+            }
+            Instruction::ChangeWeight(instruction) => {
+                let active = self.get_side(&instruction.side_ref).get_active();
+                let weight_hg = (active.weight_kg * 10.0).round() as i16 + instruction.change_hg;
+                active.weight_kg = weight_hg as f32 / 10.0;
+            }
             Instruction::SetLastUsedMove(instruction) => {
                 self.set_last_used_move(&instruction.side_ref, instruction.last_used_move)
             }
@@ -2067,7 +2114,7 @@ impl State {
                 self.damage(&instruction.side_ref, instruction.heal_amount)
             }
             Instruction::ChangeItem(instruction) => {
-                self.change_item(&instruction.side_ref, instruction.current_item)
+                self.change_item(&instruction.side_ref, -instruction.item_change)
             }
             Instruction::ChangeAttack(instruction) => {
                 self.get_side(&instruction.side_ref).get_active().attack -= instruction.amount;
@@ -2155,6 +2202,22 @@ impl State {
                 SideReference::SideOne => self.side_one.get_active().mega_evolved ^= true,
                 SideReference::SideTwo => self.side_two.get_active().mega_evolved ^= true,
             },
+            Instruction::ChangeMove(instruction) => {
+                let active = self.get_side(&instruction.side_ref).get_active();
+                let move_id =
+                    active.moves[&instruction.move_index].id as i16 - instruction.move_change;
+                active.replace_move(instruction.move_index, Choices::from(move_id as u16));
+            }
+            Instruction::ChangeEatenBerry(instruction) => {
+                let active = self.get_side(&instruction.side_ref).get_active();
+                active.eaten_berry =
+                    Items::from(active.eaten_berry as i16 - instruction.item_change);
+            }
+            Instruction::ChangeWeight(instruction) => {
+                let active = self.get_side(&instruction.side_ref).get_active();
+                let weight_hg = (active.weight_kg * 10.0).round() as i16 - instruction.change_hg;
+                active.weight_kg = weight_hg as f32 / 10.0;
+            }
             Instruction::SetLastUsedMove(instruction) => {
                 self.set_last_used_move(&instruction.side_ref, instruction.previous_last_used_move)
             }

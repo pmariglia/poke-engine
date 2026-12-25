@@ -10,7 +10,7 @@ use crate::state::{Pokemon, PokemonStatus, PokemonType, Side, SideReference, Sta
 use std::cmp;
 
 define_enum_with_from_str! {
-    #[repr(u8)]
+    #[repr(i16)]
     #[derive(Debug, PartialEq, Clone, Copy)]
     Items {
         NONE,
@@ -64,8 +64,7 @@ fn miracle_berry(
         .instruction_list
         .push(Instruction::ChangeItem(ChangeItemInstruction {
             side_ref: *side_ref,
-            current_item: Items::MIRACLEBERRY,
-            new_item: Items::NONE,
+            item_change: Items::NONE as i16 - Items::MIRACLEBERRY as i16,
         }));
     active_pkmn.item = Items::NONE;
 }
@@ -90,8 +89,7 @@ fn mint_berry(
         .instruction_list
         .push(Instruction::ChangeItem(ChangeItemInstruction {
             side_ref: *side_ref,
-            current_item: Items::MINTBERRY,
-            new_item: Items::NONE,
+            item_change: Items::NONE as i16 - Items::MINTBERRY as i16,
         }));
     active_pkmn.item = Items::NONE;
 }

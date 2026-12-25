@@ -1057,8 +1057,7 @@ fn test_mintberry_cures_rest() {
             }),
             Instruction::ChangeItem(ChangeItemInstruction {
                 side_ref: SideReference::SideOne,
-                current_item: Items::MINTBERRY,
-                new_item: Items::NONE,
+                item_change: Items::NONE as i16 - Items::MINTBERRY as i16,
             }),
         ],
     }];
@@ -1104,8 +1103,7 @@ fn test_miracleberry_cures_rest() {
             }),
             Instruction::ChangeItem(ChangeItemInstruction {
                 side_ref: SideReference::SideOne,
-                current_item: Items::MIRACLEBERRY,
-                new_item: Items::NONE,
+                item_change: Items::NONE as i16 - Items::MIRACLEBERRY as i16,
             }),
         ],
     }];
@@ -1129,8 +1127,7 @@ fn test_miracleberry_cures_paralysis_and_attack_does_not_branch() {
         instruction_list: vec![
             Instruction::ChangeItem(ChangeItemInstruction {
                 side_ref: SideReference::SideOne,
-                current_item: Items::MIRACLEBERRY,
-                new_item: Items::NONE,
+                item_change: Items::NONE as i16 - Items::MIRACLEBERRY as i16,
             }),
             Instruction::Damage(DamageInstruction {
                 side_ref: SideReference::SideTwo,
