@@ -16738,6 +16738,33 @@ fn test_absorbbulb() {
 }
 
 #[test]
+fn test_status_orbs_do_not_overwrite_existing_status() {
+    // neither ability is active here: no sun for leafguard, at half hp for shieldsdown
+    for ability in [Abilities::LEAFGUARD, Abilities::SHIELDSDOWN] {
+        for orb in [Items::FLAMEORB, Items::TOXICORB] {
+            let mut state = State::default();
+            let active = state.side_one.get_active();
+            active.ability = ability;
+            active.item = orb;
+            active.status = PokemonStatus::PARALYZE;
+            active.hp = active.maxhp / 2;
+
+            let instructions = generate_instructions_with_state_assertion(
+                &mut state,
+                &MoveChoice::None,
+                &MoveChoice::None,
+            );
+
+            let expected_instructions = vec![StateInstructions {
+                percentage: 100.0,
+                instruction_list: vec![],
+            }];
+            assert_eq!(expected_instructions, instructions);
+        }
+    }
+}
+
+#[test]
 fn test_leafguard() {
     let mut state = State::default();
     state.side_two.get_active().ability = Abilities::LEAFGUARD;

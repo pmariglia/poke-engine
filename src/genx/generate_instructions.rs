@@ -785,10 +785,10 @@ pub fn immune_to_status(
 
     // General Status Immunity
     match target_pkmn.ability {
-        Abilities::SHIELDSDOWN => return target_pkmn.hp > target_pkmn.maxhp / 2,
+        Abilities::SHIELDSDOWN if target_pkmn.hp > target_pkmn.maxhp / 2 => return true,
         Abilities::PURIFYINGSALT => return true,
         Abilities::COMATOSE => return true,
-        Abilities::LEAFGUARD => return state.weather_is_active(&Weather::SUN),
+        Abilities::LEAFGUARD if state.weather_is_active(&Weather::SUN) => return true,
         _ => {}
     }
 
