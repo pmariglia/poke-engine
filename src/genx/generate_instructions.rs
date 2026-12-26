@@ -1060,111 +1060,113 @@ fn compare_health_with_damage_multiples(max_damage: i16, health: i16) -> (i16, i
 fn get_instructions_from_secondaries(
     state: &mut State,
     attacker_choice: &Choice,
-    secondaries: &Vec<Secondary>,
+    secondaries: &[Secondary],
     side_reference: &SideReference,
-    incoming_instructions: StateInstructions,
+    mut incoming_instructions: StateInstructions,
+    keep_len: usize,
     hit_sub: bool,
-) -> Vec<StateInstructions> {
-    let mut return_instruction_list = Vec::with_capacity(4);
-    return_instruction_list.push(incoming_instructions);
-
-    for secondary in secondaries {
+    final_instructions: &mut dyn BranchOutput,
+) {
+    // `incoming_instructions` are fully applied to the state when this is called
+    // only the first `keep_len` of them are still applied when it returns
+    for (i, secondary) in secondaries.iter().enumerate() {
         if secondary.target == MoveTarget::Opponent && hit_sub {
             continue;
         }
         let secondary_percent_hit = (secondary.chance / 100.0).min(1.0);
 
-        let mut i = 0;
-        while i < return_instruction_list.len() {
-            let mut secondary_hit_instructions = return_instruction_list.remove(i);
+        if secondary_percent_hit <= 0.0 {
+            continue;
+        }
 
-            if secondary_percent_hit < 1.0 {
-                let mut secondary_miss_instructions = secondary_hit_instructions.clone();
-                secondary_miss_instructions.update_percentage(1.0 - secondary_percent_hit);
-                return_instruction_list.insert(i, secondary_miss_instructions);
-                i += 1;
+        if secondary_percent_hit < 1.0 {
+            let applied_len = incoming_instructions.instruction_list.len();
+            let mut secondary_miss_instructions = incoming_instructions.clone();
+            secondary_miss_instructions.update_percentage(1.0 - secondary_percent_hit);
+            get_instructions_from_secondaries(
+                state,
+                attacker_choice,
+                &secondaries[i + 1..],
+                side_reference,
+                secondary_miss_instructions,
+                applied_len,
+                hit_sub,
+                final_instructions,
+            );
+        }
+
+        incoming_instructions.update_percentage(secondary_percent_hit);
+        match &secondary.effect {
+            Effect::VolatileStatus(volatile_status) => {
+                get_instructions_from_volatile_statuses(
+                    state,
+                    attacker_choice,
+                    &VolatileStatus {
+                        target: secondary.target.clone(),
+                        volatile_status: volatile_status.clone(),
+                    },
+                    side_reference,
+                    &mut incoming_instructions,
+                );
             }
-
-            if secondary_percent_hit > 0.0 {
-                secondary_hit_instructions.update_percentage(secondary_percent_hit);
-
-                state.apply_instructions(&secondary_hit_instructions.instruction_list);
-                match &secondary.effect {
-                    Effect::VolatileStatus(volatile_status) => {
-                        get_instructions_from_volatile_statuses(
-                            state,
-                            attacker_choice,
-                            &VolatileStatus {
-                                target: secondary.target.clone(),
-                                volatile_status: volatile_status.clone(),
-                            },
-                            side_reference,
-                            &mut secondary_hit_instructions,
-                        );
+            Effect::Boost(boost) => {
+                get_instructions_from_boosts(
+                    state,
+                    &Boost {
+                        target: secondary.target.clone(),
+                        boosts: boost.clone(),
+                    },
+                    side_reference,
+                    &mut incoming_instructions,
+                );
+            }
+            Effect::Status(status) => {
+                get_instructions_from_status_effects(
+                    state,
+                    &Status {
+                        target: secondary.target.clone(),
+                        status: status.clone(),
+                    },
+                    side_reference,
+                    &mut incoming_instructions,
+                    hit_sub,
+                );
+            }
+            Effect::Heal(heal_amount) => {
+                get_instructions_from_heal(
+                    state,
+                    &Heal {
+                        target: secondary.target.clone(),
+                        amount: *heal_amount,
+                    },
+                    side_reference,
+                    &mut incoming_instructions,
+                );
+            }
+            Effect::RemoveItem => {
+                let secondary_target_side_ref: SideReference;
+                match secondary.target {
+                    MoveTarget::Opponent => {
+                        secondary_target_side_ref = side_reference.get_other_side();
                     }
-                    Effect::Boost(boost) => {
-                        get_instructions_from_boosts(
-                            state,
-                            &Boost {
-                                target: secondary.target.clone(),
-                                boosts: boost.clone(),
-                            },
-                            side_reference,
-                            &mut secondary_hit_instructions,
-                        );
-                    }
-                    Effect::Status(status) => {
-                        get_instructions_from_status_effects(
-                            state,
-                            &Status {
-                                target: secondary.target.clone(),
-                                status: status.clone(),
-                            },
-                            side_reference,
-                            &mut secondary_hit_instructions,
-                            hit_sub,
-                        );
-                    }
-                    Effect::Heal(heal_amount) => {
-                        get_instructions_from_heal(
-                            state,
-                            &Heal {
-                                target: secondary.target.clone(),
-                                amount: *heal_amount,
-                            },
-                            side_reference,
-                            &mut secondary_hit_instructions,
-                        );
-                    }
-                    Effect::RemoveItem => {
-                        let secondary_target_side_ref: SideReference;
-                        match secondary.target {
-                            MoveTarget::Opponent => {
-                                secondary_target_side_ref = side_reference.get_other_side();
-                            }
-                            MoveTarget::User => {
-                                secondary_target_side_ref = *side_reference;
-                            }
-                        }
-                        let target_pkmn = state.get_side(&secondary_target_side_ref).get_active();
-                        secondary_hit_instructions
-                            .instruction_list
-                            .push(Instruction::ChangeItem(ChangeItemInstruction {
-                                side_ref: secondary_target_side_ref,
-                                current_item: target_pkmn.item.clone(),
-                                new_item: Items::NONE,
-                            }));
-                        target_pkmn.item = Items::NONE;
+                    MoveTarget::User => {
+                        secondary_target_side_ref = *side_reference;
                     }
                 }
-                state.reverse_instructions(&secondary_hit_instructions.instruction_list);
-                return_instruction_list.insert(i, secondary_hit_instructions);
-                i += 1; // Increment i only if we didn't remove an element
+                let target_pkmn = state.get_side(&secondary_target_side_ref).get_active();
+                incoming_instructions
+                    .instruction_list
+                    .push(Instruction::ChangeItem(ChangeItemInstruction {
+                        side_ref: secondary_target_side_ref,
+                        current_item: target_pkmn.item.clone(),
+                        new_item: Items::NONE,
+                    }));
+                target_pkmn.item = Items::NONE;
             }
         }
     }
 
-    return_instruction_list
+    final_instructions.push_and_unwind_to(state, incoming_instructions, keep_len);
 }
 
 fn get_instructions_from_heal(
@@ -1275,27 +1277,30 @@ fn get_instructions_from_drag(
     state: &mut State,
     attacking_side_reference: &SideReference,
     incoming_instructions: StateInstructions,
+    keep_len: usize,
     frozen_instructions: &mut dyn BranchOutput,
 ) {
     let defending_side = state.get_side(&attacking_side_reference.get_other_side());
     if defending_side.get_active_immutable().hp == 0 {
-        frozen_instructions.push_and_unwind(state, incoming_instructions);
+        frozen_instructions.push_and_unwind_to(state, incoming_instructions, keep_len);
         return;
     }
 
     let defending_side_alive_reserve_indices = defending_side.get_alive_pkmn_indices();
 
-    state.reverse_instructions(&incoming_instructions.instruction_list);
+    unwind_to(state, &incoming_instructions, keep_len);
 
     let num_alive_reserve = defending_side_alive_reserve_indices.len();
     if num_alive_reserve == 0 {
-        frozen_instructions.push_partial(state, incoming_instructions, 0);
+        frozen_instructions.push_partial(state, incoming_instructions, keep_len);
         return;
     }
 
     for pkmn_id in defending_side_alive_reserve_indices {
         let mut cloned_instructions = incoming_instructions.clone();
-        state.apply_instructions(&cloned_instructions.instruction_list);
+        for instruction in cloned_instructions.instruction_list[keep_len..].iter() {
+            state.apply_one_instruction(instruction);
+        }
         generate_instructions_from_switch(
             state,
             pkmn_id,
@@ -1303,7 +1308,7 @@ fn get_instructions_from_drag(
             &mut cloned_instructions,
         );
         cloned_instructions.update_percentage(1.0 / num_alive_reserve as f32);
-        frozen_instructions.push_and_unwind(state, cloned_instructions);
+        frozen_instructions.push_and_unwind_to(state, cloned_instructions, keep_len);
     }
 }
 
@@ -2547,11 +2552,19 @@ fn generate_instructions_from_move_with_applied_prefix(
         }
     }
 
+    // both branches share the instructions generated so far, so these stay applied between them
+    let branch_instructions = branch_instructions.filter(|i| i.percentage != 0.0);
+    let keep_len = match branch_instructions {
+        Some(_) => incoming_instructions.instruction_list.len(),
+        None => 0,
+    };
+
     if incoming_instructions.percentage != 0.0 {
         run_move(
             state,
             attacking_side,
             incoming_instructions,
+            keep_len,
             hit_count,
             does_damage,
             regular_damage,
@@ -2560,33 +2573,45 @@ fn generate_instructions_from_move_with_applied_prefix(
             final_instructions,
         );
     } else {
-        state.reverse_instructions(&incoming_instructions.instruction_list);
+        unwind_to(state, &incoming_instructions, keep_len);
     }
 
     // A branch representing either a roll that kills the opponent or a crit
     if let Some(branch_ins) = branch_instructions {
-        if branch_ins.percentage != 0.0 {
-            state.apply_instructions(&branch_ins.instruction_list);
-            run_move(
-                state,
-                attacking_side,
-                branch_ins,
-                hit_count,
-                does_damage,
-                branch_damage,
-                choice,
-                defender_choice,
-                final_instructions,
-            );
-        }
+        run_move(
+            state,
+            attacking_side,
+            branch_ins,
+            0,
+            hit_count,
+            does_damage,
+            branch_damage,
+            choice,
+            defender_choice,
+            final_instructions,
+        );
     }
 
     final_instructions.combine_duplicates();
     return;
 }
 
+fn unwind_to(state: &mut State, instructions: &StateInstructions, keep_len: usize) {
+    for instruction in instructions.instruction_list[keep_len..].iter().rev() {
+        state.reverse_one_instruction(instruction);
+    }
+}
+
 pub trait BranchOutput {
-    fn push_and_unwind(&mut self, state: &mut State, instructions: StateInstructions);
+    fn push_and_unwind(&mut self, state: &mut State, instructions: StateInstructions) {
+        self.push_and_unwind_to(state, instructions, 0);
+    }
+    fn push_and_unwind_to(
+        &mut self,
+        state: &mut State,
+        instructions: StateInstructions,
+        keep_len: usize,
+    );
     fn push_partial(
         &mut self,
         state: &mut State,
@@ -2603,8 +2628,13 @@ pub trait BranchOutput {
 }
 
 impl BranchOutput for Vec<StateInstructions> {
-    fn push_and_unwind(&mut self, state: &mut State, instructions: StateInstructions) {
-        state.reverse_instructions(&instructions.instruction_list);
+    fn push_and_unwind_to(
+        &mut self,
+        state: &mut State,
+        instructions: StateInstructions,
+        keep_len: usize,
+    ) {
+        unwind_to(state, &instructions, keep_len);
         self.push(instructions);
     }
 
@@ -2651,11 +2681,16 @@ impl EndOfTurnOutput<'_> {
 }
 
 impl BranchOutput for EndOfTurnOutput<'_> {
-    fn push_and_unwind(&mut self, state: &mut State, mut instructions: StateInstructions) {
+    fn push_and_unwind_to(
+        &mut self,
+        state: &mut State,
+        mut instructions: StateInstructions,
+        keep_len: usize,
+    ) {
         self.unfinished_lens
             .push(instructions.instruction_list.len());
         self.finish(state, &mut instructions);
-        state.reverse_instructions(&instructions.instruction_list);
+        unwind_to(state, &instructions, keep_len);
         self.out.push(instructions);
     }
 
@@ -3805,6 +3840,7 @@ fn run_move(
     state: &mut State,
     attacking_side: SideReference,
     mut instructions: StateInstructions,
+    keep_len: usize,
     hit_count: i8,
     does_damage: bool,
     damage_amount: i16,
@@ -3870,7 +3906,13 @@ fn run_move(
             .ability
             != Abilities::GUARDDOG
     {
-        get_instructions_from_drag(state, &attacking_side, instructions, final_instructions);
+        get_instructions_from_drag(
+            state,
+            &attacking_side,
+            instructions,
+            keep_len,
+            final_instructions,
+        );
         return;
     }
 
@@ -3994,22 +4036,20 @@ fn run_move(
         .item
         == Items::COVERTCLOAK
     {
-        final_instructions.push_and_unwind(state, instructions);
+        final_instructions.push_and_unwind_to(state, instructions, keep_len);
     } else if let Some(secondaries_vec) = &choice.secondaries {
-        state.reverse_instructions(&instructions.instruction_list);
-        let instructions_vec_after_secondaries = get_instructions_from_secondaries(
+        get_instructions_from_secondaries(
             state,
             &choice,
             secondaries_vec,
             &attacking_side,
             instructions,
+            keep_len,
             hit_sub,
+            final_instructions,
         );
-        for secondary_instructions in instructions_vec_after_secondaries {
-            final_instructions.push_partial(state, secondary_instructions, 0);
-        }
     } else {
-        final_instructions.push_and_unwind(state, instructions);
+        final_instructions.push_and_unwind_to(state, instructions, keep_len);
     }
 }
 

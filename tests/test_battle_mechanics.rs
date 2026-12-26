@@ -71,6 +71,117 @@ fn set_moves_on_pkmn_and_call_generate_instructions(
     instructions
 }
 
+fn generate_damage_branches_with_state_assertion(state: &mut State) -> Vec<StateInstructions> {
+    let before_state_string = format!("{:?}", state);
+    let instructions = generate_instructions_from_move_pair(
+        state,
+        &MoveChoice::Move(PokemonMoveIndex::M0),
+        &MoveChoice::Move(PokemonMoveIndex::M0),
+        true,
+    );
+    assert_eq!(before_state_string, format!("{:?}", state));
+    instructions
+}
+
+#[test]
+fn test_kill_branch_with_secondary() {
+    // side_two is faster, so each side attacking covers crunch moving second and first
+    for attacker in [SideReference::SideOne, SideReference::SideTwo] {
+        let defender = attacker.get_other_side();
+        let mut state = State::default();
+        state
+            .get_side(&attacker)
+            .get_active()
+            .replace_move(PokemonMoveIndex::M0, Choices::CRUNCH);
+        state
+            .get_side(&defender)
+            .get_active()
+            .replace_move(PokemonMoveIndex::M0, Choices::SPLASH);
+        state.get_side(&defender).get_active().hp = 63;
+
+        let instructions = generate_damage_branches_with_state_assertion(&mut state);
+
+        let damage = |damage_amount| {
+            Instruction::Damage(DamageInstruction {
+                side_ref: defender,
+                damage_amount,
+            })
+        };
+        let kill_chance = (1.0 - BASE_CRIT_CHANCE) * (9.0 / 16.0) + BASE_CRIT_CHANCE;
+        let expected = [
+            (100.0 * (1.0 - kill_chance) * 0.8, vec![damage(60)]),
+            (
+                100.0 * (1.0 - kill_chance) * 0.2,
+                vec![
+                    damage(60),
+                    Instruction::Boost(BoostInstruction {
+                        side_ref: defender,
+                        stat: PokemonBoostableStat::Defense,
+                        amount: -1,
+                    }),
+                ],
+            ),
+            (100.0 * kill_chance, vec![damage(63)]),
+        ];
+        assert_eq!(expected.len(), instructions.len());
+        for ((percentage, instruction_list), actual) in expected.iter().zip(&instructions) {
+            assert_eq!(instruction_list, &actual.instruction_list);
+            assert!((percentage - actual.percentage).abs() < 0.001);
+        }
+    }
+}
+
+#[test]
+fn test_kill_branch_with_drag() {
+    let mut state = State::default();
+    state
+        .side_one
+        .get_active()
+        .replace_move(PokemonMoveIndex::M0, Choices::DRAGONTAIL);
+    state
+        .side_two
+        .get_active()
+        .replace_move(PokemonMoveIndex::M0, Choices::SPLASH);
+    state.side_two.get_active().hp = 48;
+    state.side_two.pokemon[PokemonIndex::P3].hp = 0;
+    state.side_two.pokemon[PokemonIndex::P4].hp = 0;
+    state.side_two.pokemon[PokemonIndex::P5].hp = 0;
+
+    let instructions = generate_damage_branches_with_state_assertion(&mut state);
+
+    let damage = |damage_amount| {
+        Instruction::Damage(DamageInstruction {
+            side_ref: SideReference::SideTwo,
+            damage_amount,
+        })
+    };
+    let switch = |next_index| {
+        Instruction::Switch(SwitchInstruction {
+            side_ref: SideReference::SideTwo,
+            previous_index: PokemonIndex::P0,
+            next_index,
+        })
+    };
+    let kill_chance = (1.0 - BASE_CRIT_CHANCE) * (8.0 / 16.0) + BASE_CRIT_CHANCE;
+    let expected = [
+        (10.0, vec![]),
+        (
+            90.0 * (1.0 - kill_chance) / 2.0,
+            vec![damage(45), switch(PokemonIndex::P1)],
+        ),
+        (
+            90.0 * (1.0 - kill_chance) / 2.0,
+            vec![damage(45), switch(PokemonIndex::P2)],
+        ),
+        (90.0 * kill_chance, vec![damage(48)]),
+    ];
+    assert_eq!(expected.len(), instructions.len());
+    for ((percentage, instruction_list), actual) in expected.iter().zip(&instructions) {
+        assert_eq!(instruction_list, &actual.instruction_list);
+        assert!((percentage - actual.percentage).abs() < 0.001);
+    }
+}
+
 #[test]
 fn test_confuseray_into_substitute() {
     let mut state = State::default();
