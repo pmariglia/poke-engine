@@ -4690,6 +4690,71 @@ fn test_suckerpunch_versus_attacking_move() {
 }
 
 #[test]
+fn test_speed_tie_whoever_moves_first_lands_thunderclap() {
+    let mut state = State::default();
+    state.side_one.get_active().speed = 100;
+    state.side_two.get_active().speed = 100;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::THUNDERCLAP,
+        Choices::THUNDERCLAP,
+    );
+
+    // thunderclap only works when moving first, so each half of the tie has exactly one hit
+    let expected_instructions = vec![
+        StateInstructions {
+            percentage: 50.0,
+            instruction_list: vec![Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideTwo,
+                damage_amount: 55,
+            })],
+        },
+        StateInstructions {
+            percentage: 50.0,
+            instruction_list: vec![Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideOne,
+                damage_amount: 55,
+            })],
+        },
+    ];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[test]
+fn test_speed_tie_does_not_modify_base_power_twice() {
+    let mut state = State::default();
+    state.side_one.get_active().speed = 100;
+    state.side_two.get_active().speed = 100;
+    state.side_one.special_defense_boost = 1;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::STOREDPOWER,
+        Choices::SPLASH,
+    );
+
+    // one boost makes storedpower 40 base power no matter who moves first
+    let expected_instructions = vec![
+        StateInstructions {
+            percentage: 50.0,
+            instruction_list: vec![Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideTwo,
+                damage_amount: 32,
+            })],
+        },
+        StateInstructions {
+            percentage: 50.0,
+            instruction_list: vec![Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideTwo,
+                damage_amount: 32,
+            })],
+        },
+    ];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[test]
 fn test_thunderclap_versus_attacking_move() {
     let mut state = State::default();
 

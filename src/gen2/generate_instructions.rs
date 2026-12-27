@@ -2426,10 +2426,12 @@ pub fn generate_instructions_from_move_pair(
             side_one_moves_first_instruction.update_percentage(0.5);
 
             // side_one moves first
+            // the choices are cloned because they are modified while generating instructions
+            // and side_two moving first needs the originals
             handle_both_moves(
                 state,
-                &mut side_one_choice,
-                &mut side_two_choice,
+                &mut side_one_choice.clone(),
+                &mut side_two_choice.clone(),
                 SideReference::SideOne,
                 side_one_moves_first_instruction,
                 &mut state_instructions_vec,
