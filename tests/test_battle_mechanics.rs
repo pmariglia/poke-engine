@@ -9946,6 +9946,52 @@ fn test_trickroom_when_trickroom_is_already_active() {
 }
 
 #[test]
+#[cfg(not(feature = "champions"))]
+fn test_finished_branch_is_not_merged_with_branch_waiting_for_second_move() {
+    let mut state = State::default();
+    state.side_one.get_active().speed = 1000; // side_one moves first despite paralysis
+    state.side_one.get_active().status = PokemonStatus::PARALYZE;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::TRICKROOM,
+        Choices::TRICKROOM,
+    );
+
+    let start_trickroom = Instruction::ToggleTrickRoom(ToggleTrickRoomInstruction {
+        currently_active: false,
+        new_trickroom_turns_remaining: 5,
+        previous_trickroom_turns_remaining: 0,
+    });
+
+    // after both moves the fully paralyzed branch has the same instructions
+    // that the other branch has after only the first move
+    let expected_instructions = vec![
+        // fully paralyzed: only side_two uses trickroom
+        StateInstructions {
+            percentage: 25.0,
+            instruction_list: vec![
+                start_trickroom.clone(),
+                Instruction::DecrementTrickRoomTurnsRemaining,
+            ],
+        },
+        // side_one starts trickroom and side_two ends it
+        StateInstructions {
+            percentage: 75.0,
+            instruction_list: vec![
+                start_trickroom,
+                Instruction::ToggleTrickRoom(ToggleTrickRoomInstruction {
+                    currently_active: true,
+                    new_trickroom_turns_remaining: 0,
+                    previous_trickroom_turns_remaining: 5,
+                }),
+            ],
+        },
+    ];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[test]
 fn test_healing_wish_sets_side_condition() {
     let mut state = State::default();
 
