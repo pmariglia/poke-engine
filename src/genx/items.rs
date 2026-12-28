@@ -4,7 +4,7 @@ use super::damage_calc::{
     _type_effectiveness_modifier, effective_defending_types, move_type_effectiveness,
 };
 use super::generate_instructions::{apply_boost_instruction, immune_to_status};
-use super::state::Terrain;
+use super::state::{PokemonVolatileStatus, Terrain};
 use crate::choices::{Choice, Choices, Effect, MoveCategory, MoveTarget, Secondary, StatBoosts};
 use crate::define_enum_with_from_str;
 use crate::engine::generate_instructions::add_remove_status_instructions;
@@ -17,9 +17,6 @@ use crate::state::{
     Pokemon, PokemonBoostableStat, PokemonStatus, PokemonType, Side, SideReference, State,
 };
 use std::cmp;
-
-#[cfg(feature = "gen4")]
-use super::state::PokemonVolatileStatus;
 
 define_enum_with_from_str! {
     #[repr(u8)]
@@ -993,8 +990,12 @@ pub fn item_end_of_turn(
             }
         }
         Items::LEFTOVERS => {
-            let attacker = state.get_side(side_ref).get_active();
-            if attacker.hp < attacker.maxhp {
+            let side = state.get_side(side_ref);
+            let heal_blocked = side
+                .volatile_statuses
+                .contains(&PokemonVolatileStatus::HEALBLOCK);
+            let attacker = side.get_active();
+            if !heal_blocked && attacker.hp < attacker.maxhp {
                 let heal_amount = cmp::min(attacker.maxhp / 16, attacker.maxhp - attacker.hp);
                 let ins = Instruction::Heal(HealInstruction {
                     side_ref: side_ref.clone(),
