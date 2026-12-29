@@ -757,7 +757,9 @@ impl Pokemon {
                 true
             }
             PokemonVolatileStatus::CONFUSION => {
-                if active_volatiles.contains(&PokemonVolatileStatus::SUBSTITUTE) {
+                if active_volatiles.contains(&PokemonVolatileStatus::SUBSTITUTE)
+                    || self.ability == Abilities::OWNTEMPO
+                {
                     return false;
                 }
                 true
@@ -776,6 +778,9 @@ impl Pokemon {
                 true
             }
             PokemonVolatileStatus::PROTECT => first_move,
+            #[cfg(not(any(feature = "gen4", feature = "gen5")))]
+            PokemonVolatileStatus::TAUNT if self.ability == Abilities::OBLIVIOUS => false,
+            PokemonVolatileStatus::ATTRACT if self.ability == Abilities::OBLIVIOUS => false,
             PokemonVolatileStatus::TAUNT
             | PokemonVolatileStatus::TORMENT
             | PokemonVolatileStatus::ENCORE

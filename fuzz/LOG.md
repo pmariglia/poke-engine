@@ -71,6 +71,7 @@ engine's approximated hit counts.
 - **Shed Tail costs half of max HP rounded up.**
 - **Pain Split does not heal above max HP.**
 - **Synchronize gives the attacker the same status** (Toxic becomes regular poison in gen 4).
+- **Oblivious blocks Attract and (gen 6+) Taunt. Own Tempo blocks confusion.**
 
 ## Existing tests that were changed
 
