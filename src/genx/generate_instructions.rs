@@ -2202,6 +2202,31 @@ fn generate_instructions_from_damage(
     hit_sub
 }
 
+#[cfg(any(feature = "gen9", feature = "champions"))]
+fn use_up_charge(
+    state: &mut State,
+    choice: &Choice,
+    attacking_side: &SideReference,
+    incoming_instructions: &mut StateInstructions,
+) {
+    if choice.move_type == PokemonType::ELECTRIC
+        && choice.move_id != Choices::CHARGE
+        && state
+            .get_side(attacking_side)
+            .volatile_statuses
+            .remove_with_check(&PokemonVolatileStatus::CHARGE)
+    {
+        incoming_instructions
+            .instruction_list
+            .push(Instruction::RemoveVolatileStatus(
+                RemoveVolatileStatusInstruction {
+                    side_ref: *attacking_side,
+                    volatile_status: PokemonVolatileStatus::CHARGE,
+                },
+            ));
+    }
+}
+
 fn move_has_no_effect(state: &State, choice: &Choice, attacking_side_ref: &SideReference) -> bool {
     let (_attacking_side, defending_side) = state.get_both_sides_immutable(attacking_side_ref);
     let defender = defending_side.get_active_immutable();
@@ -3251,6 +3276,8 @@ fn generate_instructions_from_move_with_applied_prefix(
     }
 
     if move_has_no_effect(state, &choice, &attacking_side) {
+        #[cfg(any(feature = "gen9", feature = "champions"))]
+        use_up_charge(state, choice, &attacking_side, &mut incoming_instructions);
         if let Some(crash_fraction) = choice.crash {
             let attacker = state.get_side(&attacking_side).get_active();
             if attacker.ability != Abilities::MAGICGUARD {
@@ -3302,22 +3329,7 @@ fn generate_instructions_from_move_with_applied_prefix(
         calculate_damage(state, &attacking_side, &choice, DamageRolls::Max)
     };
     #[cfg(any(feature = "gen9", feature = "champions"))]
-    if choice.move_type == PokemonType::ELECTRIC
-        && choice.move_id != Choices::CHARGE
-        && state
-            .get_side(&attacking_side)
-            .volatile_statuses
-            .remove_with_check(&PokemonVolatileStatus::CHARGE)
-    {
-        incoming_instructions
-            .instruction_list
-            .push(Instruction::RemoveVolatileStatus(
-                RemoveVolatileStatusInstruction {
-                    side_ref: attacking_side,
-                    volatile_status: PokemonVolatileStatus::CHARGE,
-                },
-            ));
-    }
+    use_up_charge(state, choice, &attacking_side, &mut incoming_instructions);
     check_move_hit_or_miss(
         state,
         &choice,
