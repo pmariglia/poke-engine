@@ -30693,3 +30693,52 @@ fn test_stolen_lifeorb_does_not_damage_the_attacker() {
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[cfg(not(feature = "gen4"))]
+#[test]
+fn test_speedboost_activates_when_the_opponent_pivots_the_turn_after_switching_in() {
+    let mut state = State::default();
+    state.use_last_used_move = true;
+    state.side_one.last_used_move = LastUsedMove::Switch(PokemonIndex::P0);
+    state.side_one.get_active().ability = Abilities::SPEEDBOOST;
+    state
+        .side_one
+        .get_active()
+        .replace_move(PokemonMoveIndex::M0, Choices::SPLASH);
+    state.side_one.switch_out_move_second_saved_move = Choices::SPLASH;
+    state.side_two.force_switch = true;
+
+    let vec_of_instructions = generate_instructions_with_state_assertion(
+        &mut state,
+        &MoveChoice::Move(PokemonMoveIndex::M0),
+        &MoveChoice::Switch(PokemonIndex::P1),
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::ToggleSideTwoForceSwitch,
+            Instruction::Switch(SwitchInstruction {
+                side_ref: SideReference::SideTwo,
+                previous_index: PokemonIndex::P0,
+                next_index: PokemonIndex::P1,
+            }),
+            Instruction::SetLastUsedMove(SetLastUsedMoveInstruction {
+                side_ref: SideReference::SideTwo,
+                last_used_move: LastUsedMove::Switch(PokemonIndex::P1),
+                previous_last_used_move: LastUsedMove::None,
+            }),
+            Instruction::SetLastUsedMove(SetLastUsedMoveInstruction {
+                side_ref: SideReference::SideOne,
+                last_used_move: LastUsedMove::Move(PokemonMoveIndex::M0),
+                previous_last_used_move: LastUsedMove::Switch(PokemonIndex::P0),
+            }),
+            Instruction::Boost(BoostInstruction {
+                side_ref: SideReference::SideOne,
+                stat: PokemonBoostableStat::Speed,
+                amount: 1,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}

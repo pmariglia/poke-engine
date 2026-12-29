@@ -5874,6 +5874,10 @@ fn switched_in_this_turn(state: &State, side_ref: &SideReference) -> bool {
         .force_switch;
     waiting_on_other_side
         && state.use_last_used_move
+        && state
+            .get_side_immutable(side_ref)
+            .switch_out_move_second_saved_move
+            == Choices::NONE
         && matches!(
             state.get_side_immutable(side_ref).last_used_move,
             LastUsedMove::Switch(_)

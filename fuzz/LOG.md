@@ -167,6 +167,7 @@ engine's approximated hit counts.
 - **U-turn does not start a switch if Life Orb makes its user faint.**
 - **Overcoat and Safety Goggles do not block Leech Seed.**
 - **Life Orb does no damage after Pickpocket steals it.**
+- **Speed Boost activates when the opponent pivots on the turn after its Pokemon switched in.**
 
 ## Existing tests that were changed
 
