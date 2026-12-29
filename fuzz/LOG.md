@@ -43,7 +43,9 @@ engine's approximated hit counts.
 
 `fuzz/run.sh --seed 210 --games 1000` finished with no divergence, on the final code.
 It had 47742 steps: 46891 matched, 467 were skipped and 384 were omitted. The fixes made for it
-(everything after 66c6096) made the search benchmark about 2% slower in total.
+(everything after 66c6096) made the search benchmark about 2% slower in total. Five `perf:` commits
+won that back: it is now about 1.4% faster than 66c6096, and the same 1000 games still have no
+divergence and the same counts.
 
 Before that, `fuzz/run.sh --seed 27 --games 100` finished with no divergence, on a seed that was not used before.
 It had 5159 steps: 5038 matched, 69 were skipped and 52 were omitted (see Omitted from the fuzzer).
