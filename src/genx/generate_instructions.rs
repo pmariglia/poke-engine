@@ -5329,13 +5329,24 @@ fn extend_taunt_or_encore_if_target_has_moved(
     target_side_ref: &SideReference,
     instructions: &mut StateInstructions,
 ) {
-    if choice.first_move
-        || (choice.move_id == Choices::TAUNT && defender_choice.category == MoveCategory::Switch)
+    let was_bounced = choice
+        .volatile_status
+        .as_ref()
+        .map_or(false, |v| v.target == MoveTarget::User);
+    let affected_side_ref = if was_bounced {
+        target_side_ref.get_other_side()
+    } else {
+        *target_side_ref
+    };
+    if !was_bounced
+        && (choice.first_move
+            || (choice.move_id == Choices::TAUNT
+                && defender_choice.category == MoveCategory::Switch))
     {
         return;
     }
     let volatile_status = match instructions.instruction_list.last() {
-        Some(Instruction::ApplyVolatileStatus(i)) if i.side_ref == *target_side_ref => {
+        Some(Instruction::ApplyVolatileStatus(i)) if i.side_ref == affected_side_ref => {
             i.volatile_status
         }
         _ => return,
@@ -5348,7 +5359,7 @@ fn extend_taunt_or_encore_if_target_has_moved(
     }
     let instruction =
         Instruction::ChangeVolatileStatusDuration(ChangeVolatileStatusDurationInstruction {
-            side_ref: *target_side_ref,
+            side_ref: affected_side_ref,
             volatile_status,
             amount: -1,
         });
