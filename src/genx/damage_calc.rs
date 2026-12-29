@@ -136,11 +136,25 @@ pub fn effective_defending_types(
 }
 
 // the type effectiveness of a move against the defending side's active pokemon
-pub fn move_type_effectiveness(attacking_type: &PokemonType, defending_side: &Side) -> f32 {
-    _type_effectiveness_modifier(
-        attacking_type,
+pub fn move_type_effectiveness(choice: &Choice, defending_side: &Side) -> f32 {
+    move_type_effectiveness_against_types(
+        choice,
         &effective_defending_types(defending_side, defending_side.get_active_immutable()),
     )
+}
+
+pub fn move_type_effectiveness_against_types(
+    choice: &Choice,
+    defending_types: &(PokemonType, PokemonType),
+) -> f32 {
+    let effectiveness = _type_effectiveness_modifier(&choice.move_type, defending_types);
+    if choice.move_id == Choices::FREEZEDRY
+        && (defending_types.0 == PokemonType::WATER || defending_types.1 == PokemonType::WATER)
+    {
+        effectiveness * 4.0
+    } else {
+        effectiveness
+    }
 }
 
 pub fn _type_effectiveness_modifier(

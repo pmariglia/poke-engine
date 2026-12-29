@@ -803,7 +803,7 @@ pub fn modify_choice(
             }
         }
         Choices::COLLISIONCOURSE | Choices::ELECTRODRIFT => {
-            if move_type_effectiveness(&attacker_choice.move_type, defending_side) > 1.0 {
+            if move_type_effectiveness(attacker_choice, defending_side) > 1.0 {
                 attacker_choice.base_power *= 5461.0 / 4096.0;
             }
         }

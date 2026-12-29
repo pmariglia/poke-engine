@@ -312,6 +312,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Double Shock, Burn Up, Thief, Bug Bite, Ice Spinner and Glaive Rush have their effect when they break Disguise or Ice Face.**
 - **Berries are eaten on a switch before entry hazards activate**, also by the opponent if a Pokemon with Unnerve or As One switched out (gen 5+).
 - **Counter, Mirror Coat, Metal Burst and Comeuppance only break Disguise or Ice Face if they have damage to return**, and then do no further damage.
+- **Freeze-Dry counts as super effective against Water for Solid Rock, Filter, Expert Belt, Weakness Policy and similar effects.**
 
 ## Existing tests that were changed
 

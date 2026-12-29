@@ -1,7 +1,7 @@
 #![allow(unused_variables)]
 use super::abilities::{loses_secondaries_to_sheer_force, Abilities};
 use super::damage_calc::{
-    _type_effectiveness_modifier, effective_defending_types, move_type_effectiveness,
+    effective_defending_types, move_type_effectiveness, move_type_effectiveness_against_types,
 };
 use super::generate_instructions::{apply_boost_instruction, immune_to_status};
 use super::state::Terrain;
@@ -304,7 +304,7 @@ fn damage_reduction_berry(
     instructions: &mut StateInstructions,
 ) {
     if &choice.move_type == pkmn_type
-        && _type_effectiveness_modifier(pkmn_type, defending_types) > 1.0
+        && move_type_effectiveness_against_types(choice, defending_types) > 1.0
     {
         instructions
             .instruction_list
@@ -1348,7 +1348,7 @@ pub fn item_modify_attack_against(
                         defending_side.get_active_immutable(),
                     )
                     .is_none()
-                && move_type_effectiveness(&attacking_choice.move_type, defending_side) > 1.0
+                && move_type_effectiveness(attacking_choice, defending_side) > 1.0
             {
                 attacking_choice.add_or_create_secondaries(Secondary {
                     chance: 100.0,
@@ -1439,7 +1439,7 @@ pub fn item_modify_attack_being_used(
             }
         }
         Items::EXPERTBELT => {
-            if move_type_effectiveness(&attacking_choice.move_type, defending_side) > 1.0 {
+            if move_type_effectiveness(attacking_choice, defending_side) > 1.0 {
                 attacking_choice.base_power *= 1.2;
             }
         }

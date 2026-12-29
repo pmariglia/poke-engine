@@ -24035,6 +24035,38 @@ fn test_mirrorcoat_only_breaks_disguise_when_it_returns_damage() {
     }
 }
 
+#[cfg(not(any(feature = "gen4", feature = "gen5")))]
+#[test]
+fn test_freezedry_is_super_effective_against_water_for_abilities_and_items() {
+    let damage = |attacker_item, attacker_ability, defender_ability| {
+        let mut state = State::default();
+        state.side_one.get_active().item = attacker_item;
+        state.side_one.get_active().ability = attacker_ability;
+        state.side_two.get_active().ability = defender_ability;
+        state.side_two.get_active().types = (PokemonType::WATER, PokemonType::TYPELESS);
+        state.side_two.get_active().hp = 1000;
+        state.side_two.get_active().maxhp = 1000;
+
+        let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+            &mut state,
+            Choices::FREEZEDRY,
+            Choices::SPLASH,
+        );
+
+        state.apply_instructions(&vec_of_instructions[0].instruction_list);
+        1000 - state.side_two.get_active().hp
+    };
+
+    let regular = damage(Items::NONE, Abilities::NONE, Abilities::NONE);
+    assert!(damage(Items::NONE, Abilities::NONE, Abilities::SOLIDROCK) < regular);
+    assert!(damage(Items::NONE, Abilities::NONE, Abilities::FILTER) < regular);
+    assert!(damage(Items::EXPERTBELT, Abilities::NONE, Abilities::NONE) > regular);
+    assert_eq!(
+        regular,
+        damage(Items::NONE, Abilities::TINTEDLENS, Abilities::NONE)
+    );
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();

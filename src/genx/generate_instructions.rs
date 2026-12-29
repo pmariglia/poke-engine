@@ -4041,7 +4041,7 @@ fn generate_instructions_from_move_with_applied_prefix(
     let hit_count = match damage {
         Some(calculated) if fixed_damage.is_none() => {
             let effectiveness = move_type_effectiveness(
-                &choice.move_type,
+                choice,
                 state.get_side_immutable(&attacking_side.get_other_side()),
             );
             fuzz_hooks::hit_count(attacking_side, choice.move_id, calculated, effectiveness)

@@ -2539,7 +2539,7 @@ pub fn ability_modify_attack_being_used(
             }
         }
         Abilities::NEUROFORCE => {
-            if move_type_effectiveness(&attacker_choice.move_type, defending_side) > 1.0 {
+            if move_type_effectiveness(attacker_choice, defending_side) > 1.0 {
                 attacker_choice.base_power *= 1.25;
             }
         }
@@ -2599,7 +2599,7 @@ pub fn ability_modify_attack_being_used(
             }
         }
         Abilities::TINTEDLENS => {
-            if move_type_effectiveness(&attacker_choice.move_type, defending_side) < 1.0 {
+            if move_type_effectiveness(attacker_choice, defending_side) < 1.0 {
                 attacker_choice.base_power *= 2.0;
             }
         }
@@ -3174,7 +3174,7 @@ pub fn ability_modify_attack_against(
         }
         Abilities::WONDERGUARD => {
             if attacker_choice.category != MoveCategory::Status
-                && move_type_effectiveness(&attacker_choice.move_type, defending_side) <= 1.0
+                && move_type_effectiveness(attacker_choice, defending_side) <= 1.0
             {
                 attacker_choice.remove_all_effects();
                 attacker_choice.base_power = 0.0;
@@ -3245,7 +3245,7 @@ pub fn ability_modify_attack_against(
             }
         }
         Abilities::PRISMARMOR => {
-            if move_type_effectiveness(&attacker_choice.move_type, defending_side) > 1.0 {
+            if move_type_effectiveness(attacker_choice, defending_side) > 1.0 {
                 attacker_choice.base_power *= 0.75;
             }
         }
@@ -3271,7 +3271,7 @@ pub fn ability_modify_attack_against(
             }
         }
         Abilities::FILTER => {
-            if move_type_effectiveness(&attacker_choice.move_type, defending_side) > 1.0 {
+            if move_type_effectiveness(attacker_choice, defending_side) > 1.0 {
                 attacker_choice.base_power *= 0.75;
             }
         }
@@ -3444,7 +3444,7 @@ pub fn ability_modify_attack_against(
             }
         }
         Abilities::SOLIDROCK => {
-            if move_type_effectiveness(&attacker_choice.move_type, defending_side) > 1.0 {
+            if move_type_effectiveness(attacker_choice, defending_side) > 1.0 {
                 attacker_choice.base_power *= 0.75;
             }
         }
