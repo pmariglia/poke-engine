@@ -303,9 +303,6 @@ fn volatile_status_modifier(choice: &Choice, attacking_side: &Side, defending_si
     {
         modifier *= 0.5;
     }
-    if atk.contains(&PokemonVolatileStatus::CHARGE) && choice.move_type == PokemonType::ELECTRIC {
-        modifier *= 2.0;
-    }
     if (atk.contains(&PokemonVolatileStatus::PROTOSYNTHESISATK)
         || atk.contains(&PokemonVolatileStatus::QUARKDRIVEATK))
         && choice.category == MoveCategory::Physical
@@ -579,7 +576,16 @@ fn common_pkmn_damage_calc(
     let mut common_damage = 2.0 * attacker.level as f32;
     common_damage = common_damage.floor() / 5.0;
     common_damage = common_damage.floor() + 2.0;
-    common_damage = common_damage.floor() * choice.base_power;
+    let is_charged = choice.move_type == PokemonType::ELECTRIC
+        && attacking_side
+            .volatile_statuses
+            .contains(&PokemonVolatileStatus::CHARGE);
+    let base_power = if is_charged {
+        choice.base_power * 2.0
+    } else {
+        choice.base_power
+    };
+    common_damage = common_damage.floor() * base_power;
 
     damage = common_damage * attacking_stat as f32 / defending_stat as f32;
     damage = damage.floor() / 50.0;

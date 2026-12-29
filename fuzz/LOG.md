@@ -243,6 +243,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Protosynthesis and Quark Drive end as soon as another weather or terrain replaces theirs**, for example by Drizzle or Ice Spinner. They only ended when the turns ran out.
 - **Psyshock, Psystrike and Secret Sword use the Defense modifiers of the target** (Protosynthesis, Quark Drive, Marvel Scale, Grass Pelt, Sword of Ruin) and not the Special Defense ones (Beads of Ruin).
 - **Cloud Nine and Air Lock stop suppressing the weather once their Pokemon has fainted.**
+- **Charge doubles the base power instead of the final damage**, which was up to 4% too high.
 
 ## Existing tests that were changed
 
@@ -266,6 +267,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - Four confusion unit tests in `src/genx/generate_instructions.rs`: each confused move increments the counter.
 - `test_encore_expires_at_2_turns`, `test_encore_counter_increment`, `test_fast_encore_into_using_a_different_move_from_lum`: Encore's counter now changes at the end of the turn (`onResidualOrder: 16`), so the same instructions come in a different order.
 - `test_encore_slow`, `test_encore_slow_into_substitute`, `test_slow_taunt_gets_applied_and_duration_does_not_increment`, `test_justified_not_activated_by_status_move`: the target had already moved, so the counter gets an extra -1 and +1. The end result is the same.
+- `test_charge_is_used_up_by_an_electric_move`: 96 to 94 damage, because Charge doubles the base power (120) and not the final damage.
 - `test_gigaimpact_with_truant_only_sets_mustrecharge`: a missed Giga Impact now also makes a Truant user loaf.
 - `test_defog_clears_terrain_and_side_conditions`: Defog no longer removes the user's own Reflect.
 - `test_partingshot_into_substitute_causes_switchout`: Parting Shot now lowers stats through the Substitute (gen 6+).
