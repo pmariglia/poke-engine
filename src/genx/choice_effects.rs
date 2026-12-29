@@ -1836,6 +1836,32 @@ pub fn choice_special_effect(
                     .instruction_list
                     .push(set_sub_health_instruction);
                 instructions.instruction_list.push(apply_vs_instruction);
+                if attacking_side
+                    .volatile_statuses
+                    .remove_with_check(&PokemonVolatileStatus::PARTIALLYTRAPPED)
+                {
+                    instructions
+                        .instruction_list
+                        .push(Instruction::RemoveVolatileStatus(
+                            RemoveVolatileStatusInstruction {
+                                side_ref: *attacking_side_ref,
+                                volatile_status: PokemonVolatileStatus::PARTIALLYTRAPPED,
+                            },
+                        ));
+                    let duration = attacking_side.volatile_status_durations.partiallytrapped;
+                    if duration != 0 {
+                        attacking_side.volatile_status_durations.partiallytrapped = 0;
+                        instructions.instruction_list.push(
+                            Instruction::ChangeVolatileStatusDuration(
+                                ChangeVolatileStatusDurationInstruction {
+                                    side_ref: *attacking_side_ref,
+                                    volatile_status: PokemonVolatileStatus::PARTIALLYTRAPPED,
+                                    amount: -1 * duration,
+                                },
+                            ),
+                        );
+                    }
+                }
             }
         }
         Choices::PERISHSONG => {
