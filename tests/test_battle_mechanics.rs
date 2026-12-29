@@ -30658,3 +30658,38 @@ fn test_leechseed_is_not_a_powder_move() {
     ];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[cfg(not(feature = "gen4"))]
+#[test]
+fn test_stolen_lifeorb_does_not_damage_the_attacker() {
+    let mut state = State::default();
+    state.side_one.get_active().item = Items::LIFEORB;
+    state.side_two.get_active().ability = Abilities::PICKPOCKET;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::TACKLE,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideTwo,
+                damage_amount: 61,
+            }),
+            Instruction::ChangeItem(ChangeItemInstruction {
+                side_ref: SideReference::SideTwo,
+                current_item: Items::NONE,
+                new_item: Items::LIFEORB,
+            }),
+            Instruction::ChangeItem(ChangeItemInstruction {
+                side_ref: SideReference::SideOne,
+                current_item: Items::LIFEORB,
+                new_item: Items::NONE,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}

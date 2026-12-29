@@ -2192,6 +2192,11 @@ fn generate_instructions_from_damage(
         }
 
         if hit_pokemon {
+            let had_lifeorb = state
+                .get_side_immutable(attacking_side_ref)
+                .get_active_immutable()
+                .item
+                == Items::LIFEORB;
             ability_after_damage_hit(
                 &mut state,
                 choice,
@@ -2206,6 +2211,20 @@ fn generate_instructions_from_damage(
                 damage_dealt,
                 &mut incoming_instructions,
             );
+            if had_lifeorb
+                && state
+                    .get_side_immutable(attacking_side_ref)
+                    .get_active_immutable()
+                    .item
+                    == Items::NONE
+            {
+                if let Some(secondaries) = &mut choice.secondaries {
+                    secondaries.retain(|s| {
+                        s.target != MoveTarget::User
+                            || !matches!(s.effect, Effect::Heal(amount) if amount < 0.0)
+                    });
+                }
+            }
         }
 
         let attacking_pokemon = state.get_side(attacking_side_ref).get_active();
