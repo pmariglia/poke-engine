@@ -55,6 +55,7 @@ engine's approximated hit counts.
 - **Supercell Slam and other crash moves hurt the user when an ability absorbs them.**
 - **Wind Rider raises Attack when Tailwind starts and when switching in while it is active.**
 - **Mirror Armor reflects stat drops caused by the opponent**, including Intimidate, Defog and Sticky Web.
+- **Alluring Voice confuses and Burning Jealousy burns a target that raised its own stats earlier in the turn.** Boosts from items or abilities in the same turn are not tracked.
 
 ## Existing tests that were changed
 

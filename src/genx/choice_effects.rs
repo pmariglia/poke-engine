@@ -66,6 +66,28 @@ fn modified_heal_fraction(maxhp: i16, modifier: f32) -> f32 {
     healed as f32 / maxhp as f32
 }
 
+fn raises_own_stats(choice: &Choice) -> bool {
+    match &choice.boost {
+        Some(boost) => {
+            boost.target == MoveTarget::User
+                && (boost.boosts.attack > 0
+                    || boost.boosts.defense > 0
+                    || boost.boosts.special_attack > 0
+                    || boost.boosts.special_defense > 0
+                    || boost.boosts.speed > 0)
+        }
+        None => false,
+    }
+}
+
+fn has_positive_boost(side: &Side) -> bool {
+    side.attack_boost > 0
+        || side.defense_boost > 0
+        || side.special_attack_boost > 0
+        || side.special_defense_boost > 0
+        || side.speed_boost > 0
+}
+
 pub fn modify_choice(
     state: &State,
     attacker_choice: &mut Choice,
@@ -102,6 +124,21 @@ pub fn modify_choice(
         Choices::CURSE => {
             attacker_choice.target = MoveTarget::User;
             attacker_choice.volatile_status = None;
+        }
+        Choices::ALLURINGVOICE | Choices::BURNINGJEALOUSY
+            if !attacker_choice.first_move
+                && raises_own_stats(defender_choice)
+                && has_positive_boost(defending_side) =>
+        {
+            attacker_choice.add_or_create_secondaries(Secondary {
+                chance: 100.0,
+                target: MoveTarget::Opponent,
+                effect: if attacker_choice.move_id == Choices::ALLURINGVOICE {
+                    Effect::VolatileStatus(PokemonVolatileStatus::CONFUSION)
+                } else {
+                    Effect::Status(PokemonStatus::BURN)
+                },
+            });
         }
         Choices::ELECTROSHOT => {
             if state.weather_is_active(&Weather::RAIN) {
