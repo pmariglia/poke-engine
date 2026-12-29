@@ -64,6 +64,7 @@ engine's approximated hit counts.
 - **Defog from an Infiltrator user lowers evasion through a Substitute.**
 - **Order inside a move.** A Choice item, Gorilla Tactics or Outrage no longer locks moves when the user is fully paralyzed or hits itself in confusion, and Outrage does not lock when the target is immune. PP is used when a repeated Protect fails and when the target has already fainted.
 - **Unburden activates when the holder loses its item**, and only doubles Speed while no item is held. The engine never set the volatile before.
+- **Sitrus, Lum and single-status berries are eaten as soon as a move triggers them** instead of before the holder's next move or at the end of the turn. This matters when the opponent pivots out.
 
 ## Existing tests that were changed
 

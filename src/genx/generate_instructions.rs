@@ -4775,6 +4775,9 @@ fn after_move_finish_applied(state: &mut State, state_instructions: &mut StateIn
                     }));
             }
         }
+        if state.get_side(&side_ref).get_active().hp > 0 {
+            berry_end_of_turn(state, &side_ref, state_instructions);
+        }
         activate_unburden(state, side_ref, state_instructions);
     }
 }
