@@ -291,6 +291,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Mold Breaker and similar abilities make a Pokemon with Inner Focus flinch.**
 - **Focus Punch uses no PP and does not lock a Choice item when its user loses focus** (gen 5+).
 - **Mold Breaker and similar abilities ignore Aroma Veil**, so Encore and Taunt work.
+- **Ceaseless Edge, Stone Axe, Rapid Spin, Mortal Spin and Ice Spinner still affect hazards and terrain if their user faints from Destiny Bond.**
 
 ## Existing tests that were changed
 

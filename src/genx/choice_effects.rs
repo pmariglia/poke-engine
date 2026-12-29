@@ -833,6 +833,14 @@ pub fn modify_choice(
     }
 }
 
+pub fn user_can_finish_move(user_side: &Side, target_side: &Side) -> bool {
+    user_side.get_active_immutable().hp > 0
+        || (target_side.get_active_immutable().hp <= 0
+            && target_side
+                .volatile_statuses
+                .contains(&PokemonVolatileStatus::DESTINYBOND))
+}
+
 pub fn choice_after_damage_hit(
     state: &mut State,
     choice: &Choice,
@@ -1093,7 +1101,7 @@ pub fn choice_after_damage_hit(
                 }
             }
         }
-        Choices::ICESPINNER if attacking_side.get_active_immutable().hp > 0 => {
+        Choices::ICESPINNER if user_can_finish_move(attacking_side, defending_side) => {
             if state.terrain.terrain_type != Terrain::NONE && state.terrain.turns_remaining > 0 {
                 instructions
                     .instruction_list
@@ -1519,7 +1527,7 @@ pub fn choice_hazard_clear(
             }
         }
         Choices::RAPIDSPIN | Choices::MORTALSPIN
-            if cfg!(feature = "gen4") || attacking_side.get_active_immutable().hp > 0 =>
+            if cfg!(feature = "gen4") || user_can_finish_move(attacking_side, defending_side) =>
         {
             for volatile_status in [
                 PokemonVolatileStatus::LEECHSEED,

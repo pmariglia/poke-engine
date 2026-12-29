@@ -11,7 +11,7 @@ use super::abilities::{
 use super::choice_effects::{
     charge_choice_to_volatile, choice_after_damage_hit, choice_before_move,
     choice_before_status_checks, choice_hazard_clear, choice_special_effect, focus_was_lost,
-    modify_choice,
+    modify_choice, user_can_finish_move,
 };
 use crate::choices::{
     Boost, Choices, Effect, Heal, MoveTarget, MultiHitMove, Secondary, SideCondition, StatBoosts,
@@ -6301,7 +6301,10 @@ fn run_move(
         {
             choice_after_damage_hit(state, choice, &attacking_side, &mut instructions, false);
         }
-        if let Some(side_condition) = choice.side_condition.as_ref().filter(|_| attacker_is_alive) {
+        if let Some(side_condition) = choice.side_condition.as_ref().filter(|_| {
+            let (user_side, target_side) = state.get_both_sides_immutable(&attacking_side);
+            attacker_is_alive || user_can_finish_move(user_side, target_side)
+        }) {
             generate_instructions_from_side_conditions(
                 state,
                 side_condition,

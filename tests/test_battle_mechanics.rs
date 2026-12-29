@@ -23358,6 +23358,52 @@ fn test_moldbreaker_taunts_through_aromaveil() {
     }
 }
 
+#[cfg(feature = "gen9")]
+#[test]
+fn test_ceaselessedge_finishes_when_the_user_faints_from_destinybond() {
+    let mut state = State::default();
+    state.side_one.get_active().speed = 150;
+    state.side_two.get_active().hp = 1;
+    state
+        .side_two
+        .volatile_statuses
+        .insert(PokemonVolatileStatus::DESTINYBOND);
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::CEASELESSEDGE,
+        Choices::SPLASH,
+    );
+
+    state.apply_instructions(&vec_of_instructions.last().unwrap().instruction_list);
+    assert_eq!(0, state.side_one.get_active().hp);
+    assert_eq!(0, state.side_two.get_active().hp);
+    assert_eq!(1, state.side_two.side_conditions.spikes);
+}
+
+#[test]
+fn test_rapidspin_finishes_when_the_user_faints_from_destinybond() {
+    let mut state = State::default();
+    state.side_one.get_active().speed = 150;
+    state.side_one.side_conditions.spikes = 1;
+    state.side_two.get_active().hp = 1;
+    state
+        .side_two
+        .volatile_statuses
+        .insert(PokemonVolatileStatus::DESTINYBOND);
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::RAPIDSPIN,
+        Choices::SPLASH,
+    );
+
+    state.apply_instructions(&vec_of_instructions.last().unwrap().instruction_list);
+    assert_eq!(0, state.side_one.get_active().hp);
+    assert_eq!(0, state.side_two.get_active().hp);
+    assert_eq!(0, state.side_one.side_conditions.spikes);
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();
