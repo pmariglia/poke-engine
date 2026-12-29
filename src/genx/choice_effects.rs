@@ -3,7 +3,7 @@ use super::damage_calc::move_type_effectiveness;
 use super::generate_instructions::{
     add_remove_status_instructions, apply_boost_from_opponent, apply_boost_instruction,
 };
-use super::items::{get_choice_move_disable_instructions, is_choice_item, Items};
+use super::items::{is_choice_item, Items};
 use super::state::{PokemonVolatileStatus, Terrain, Weather};
 use crate::choices::{
     Boost, Choice, Choices, Effect, Heal, MoveCategory, MoveTarget, Secondary, StatBoosts,
@@ -1155,18 +1155,6 @@ pub fn choice_before_move(
         attacker.item = Items::NONE;
         choice.flags.charge = false;
         instructions.instruction_list.push(instruction);
-    }
-    if let Some(choice_volatile_status) = &choice.volatile_status {
-        if choice_volatile_status.volatile_status == PokemonVolatileStatus::LOCKEDMOVE
-            && choice_volatile_status.target == MoveTarget::User
-        {
-            let ins =
-                get_choice_move_disable_instructions(attacker, attacking_side_ref, &choice.move_id);
-            for i in ins {
-                state.apply_one_instruction(&i);
-                instructions.instruction_list.push(i);
-            }
-        }
     }
 }
 

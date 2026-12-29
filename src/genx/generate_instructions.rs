@@ -29,9 +29,9 @@ use crate::instruction::{DecrementPPInstruction, SetLastUsedMoveInstruction};
 use super::damage_calc::calculate_futuresight_damage;
 use super::damage_calc::{calculate_damage, type_effectiveness_modifier, DamageRolls};
 use super::items::{
-    berry_end_of_turn, is_choice_item, item_before_move, item_end_of_turn,
-    item_modify_attack_against, item_modify_attack_being_used, item_on_residual_heal,
-    item_on_switch_in, Items,
+    berry_end_of_turn, get_choice_move_disable_instructions, is_choice_item, item_before_move,
+    item_end_of_turn, item_modify_attack_against, item_modify_attack_being_used,
+    item_on_residual_heal, item_on_switch_in, Items,
 };
 use super::state::{MoveChoice, PokemonVolatileStatus, Terrain, Weather};
 use crate::choices::{Choice, MoveCategory};
@@ -783,6 +783,15 @@ fn get_instructions_from_volatile_statuses(
         side.volatile_statuses
             .insert(volatile_status.volatile_status);
         incoming_instructions.instruction_list.push(ins);
+
+        if volatile_status.volatile_status == PokemonVolatileStatus::LOCKEDMOVE {
+            disable_other_moves(
+                state,
+                &target_side,
+                &attacker_choice.move_id,
+                incoming_instructions,
+            );
+        }
 
         let duration = match volatile_status.volatile_status {
             PokemonVolatileStatus::HEALBLOCK
@@ -1919,12 +1928,7 @@ fn move_has_no_effect(state: &State, choice: &Choice, attacking_side_ref: &SideR
 }
 
 fn cannot_use_move(state: &State, choice: &Choice, attacking_side_ref: &SideReference) -> bool {
-    let (attacking_side, defending_side) = state.get_both_sides_immutable(attacking_side_ref);
-
-    // If the opponent has 0 hp, you can't use a non-status move
-    if defending_side.get_active_immutable().hp == 0 && choice.category != MoveCategory::Status {
-        return true;
-    }
+    let attacking_side = state.get_side_immutable(attacking_side_ref);
 
     // If you were taunted, you can't use a Physical/Special move
     if attacking_side
@@ -2358,7 +2362,15 @@ fn generate_instructions_from_existing_status_conditions(
 
         incoming_instructions.update_percentage(1.0 - HIT_SELF_IN_CONFUSION_CHANCE);
     }
+}
 
+fn generate_instructions_from_consecutive_protect(
+    state: &mut State,
+    attacking_side_ref: &SideReference,
+    attacker_choice: &Choice,
+    incoming_instructions: &mut StateInstructions,
+    final_instructions: &mut dyn BranchOutput,
+) {
     let attacking_side = state.get_side_immutable(attacking_side_ref);
     if attacking_side.side_conditions.protect > 0 {
         if let Some(vs) = &attacker_choice.volatile_status {
@@ -2692,6 +2704,38 @@ fn generate_instructions_from_move_with_applied_prefix(
                 amount: pp_decrement_amount,
             }));
         active.moves[&choice.move_index].pp -= pp_decrement_amount;
+    }
+
+    if !kept_asleep && !choice.sleep_talk_move && incoming_instructions.percentage > 0.0 {
+        lock_moves_from_choice_item_or_ability(
+            state,
+            &attacking_side,
+            choice,
+            &mut incoming_instructions,
+        );
+    }
+
+    // If the opponent has 0 hp, you can't use a non-status move
+    if choice.category != MoveCategory::Status
+        && incoming_instructions.percentage > 0.0
+        && state
+            .get_side_immutable(&attacking_side.get_other_side())
+            .get_active_immutable()
+            .hp
+            == 0
+    {
+        final_instructions.push_and_unwind(state, incoming_instructions);
+        return;
+    }
+
+    if !choice.sleep_talk_move {
+        generate_instructions_from_consecutive_protect(
+            state,
+            &attacking_side,
+            &choice,
+            &mut incoming_instructions,
+            final_instructions,
+        );
     }
 
     let attacker = state
@@ -4391,6 +4435,31 @@ fn start_taunt_on_switched_in_target(
                     amount: 1,
                 },
             ));
+    }
+}
+
+fn lock_moves_from_choice_item_or_ability(
+    state: &mut State,
+    side_ref: &SideReference,
+    choice: &Choice,
+    instructions: &mut StateInstructions,
+) {
+    let active = state.get_side_immutable(side_ref).get_active_immutable();
+    if is_choice_item(active.item) || active.ability == Abilities::GORILLATACTICS {
+        disable_other_moves(state, side_ref, &choice.move_id, instructions);
+    }
+}
+
+fn disable_other_moves(
+    state: &mut State,
+    side_ref: &SideReference,
+    move_id: &Choices,
+    instructions: &mut StateInstructions,
+) {
+    let active = state.get_side_immutable(side_ref).get_active_immutable();
+    for instruction in get_choice_move_disable_instructions(active, side_ref, move_id) {
+        state.apply_one_instruction(&instruction);
+        instructions.instruction_list.push(instruction);
     }
 }
 

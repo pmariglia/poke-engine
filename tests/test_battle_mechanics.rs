@@ -2999,6 +2999,14 @@ fn test_outrage_locking() {
     let expected_instructions = vec![StateInstructions {
         percentage: 100.0,
         instruction_list: vec![
+            Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideTwo,
+                damage_amount: 94,
+            }),
+            Instruction::ApplyVolatileStatus(ApplyVolatileStatusInstruction {
+                side_ref: SideReference::SideOne,
+                volatile_status: PokemonVolatileStatus::LOCKEDMOVE,
+            }),
             Instruction::DisableMove(DisableMoveInstruction {
                 side_ref: SideReference::SideOne,
                 move_index: PokemonMoveIndex::M1,
@@ -3010,14 +3018,6 @@ fn test_outrage_locking() {
             Instruction::DisableMove(DisableMoveInstruction {
                 side_ref: SideReference::SideOne,
                 move_index: PokemonMoveIndex::M3,
-            }),
-            Instruction::Damage(DamageInstruction {
-                side_ref: SideReference::SideTwo,
-                damage_amount: 94,
-            }),
-            Instruction::ApplyVolatileStatus(ApplyVolatileStatusInstruction {
-                side_ref: SideReference::SideOne,
-                volatile_status: PokemonVolatileStatus::LOCKEDMOVE,
             }),
             Instruction::ChangeVolatileStatusDuration(ChangeVolatileStatusDurationInstruction {
                 side_ref: SideReference::SideOne,
@@ -25741,6 +25741,148 @@ fn test_defog_with_infiltrator_lowers_evasion_behind_substitute() {
             side_ref: SideReference::SideTwo,
             stat: PokemonBoostableStat::Evasion,
             amount: -1,
+        })],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[cfg(not(feature = "champions"))]
+#[test]
+fn test_choice_item_does_not_lock_when_fully_paralyzed() {
+    let mut state = State::default();
+    state.side_one.get_active().status = PokemonStatus::PARALYZE;
+    state.side_one.get_active().item = Items::CHOICESCARF;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::TACKLE,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![
+        StateInstructions {
+            percentage: 25.0,
+            instruction_list: vec![],
+        },
+        StateInstructions {
+            percentage: 75.0,
+            instruction_list: vec![
+                Instruction::DisableMove(DisableMoveInstruction {
+                    side_ref: SideReference::SideOne,
+                    move_index: PokemonMoveIndex::M1,
+                }),
+                Instruction::DisableMove(DisableMoveInstruction {
+                    side_ref: SideReference::SideOne,
+                    move_index: PokemonMoveIndex::M2,
+                }),
+                Instruction::DisableMove(DisableMoveInstruction {
+                    side_ref: SideReference::SideOne,
+                    move_index: PokemonMoveIndex::M3,
+                }),
+                Instruction::Damage(DamageInstruction {
+                    side_ref: SideReference::SideTwo,
+                    damage_amount: 48,
+                }),
+            ],
+        },
+    ];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[cfg(any(feature = "gen6", feature = "gen7", feature = "gen8", feature = "gen9"))]
+#[test]
+fn test_outrage_does_not_lock_against_immune_target() {
+    let mut state = State::default();
+    state.side_two.get_active().types.0 = PokemonType::FAIRY;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::OUTRAGE,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[cfg(feature = "gen9")]
+#[test]
+fn test_failed_consecutive_protect_uses_pp() {
+    let mut state = State::default();
+    state.side_one.side_conditions.protect = 1;
+    state.side_one.get_active().moves[&PokemonMoveIndex::M0].pp = 5;
+    state.side_one.get_active().speed = 200;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::PROTECT,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![
+        StateInstructions {
+            percentage: 66.666664,
+            instruction_list: vec![
+                Instruction::DecrementPP(DecrementPPInstruction {
+                    side_ref: SideReference::SideOne,
+                    move_index: PokemonMoveIndex::M0,
+                    amount: 1,
+                }),
+                Instruction::ChangeSideCondition(ChangeSideConditionInstruction {
+                    side_ref: SideReference::SideOne,
+                    side_condition: PokemonSideCondition::Protect,
+                    amount: -1,
+                }),
+            ],
+        },
+        StateInstructions {
+            percentage: 33.333336,
+            instruction_list: vec![
+                Instruction::DecrementPP(DecrementPPInstruction {
+                    side_ref: SideReference::SideOne,
+                    move_index: PokemonMoveIndex::M0,
+                    amount: 1,
+                }),
+                Instruction::ApplyVolatileStatus(ApplyVolatileStatusInstruction {
+                    side_ref: SideReference::SideOne,
+                    volatile_status: PokemonVolatileStatus::PROTECT,
+                }),
+                Instruction::RemoveVolatileStatus(RemoveVolatileStatusInstruction {
+                    side_ref: SideReference::SideOne,
+                    volatile_status: PokemonVolatileStatus::PROTECT,
+                }),
+                Instruction::ChangeSideCondition(ChangeSideConditionInstruction {
+                    side_ref: SideReference::SideOne,
+                    side_condition: PokemonSideCondition::Protect,
+                    amount: 1,
+                }),
+            ],
+        },
+    ];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[test]
+fn test_pp_is_used_when_target_already_fainted() {
+    let mut state = State::default();
+    state.side_two.get_active().hp = 0;
+    state.side_one.get_active().moves[&PokemonMoveIndex::M0].pp = 5;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::TACKLE,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![Instruction::DecrementPP(DecrementPPInstruction {
+            side_ref: SideReference::SideOne,
+            move_index: PokemonMoveIndex::M0,
+            amount: 1,
         })],
     }];
     assert_eq!(expected_instructions, vec_of_instructions);

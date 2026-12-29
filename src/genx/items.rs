@@ -845,13 +845,6 @@ pub fn item_before_move(
         Items::SALACBERRY if active_pkmn.hp <= active_pkmn.maxhp / 4 => {
             boost_berry(side_ref, state, PokemonBoostableStat::Speed, instructions)
         }
-        Items::CHOICESPECS | Items::CHOICEBAND | Items::CHOICESCARF => {
-            let ins = get_choice_move_disable_instructions(active_pkmn, side_ref, &choice.move_id);
-            for i in ins {
-                state.apply_one_instruction(&i);
-                instructions.instruction_list.push(i);
-            }
-        }
         Items::PROTECTIVEPADS => {
             choice.flags.contact = false;
         }

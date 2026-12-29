@@ -62,6 +62,7 @@ engine's approximated hit counts.
 - **Status moves of a Pokemon with Mycelium Might go last in their priority bracket.**
 - **Double Shock and Burn Up do not remove the user's type while it is Terastallized.**
 - **Defog from an Infiltrator user lowers evasion through a Substitute.**
+- **Order inside a move.** A Choice item, Gorilla Tactics or Outrage no longer locks moves when the user is fully paralyzed or hits itself in confusion, and Outrage does not lock when the target is immune. PP is used when a repeated Protect fails and when the target has already fainted.
 
 ## Existing tests that were changed
 
