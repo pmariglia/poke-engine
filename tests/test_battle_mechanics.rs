@@ -14883,6 +14883,30 @@ fn test_custap_berry_is_not_eaten_after_the_opponent_pivots() {
     assert_eq!(expected_instructions, vec_of_instructions);
 }
 
+#[cfg(feature = "gen9")]
+#[test]
+fn test_electrodrift_supereffective_boost() {
+    let mut state = State::default();
+    state.side_two.get_active().types.0 = PokemonType::WATER;
+    state.side_two.get_active().hp = 1000;
+    state.side_two.get_active().maxhp = 1000;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::ELECTRODRIFT,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![Instruction::Damage(DamageInstruction {
+            side_ref: SideReference::SideTwo,
+            damage_amount: 209,
+        })],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
 #[test]
 fn test_iceface_eiscue_taking_physical_hit() {
     let mut state = State::default();

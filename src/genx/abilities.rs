@@ -2404,7 +2404,7 @@ pub fn ability_modify_attack_being_used(
             if attacker_choice.category == MoveCategory::Special
                 && state.terrain.terrain_type == Terrain::ELECTRICTERRAIN
             {
-                attacker_choice.base_power *= 1.33;
+                attacker_choice.base_power *= 5461.0 / 4096.0;
             }
         }
         Abilities::ORICHALCUMPULSE => {
@@ -2413,7 +2413,7 @@ pub fn ability_modify_attack_being_used(
                 && (state.weather_is_active(&Weather::SUN)
                     || state.weather_is_active(&Weather::HARSHSUN))
             {
-                attacker_choice.base_power *= 1.33;
+                attacker_choice.base_power *= 5461.0 / 4096.0;
             }
         }
         Abilities::GALVANIZE => {

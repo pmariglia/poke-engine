@@ -228,6 +228,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Early Bird halves the time its Pokemon sleeps**, also after Rest. The sleep counters still count turns spent asleep.
 - **Charge is used up by an Electric move whose target has already fainted.**
 - **Custap Berry is eaten at the start of the turn, at exactly 1/4 HP too, even if the opponent switches or uses a move with another priority.** Unnerve prevents it. In gen 4 it is not eaten if the opponent switches.
+- **Electro Drift and Collision Course are 1.333x as strong when super effective**, not 1.3x. Hadron Engine and Orichalcum Pulse use the same exact multiplier.
 
 ## Existing tests that were changed
 
