@@ -17114,6 +17114,17 @@ pub static MOVES: LazyLock<HashMap<Choices, Choice>> = LazyLock::new(|| {
         Choice {
             move_id: Choices::TAKEHEART,
             target: MoveTarget::User,
+            boost: Some(Boost {
+                target: MoveTarget::User,
+                boosts: StatBoosts {
+                    attack: 0,
+                    defense: 0,
+                    special_attack: 1,
+                    special_defense: 1,
+                    speed: 0,
+                    accuracy: 0,
+                },
+            }),
             move_type: PokemonType::PSYCHIC,
             flags: Flags {
                 ..Default::default()

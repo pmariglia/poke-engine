@@ -1598,6 +1598,17 @@ pub fn choice_special_effect(
                     damage_amount,
                 }));
         }
+        Choices::TAKEHEART => {
+            if attacking_side.get_active_immutable().status != PokemonStatus::NONE {
+                let active_index = attacking_side.active_index;
+                add_remove_status_instructions(
+                    instructions,
+                    active_index,
+                    *attacking_side_ref,
+                    attacking_side,
+                );
+            }
+        }
         Choices::REST => {
             let terrain_prevents_sleep = state.terrain_is_active(&Terrain::ELECTRICTERRAIN)
                 || state.terrain_is_active(&Terrain::MISTYTERRAIN);
