@@ -3611,6 +3611,23 @@ fn generate_instructions_from_move_with_applied_prefix(
         for mut new_choice in new_choices {
             new_choice.sleep_talk_move = true;
             let mut sleep_talk_instructions = incoming_instructions.clone();
+            let (side, opponent_side) = state.get_both_sides_immutable(&attacking_side);
+            let opponent = opponent_side.get_active_immutable();
+            let sleep_talk_pp = side.get_active_immutable().moves[&choice.move_index].pp;
+            if sleep_talk_pp > 1
+                && sleep_talk_pp < 10
+                && opponent.ability == Abilities::PRESSURE
+                && opponent.hp > 0
+                && new_choice.target == MoveTarget::Opponent
+            {
+                sleep_talk_instructions
+                    .instruction_list
+                    .push(Instruction::DecrementPP(DecrementPPInstruction {
+                        side_ref: attacking_side,
+                        move_index: choice.move_index,
+                        amount: 1,
+                    }));
+            }
             sleep_talk_instructions.update_percentage(1.0 / num_choices);
             generate_instructions_from_move(
                 state,

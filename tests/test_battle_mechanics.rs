@@ -15733,6 +15733,59 @@ fn test_protosynthesis_ends_when_the_opponent_switches_in_with_airlock() {
 }
 
 #[test]
+fn test_sleeptalk_uses_an_extra_pp_when_it_calls_a_move_into_pressure() {
+    let mut state = State::default();
+    for index in [
+        PokemonMoveIndex::M1,
+        PokemonMoveIndex::M2,
+        PokemonMoveIndex::M3,
+    ] {
+        state
+            .side_one
+            .get_active()
+            .replace_move(index, Choices::NONE);
+    }
+    state
+        .side_one
+        .get_active()
+        .replace_move(PokemonMoveIndex::M1, Choices::TACKLE);
+    state.side_one.get_active().status = PokemonStatus::SLEEP;
+    state.side_one.get_active().rest_turns = 3;
+    state.side_one.get_active().moves[&PokemonMoveIndex::M0].pp = 5;
+    state.side_two.get_active().ability = Abilities::PRESSURE;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SLEEPTALK,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::DecrementRestTurns(DecrementRestTurnsInstruction {
+                side_ref: SideReference::SideOne,
+            }),
+            Instruction::DecrementPP(DecrementPPInstruction {
+                side_ref: SideReference::SideOne,
+                move_index: PokemonMoveIndex::M0,
+                amount: 1,
+            }),
+            Instruction::DecrementPP(DecrementPPInstruction {
+                side_ref: SideReference::SideOne,
+                move_index: PokemonMoveIndex::M0,
+                amount: 1,
+            }),
+            Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideTwo,
+                damage_amount: 48,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[test]
 fn test_iceface_eiscue_taking_physical_hit() {
     let mut state = State::default();
     state.side_one.get_active().id = PokemonName::EISCUE;

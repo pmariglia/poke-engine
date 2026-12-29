@@ -254,6 +254,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **The turn order uses the speed after terastallizing or mega evolving** (gen 7+), such as the boost from Embody Aspect.
 - **A Parting Shot reflected by Magic Bounce switches out the Pokemon that reflected it.**
 - **Air Lock and Cloud Nine end Protosynthesis when they switch in.**
+- **Pressure takes a second PP from Sleep Talk when the called move targets it.**
 
 ## Existing tests that were changed
 
