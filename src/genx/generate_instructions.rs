@@ -3047,6 +3047,8 @@ impl EndOfTurnOutput<'_> {
                 &self.first_move_side_ref,
                 self.switched_in,
             );
+            activate_unburden(state, SideReference::SideOne, instructions);
+            activate_unburden(state, SideReference::SideTwo, instructions);
         }
     }
 }
@@ -3158,9 +3160,10 @@ fn get_effective_speed(state: &State, side_reference: &SideReference) -> i16 {
             boosted_speed *= 2.0
         }
         Abilities::UNBURDEN
-            if side
-                .volatile_statuses
-                .contains(&PokemonVolatileStatus::UNBURDEN) =>
+            if active_pkmn.item == Items::NONE
+                && side
+                    .volatile_statuses
+                    .contains(&PokemonVolatileStatus::UNBURDEN) =>
         {
             boosted_speed *= 2.0
         }
@@ -4717,6 +4720,42 @@ fn after_move_finish(state: &mut State, final_instructions: &mut Vec<StateInstru
     }
 }
 
+fn activate_unburden(
+    state: &mut State,
+    side_ref: SideReference,
+    instructions: &mut StateInstructions,
+) {
+    let side = state.get_side(&side_ref);
+    let active = side.get_active_immutable();
+    if active.ability != Abilities::UNBURDEN
+        || active.item != Items::NONE
+        || side
+            .volatile_statuses
+            .contains(&PokemonVolatileStatus::UNBURDEN)
+    {
+        return;
+    }
+    for instruction in instructions.instruction_list.iter().rev() {
+        match instruction {
+            Instruction::Switch(i) if i.side_ref == side_ref => return,
+            Instruction::ChangeItem(i) if i.side_ref == side_ref => {
+                side.volatile_statuses
+                    .insert(PokemonVolatileStatus::UNBURDEN);
+                instructions
+                    .instruction_list
+                    .push(Instruction::ApplyVolatileStatus(
+                        ApplyVolatileStatusInstruction {
+                            side_ref,
+                            volatile_status: PokemonVolatileStatus::UNBURDEN,
+                        },
+                    ));
+                return;
+            }
+            _ => {}
+        }
+    }
+}
+
 fn after_move_finish_applied(state: &mut State, state_instructions: &mut StateInstructions) {
     // check if anybody has negative boosts and a whiteherb
     // if so, consume the item and set the boosts to 0
@@ -4736,6 +4775,7 @@ fn after_move_finish_applied(state: &mut State, state_instructions: &mut StateIn
                     }));
             }
         }
+        activate_unburden(state, side_ref, state_instructions);
     }
 }
 
