@@ -243,6 +243,70 @@ fn generate_instructions_from_switch(
     switching_side_ref: SideReference,
     incoming_instructions: &mut StateInstructions,
 ) {
+    replace_active_pokemon(
+        state,
+        new_pokemon_index,
+        switching_side_ref,
+        incoming_instructions,
+    );
+    generate_instructions_from_switch_in_effects(state, switching_side_ref, incoming_instructions);
+}
+
+fn faster_side(state: &State) -> Option<SideReference> {
+    let side_one_speed = get_effective_speed(state, &SideReference::SideOne);
+    let side_two_speed = get_effective_speed(state, &SideReference::SideTwo);
+    if side_one_speed == side_two_speed {
+        None
+    } else if (side_one_speed > side_two_speed) != state.trick_room.active {
+        Some(SideReference::SideOne)
+    } else {
+        Some(SideReference::SideTwo)
+    }
+}
+
+fn generate_instructions_from_double_switch(
+    state: &mut State,
+    side_one_index: PokemonIndex,
+    side_two_index: PokemonIndex,
+    tied_first_side: SideReference,
+    replacing_fainted: bool,
+    incoming_instructions: &mut StateInstructions,
+) -> (SideReference, bool) {
+    let index_for = |side_ref: SideReference| match side_ref {
+        SideReference::SideOne => side_one_index,
+        SideReference::SideTwo => side_two_index,
+    };
+    if replacing_fainted {
+        for side_ref in [SideReference::SideOne, SideReference::SideTwo] {
+            replace_active_pokemon(state, index_for(side_ref), side_ref, incoming_instructions);
+        }
+        let faster = faster_side(state);
+        let first = faster.unwrap_or(tied_first_side);
+        for side_ref in [first, first.get_other_side()] {
+            generate_instructions_from_switch_in_effects(state, side_ref, incoming_instructions);
+        }
+        (first, faster.is_none())
+    } else {
+        let faster = faster_side(state);
+        let first = faster.unwrap_or(tied_first_side);
+        for side_ref in [first, first.get_other_side()] {
+            generate_instructions_from_switch(
+                state,
+                index_for(side_ref),
+                side_ref,
+                incoming_instructions,
+            );
+        }
+        (first, faster.is_none())
+    }
+}
+
+fn replace_active_pokemon(
+    state: &mut State,
+    new_pokemon_index: PokemonIndex,
+    switching_side_ref: SideReference,
+    incoming_instructions: &mut StateInstructions,
+) {
     let should_last_used_move = state.use_last_used_move;
 
     let (side, opposite_side) = state.get_both_sides(&switching_side_ref);
@@ -417,7 +481,15 @@ fn generate_instructions_from_switch(
             incoming_instructions,
         );
     }
+}
 
+fn generate_instructions_from_switch_in_effects(
+    state: &mut State,
+    switching_side_ref: SideReference,
+    incoming_instructions: &mut StateInstructions,
+) {
+    let side = state.get_side(&switching_side_ref);
+    let new_pokemon_index = side.active_index;
     if side.side_conditions.healing_wish > 0 {
         #[cfg(any(feature = "gen8", feature = "gen9", feature = "champions"))]
         let mut healing_wish_consumed = false;
@@ -4843,6 +4915,60 @@ pub fn generate_instructions_from_move_pair(
             s2_tera,
             branch_on_damage,
         );
+        return state_instructions_vec;
+    }
+
+    if let (MoveChoice::Switch(side_one_index), MoveChoice::Switch(side_two_index)) =
+        (side_one_move, side_two_move)
+    {
+        let replacing_fainted = s1_replacing_fainted_pkmn && s2_replacing_fainted_pkmn;
+        let mut branches: Vec<(SideReference, StateInstructions)> = Vec::with_capacity(2);
+        for tied_first_side in [SideReference::SideOne, SideReference::SideTwo] {
+            let mut instructions = incoming_instructions.clone();
+            let (first, tied) = generate_instructions_from_double_switch(
+                state,
+                *side_one_index,
+                *side_two_index,
+                tied_first_side,
+                replacing_fainted,
+                &mut instructions,
+            );
+            state.reverse_instructions(&instructions.instruction_list);
+            branches.push((first, instructions));
+            if !tied {
+                break;
+            }
+        }
+        if branches.len() == 2
+            && branches[0].1.instruction_list.len() == branches[1].1.instruction_list.len()
+            && branches[0]
+                .1
+                .instruction_list
+                .iter()
+                .all(|i| branches[1].1.instruction_list.contains(i))
+        {
+            branches.pop();
+        }
+        if branches.len() == 2 {
+            branches[0].1.update_percentage(0.5);
+            branches[1].1.update_percentage(0.5);
+        }
+        for (first, instructions) in branches {
+            let (first_choice, second_choice) = match first {
+                SideReference::SideOne => (&mut side_one_choice, &mut side_two_choice),
+                SideReference::SideTwo => (&mut side_two_choice, &mut side_one_choice),
+            };
+            handle_both_moves(
+                state,
+                first_choice,
+                second_choice,
+                first,
+                instructions,
+                &mut state_instructions_vec,
+                branch_on_damage,
+                s1_replacing_fainted_pkmn || s2_replacing_fainted_pkmn,
+            );
+        }
         return state_instructions_vec;
     }
 
