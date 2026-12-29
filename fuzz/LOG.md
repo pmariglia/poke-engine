@@ -80,6 +80,7 @@ engine's approximated hit counts.
 - **Yawn can make a Pokemon drowsy while a teammate is asleep.** The sleep clause is only checked when it would fall asleep.
 - **Anger Shell exists**, and Berserk also activates when HP lands exactly on half.
 - **Sparkling Aria cures the target's burn** and no longer leaves a volatile status behind.
+- **Rocky Helmet, Gooey, Flame Body and other contact effects trigger against Dragon Tail and Circle Throw.**
 
 ## Existing tests that were changed
 

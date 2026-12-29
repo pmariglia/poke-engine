@@ -4720,13 +4720,40 @@ fn run_move(
             .ability
             != Abilities::GUARDDOG
     {
-        get_instructions_from_drag(
+        let Some(secondaries) = &choice.secondaries else {
+            get_instructions_from_drag(
+                state,
+                &attacking_side,
+                instructions,
+                keep_len,
+                final_instructions,
+            );
+            return;
+        };
+
+        let mut branches: Vec<StateInstructions> = vec![];
+        get_instructions_from_secondaries(
             state,
+            &choice,
+            secondaries,
             &attacking_side,
             instructions,
             keep_len,
-            final_instructions,
+            hit_sub,
+            &mut branches,
         );
+        for branch in branches {
+            for instruction in branch.instruction_list[keep_len..].iter() {
+                state.apply_one_instruction(instruction);
+            }
+            get_instructions_from_drag(
+                state,
+                &attacking_side,
+                branch,
+                keep_len,
+                final_instructions,
+            );
+        }
         return;
     }
 
