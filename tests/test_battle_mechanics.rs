@@ -24068,6 +24068,35 @@ fn test_freezedry_is_super_effective_against_water_for_abilities_and_items() {
 }
 
 #[test]
+fn test_curse_called_by_sleeptalk_uses_one_pp_against_pressure() {
+    for (attacker_type, pp) in [(PokemonType::NORMAL, 4), (PokemonType::GHOST, 3)] {
+        let mut state = State::default();
+        let attacker = state.side_one.get_active();
+        attacker.types.0 = attacker_type;
+        attacker.status = PokemonStatus::SLEEP;
+        attacker.rest_turns = 3;
+        attacker.moves[&PokemonMoveIndex::M0].pp = 5;
+        attacker.replace_move(PokemonMoveIndex::M1, Choices::CURSE);
+        attacker.replace_move(PokemonMoveIndex::M2, Choices::NONE);
+        attacker.replace_move(PokemonMoveIndex::M3, Choices::NONE);
+        state.side_two.get_active().ability = Abilities::PRESSURE;
+
+        let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+            &mut state,
+            Choices::SLEEPTALK,
+            Choices::SPLASH,
+        );
+
+        assert_eq!(1, vec_of_instructions.len());
+        state.apply_instructions(&vec_of_instructions[0].instruction_list);
+        assert_eq!(
+            pp,
+            state.side_one.get_active().moves[&PokemonMoveIndex::M0].pp
+        );
+    }
+}
+
+#[test]
 fn test_technician() {
     let mut state = State::default();
     state.side_one.get_active().ability = Abilities::TECHNICIAN;

@@ -2669,6 +2669,28 @@ fn move_has_no_effect(state: &State, choice: &Choice, attacking_side_ref: &SideR
     false
 }
 
+fn is_affected_by_pressure(choice: &Choice, attacker: &Pokemon) -> bool {
+    choice.target == MoveTarget::Opponent
+        && (choice.move_id != Choices::CURSE || attacker.has_type(&PokemonType::GHOST))
+        || matches!(
+            choice.move_id,
+            Choices::HAZE
+                | Choices::CHILLYRECEPTION
+                | Choices::COURTCHANGE
+                | Choices::PERISHSONG
+                | Choices::SUNNYDAY
+                | Choices::RAINDANCE
+                | Choices::SANDSTORM
+                | Choices::HAIL
+                | Choices::SNOWSCAPE
+                | Choices::ELECTRICTERRAIN
+                | Choices::GRASSYTERRAIN
+                | Choices::MISTYTERRAIN
+                | Choices::PSYCHICTERRAIN
+                | Choices::TRICKROOM
+        )
+}
+
 fn cannot_use_move(state: &State, choice: &Choice, attacking_side_ref: &SideReference) -> bool {
     let attacking_side = state.get_side_immutable(attacking_side_ref);
 
@@ -3711,25 +3733,8 @@ fn generate_instructions_from_move_with_applied_prefix(
         let pp_decrement_amount = if defender_side.get_active_immutable().ability
             == Abilities::PRESSURE
             && defender_side.get_active_immutable().hp > 0
-            && (choice.target == MoveTarget::Opponent
-                && (choice.move_id != Choices::CURSE || active.has_type(&PokemonType::GHOST))
-                || matches!(
-                    choice.move_id,
-                    Choices::HAZE
-                        | Choices::CHILLYRECEPTION
-                        | Choices::COURTCHANGE
-                        | Choices::PERISHSONG
-                        | Choices::SUNNYDAY
-                        | Choices::RAINDANCE
-                        | Choices::SANDSTORM
-                        | Choices::HAIL
-                        | Choices::SNOWSCAPE
-                        | Choices::ELECTRICTERRAIN
-                        | Choices::GRASSYTERRAIN
-                        | Choices::MISTYTERRAIN
-                        | Choices::PSYCHICTERRAIN
-                        | Choices::TRICKROOM
-                )) {
+            && is_affected_by_pressure(choice, active)
+        {
             2
         } else {
             1
@@ -3816,7 +3821,12 @@ fn generate_instructions_from_move_with_applied_prefix(
             if sleep_talk_pp > 1
                 && sleep_talk_pp < 10
                 && opponent_has_pressure
-                && new_choice.target == MoveTarget::Opponent
+                && is_affected_by_pressure(
+                    &new_choice,
+                    state
+                        .get_side_immutable(&attacking_side)
+                        .get_active_immutable(),
+                )
             {
                 sleep_talk_instructions
                     .instruction_list
