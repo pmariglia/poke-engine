@@ -106,6 +106,7 @@ engine's approximated hit counts.
 - **Rapid Spin and Mortal Spin remove Leech Seed and partial trapping from the user.**
 - **Poison Puppeteer confuses a target that its user poisons.**
 - **Yawn does not put a second Pokemon to sleep.**
+- **Outrage and similar moves end early, without confusion, when they miss, are blocked, hit an immune target, or when the user is fully paralyzed, flinches or hits itself in confusion.**
 
 ## Existing tests that were changed
 

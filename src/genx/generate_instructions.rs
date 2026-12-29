@@ -24,7 +24,9 @@ use crate::instruction::{
 };
 use crate::instruction::{ChangeAbilityInstruction, ToggleTerastallizedInstruction};
 use crate::instruction::{DecrementFutureSightInstruction, FormeChangeInstruction};
-use crate::instruction::{DecrementPPInstruction, SetLastUsedMoveInstruction};
+use crate::instruction::{
+    DecrementPPInstruction, EnableMoveInstruction, SetLastUsedMoveInstruction,
+};
 use crate::pokemon::PokemonName;
 
 use super::damage_calc::calculate_futuresight_damage;
@@ -1591,6 +1593,59 @@ fn boosted_accuracy(accuracy_boost: i8) -> f32 {
     }
 }
 
+fn end_interrupted_locked_move(
+    state: &State,
+    side_ref: &SideReference,
+    instructions: &mut StateInstructions,
+) {
+    let side = state.get_side_immutable(side_ref);
+    if !side
+        .volatile_statuses
+        .contains(&PokemonVolatileStatus::LOCKEDMOVE)
+        || side.volatile_status_durations.lockedmove >= 2
+    {
+        return;
+    }
+    let duration = side.volatile_status_durations.lockedmove;
+    if duration != 0 {
+        instructions
+            .instruction_list
+            .push(Instruction::ChangeVolatileStatusDuration(
+                ChangeVolatileStatusDurationInstruction {
+                    side_ref: *side_ref,
+                    volatile_status: PokemonVolatileStatus::LOCKEDMOVE,
+                    amount: -1 * duration,
+                },
+            ));
+    }
+    instructions
+        .instruction_list
+        .push(Instruction::RemoveVolatileStatus(
+            RemoveVolatileStatusInstruction {
+                side_ref: *side_ref,
+                volatile_status: PokemonVolatileStatus::LOCKEDMOVE,
+            },
+        ));
+    let active = side.get_active_immutable();
+    if !is_choice_item(active.item) {
+        for move_index in [
+            PokemonMoveIndex::M0,
+            PokemonMoveIndex::M1,
+            PokemonMoveIndex::M2,
+            PokemonMoveIndex::M3,
+        ] {
+            if active.moves[&move_index].disabled {
+                instructions.instruction_list.push(Instruction::EnableMove(
+                    EnableMoveInstruction {
+                        side_ref: *side_ref,
+                        move_index,
+                    },
+                ));
+            }
+        }
+    }
+}
+
 fn check_move_hit_or_miss(
     state: &mut State,
     choice: &Choice,
@@ -1669,6 +1724,8 @@ fn check_move_hit_or_miss(
                     new_item: Items::NONE,
                 }));
         }
+
+        end_interrupted_locked_move(state, attacking_side_ref, &mut move_missed_instruction);
 
         frozen_instructions.push_partial(state, move_missed_instruction, applied_len);
     }
@@ -2337,6 +2394,11 @@ fn generate_instructions_from_existing_status_conditions(
             let applied_len = incoming_instructions.instruction_list.len();
             let mut fully_paralyzed_instruction = incoming_instructions.clone();
             fully_paralyzed_instruction.update_percentage(FULLY_PARALYZED_CHANCE);
+            end_interrupted_locked_move(
+                state,
+                attacking_side_ref,
+                &mut fully_paralyzed_instruction,
+            );
             final_instructions.push_partial(state, fully_paralyzed_instruction, applied_len);
 
             // Non-Paralyzed Branch
@@ -2587,6 +2649,7 @@ fn generate_instructions_from_existing_status_conditions(
         hit_yourself_instruction
             .instruction_list
             .push(damage_instruction);
+        end_interrupted_locked_move(state, attacking_side_ref, &mut hit_yourself_instruction);
 
         final_instructions.push_partial(state, hit_yourself_instruction, applied_len);
 
@@ -2880,6 +2943,11 @@ fn generate_instructions_from_move_with_applied_prefix(
                 state.reverse_instructions(&incoming_instructions.instruction_list);
                 return;
             }
+        }
+        let applied_len = incoming_instructions.instruction_list.len();
+        end_interrupted_locked_move(state, &attacking_side, &mut incoming_instructions);
+        for instruction in incoming_instructions.instruction_list[applied_len..].iter() {
+            state.apply_one_instruction(instruction);
         }
         final_instructions.push_and_unwind(state, incoming_instructions);
         return;
@@ -5066,6 +5134,11 @@ fn run_move(
     }
 
     if choice.blocked {
+        let applied_len = instructions.instruction_list.len();
+        end_interrupted_locked_move(state, &attacking_side, &mut instructions);
+        for instruction in instructions.instruction_list[applied_len..].iter() {
+            state.apply_one_instruction(instruction);
+        }
         if let Some(crash_fraction) = choice.crash {
             let attacker = state.get_side(&attacking_side).get_active();
             let damage_amount =
