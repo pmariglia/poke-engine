@@ -30418,3 +30418,29 @@ fn test_rockyhelmet_does_not_damage_magicguard() {
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[cfg(not(any(feature = "gen4", feature = "gen5", feature = "gen6")))]
+#[test]
+fn test_prankster_spikes_are_not_blocked_by_a_dark_type() {
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::PRANKSTER;
+    state.side_two.get_active().types.0 = PokemonType::DARK;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SPIKES,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![Instruction::ChangeSideCondition(
+            ChangeSideConditionInstruction {
+                side_ref: SideReference::SideTwo,
+                side_condition: PokemonSideCondition::Spikes,
+                amount: 1,
+            },
+        )],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}

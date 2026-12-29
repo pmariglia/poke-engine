@@ -2265,6 +2265,7 @@ pub fn ability_modify_attack_being_used(
         Abilities::PRANKSTER => {
             if attacker_choice.category == MoveCategory::Status
                 && attacker_choice.target == MoveTarget::Opponent
+                && attacker_choice.side_condition.is_none()
                 && defending_side
                     .get_active_immutable()
                     .has_type(&PokemonType::DARK)
