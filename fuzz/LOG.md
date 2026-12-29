@@ -246,7 +246,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Charge is used up by an Electric move whose target has already fainted.**
 - **Custap Berry is eaten at the start of the turn, at exactly 1/4 HP too, even if the opponent switches or uses a move with another priority.** Unnerve prevents it. In gen 4 it is not eaten if the opponent switches.
 - **Electro Drift and Collision Course are 1.333x as strong when super effective**, not 1.3x. Hadron Engine and Orichalcum Pulse use the same exact multiplier.
-- **Multiscale and Shadow Shield only halve the hits of a multi-hit move that land at full HP.** The damage number of Triple Axel is not checked against them, because it is compared as the average of all hits.
+- **Multiscale and Shadow Shield only halve the hits of a multi-hit move that land at full HP.** The damage number of Triple Axel is not checked against them, because it is compared as the average of all hits. The same goes for Triple Axel into Beak Blast, which burns its user after the first hit.
 - **Pain Split, Strength Sap and Trick from a Pokemon with Infiltrator go through Substitute** (gen 6+).
 - **A Pokemon that was dragged in by a Dragon Tail or Whirlwind called by Sleep Talk does not move that turn.**
 - **Abilities such as Sap Sipper do not activate on the charging turn of a move** like Solar Beam.
@@ -392,5 +392,5 @@ These steps are counted as `omitted` in the summary, never as matches. The rules
 - Steps where Harvest, Cud Chew or Cursed Body activates, or where a Pokemon has Disable.
 - Steps where Shed Skin fails to cure.
 - The damage numbers of Rage Fist, Stomping Tantrum and Temper Flare. The rest of the step is still checked.
-- Steps with Terapagos active.
+- Steps with Terapagos active, or dragged out in the turn it switched in.
 - Missed moves against Disguise or Ice Face.
