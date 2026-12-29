@@ -22857,6 +22857,25 @@ fn test_courtchange_uses_two_pp_against_pressure() {
 }
 
 #[test]
+fn test_dancer_does_not_copy_a_dance_that_failed() {
+    let mut state = State::default();
+    state.side_one.attack_boost = 6;
+    state.side_two.get_active().ability = Abilities::DANCER;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SWORDSDANCE,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[test]
 fn test_technician() {
     let mut state = State::default();
     state.side_one.get_active().ability = Abilities::TECHNICIAN;

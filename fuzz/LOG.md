@@ -281,6 +281,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Mold Breaker and similar abilities ignore Sticky Hold** when Knock Off, Thief, Trick or Bug Bite removes the item.
 - **A draining move does not heal its user if Destiny Bond made it faint.**
 - **Good as Gold does not block Court Change, Perish Song, Chilly Reception or Burning Bulwark**, because they do not target the Pokemon.
+- **Dancer does not copy a dance that failed**, such as Swords Dance at +6.
 
 ## Existing tests that were changed
 

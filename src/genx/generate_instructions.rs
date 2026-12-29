@@ -6273,6 +6273,7 @@ fn run_move(
     // but the way this engine was structured makes it difficult to implement
     // without some performance hits.
 
+    let boosts_start = instructions.instruction_list.len();
     if let Some(boost) = &choice.boost {
         let lifted_substitute = boost.target == MoveTarget::Opponent
             && lift_substitute_if_ignored(state, choice, &attacking_side);
@@ -6293,6 +6294,7 @@ fn run_move(
             | Choices::VICTORYDANCE
             | Choices::FEATHERDANCE
     ) && !choice.blocked
+        && instructions.instruction_list.len() > boosts_start
     {
         let dancer_side_ref = attacking_side.get_other_side();
         let dancer = state
