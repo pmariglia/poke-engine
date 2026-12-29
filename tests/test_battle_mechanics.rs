@@ -15026,6 +15026,29 @@ fn test_pokemon_dragged_in_by_sleeptalk_does_not_move() {
 }
 
 #[test]
+fn test_sapsipper_does_not_absorb_a_charging_solarbeam() {
+    let mut state = State::default();
+    state.side_two.get_active().ability = Abilities::SAPSIPPER;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SOLARBEAM,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![Instruction::ApplyVolatileStatus(
+            ApplyVolatileStatusInstruction {
+                side_ref: SideReference::SideOne,
+                volatile_status: PokemonVolatileStatus::SOLARBEAM,
+            },
+        )],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[test]
 fn test_iceface_eiscue_taking_physical_hit() {
     let mut state = State::default();
     state.side_one.get_active().id = PokemonName::EISCUE;

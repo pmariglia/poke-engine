@@ -2612,7 +2612,14 @@ fn before_move(
 
     ability_modify_attack_being_used(state, choice, defender_choice, attacking_side);
     let blocked_by_protect = choice.flags.protect;
-    ability_modify_attack_against(state, choice, defender_choice, attacking_side);
+    let is_charging = choice.flags.charge
+        && !state
+            .get_side_immutable(attacking_side)
+            .volatile_statuses
+            .contains(&charge_choice_to_volatile(&choice.move_id));
+    if !is_charging {
+        ability_modify_attack_against(state, choice, defender_choice, attacking_side);
+    }
 
     item_modify_attack_being_used(state, choice, attacking_side);
     item_modify_attack_against(state, choice, attacking_side);
@@ -2621,7 +2628,7 @@ fn before_move(
         TODO: this needs to be here because from_drag is called after the substitute volatilestatus
             has already been removed
     */
-    let (attacking_side, defending_side) = state.get_both_sides_immutable(attacking_side);
+    let defending_side = state.get_side_immutable(&attacking_side.get_other_side());
     if defending_side
         .volatile_statuses
         .contains(&PokemonVolatileStatus::SUBSTITUTE)
@@ -2648,21 +2655,13 @@ fn before_move(
         });
     }
 
-    let mut is_charging = false;
     // Update Choice for `charge` moves
-    if choice.flags.charge {
-        let charge_volatile_status = charge_choice_to_volatile(&choice.move_id);
-        if !attacking_side
-            .volatile_statuses
-            .contains(&charge_volatile_status)
-        {
-            is_charging = true;
-            choice.remove_all_effects();
-            choice.volatile_status = Some(VolatileStatus {
-                target: MoveTarget::User,
-                volatile_status: charge_volatile_status,
-            });
-        }
+    if is_charging {
+        choice.remove_all_effects();
+        choice.volatile_status = Some(VolatileStatus {
+            target: MoveTarget::User,
+            volatile_status: charge_choice_to_volatile(&choice.move_id),
+        });
     }
 
     // modify choice if defender has protect active

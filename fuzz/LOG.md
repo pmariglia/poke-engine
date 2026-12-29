@@ -232,6 +232,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Multiscale and Shadow Shield only halve the hits of a multi-hit move that land at full HP.** The damage number of Triple Axel is not checked against them, because it is compared as the average of all hits.
 - **Pain Split, Strength Sap and Trick from a Pokemon with Infiltrator go through Substitute** (gen 6+).
 - **A Pokemon that was dragged in by a Dragon Tail or Whirlwind called by Sleep Talk does not move that turn.**
+- **Abilities such as Sap Sipper do not activate on the charging turn of a move** like Solar Beam.
 
 ## Existing tests that were changed
 
