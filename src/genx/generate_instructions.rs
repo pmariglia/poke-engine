@@ -4629,6 +4629,9 @@ fn add_end_of_turn_instructions(
                 turns_remaining,
                 incoming_instructions,
             );
+            if turns_remaining <= 1 {
+                berry_end_of_turn(state, side_ref, incoming_instructions);
+            }
         }
         if throat_chopped {
             let turns_remaining = state

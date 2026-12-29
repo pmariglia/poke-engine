@@ -142,6 +142,7 @@ engine's approximated hit counts.
 - **A pivot move does not start a switch if its user faints**, and Soul-Heart activates when the attacker faints to its own move, item or the target's ability.
 - **A Pokemon still has to recharge after knocking out its target.** Replacing the fainted Pokemon used to end the recharge.
 - **Charge is used up by an Electric move even if the target is a Ground type.**
+- **A berry that Heal Block prevented is eaten as soon as Heal Block ends.**
 
 ## Existing tests that were changed
 
