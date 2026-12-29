@@ -5620,13 +5620,7 @@ fn run_move(
     // Only entered if the move causes a switch-out
     // U-turn, Volt Switch, Baton Pass, etc.
     // This deals with a bunch of flags that are required for the next turn to run properly
-    if choice.flags.pivot
-        && state
-            .get_side_immutable(&attacking_side)
-            .get_active_immutable()
-            .hp
-            > 0
-    {
+    if choice.flags.pivot && survives_own_secondaries(state, choice, &attacking_side) {
         match attacking_side {
             SideReference::SideOne => {
                 if state.side_one.visible_alive_pkmn() > 1 {
@@ -5802,6 +5796,25 @@ fn activate_unburden(
             _ => {}
         }
     }
+}
+
+fn survives_own_secondaries(
+    state: &State,
+    choice: &Choice,
+    attacking_side_ref: &SideReference,
+) -> bool {
+    let attacker = state
+        .get_side_immutable(attacking_side_ref)
+        .get_active_immutable();
+    let mut remaining_hp = attacker.hp;
+    for secondary in choice.secondaries.iter().flatten() {
+        if let (MoveTarget::User, Effect::Heal(amount)) = (&secondary.target, &secondary.effect) {
+            if *amount < 0.0 {
+                remaining_hp += truncate_hp(amount * attacker.maxhp as f32);
+            }
+        }
+    }
+    remaining_hp > 0
 }
 
 fn use_white_herb(
