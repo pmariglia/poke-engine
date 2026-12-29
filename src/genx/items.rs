@@ -5,9 +5,7 @@ use super::damage_calc::{
 };
 use super::generate_instructions::{apply_boost_instruction, immune_to_status};
 use super::state::Terrain;
-use crate::choices::{
-    Choice, Choices, Effect, MoveCategory, MoveTarget, Secondary, StatBoosts, MOVES,
-};
+use crate::choices::{Choice, Choices, Effect, MoveCategory, MoveTarget, Secondary, StatBoosts};
 use crate::define_enum_with_from_str;
 use crate::engine::generate_instructions::add_remove_status_instructions;
 use crate::instruction::{
