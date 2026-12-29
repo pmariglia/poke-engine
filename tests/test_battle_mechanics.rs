@@ -23782,6 +23782,49 @@ fn test_dancer_does_not_dance_when_locked_into_another_move() {
     }
 }
 
+#[cfg(any(feature = "gen8", feature = "gen9"))]
+#[test]
+fn test_mirrorarmor_reflects_stat_drops_from_abilities_after_being_hit() {
+    for (id, ability) in [
+        (PokemonName::CRAMORANTGULPING, Abilities::GULPMISSILE),
+        (PokemonName::NONE, Abilities::COTTONDOWN),
+    ] {
+        for (attacker_ability, has_substitute, boosts) in [
+            (Abilities::NONE, false, (-1, 0)),
+            (Abilities::NONE, true, (-1, 0)),
+            (Abilities::MIRRORARMOR, false, (0, -1)),
+        ] {
+            let mut state = State::default();
+            state.side_one.get_active().ability = attacker_ability;
+            if has_substitute {
+                state
+                    .side_one
+                    .volatile_statuses
+                    .insert(PokemonVolatileStatus::SUBSTITUTE);
+                state.side_one.substitute_health = 25;
+            }
+            state.side_two.get_active().id = id;
+            state.side_two.get_active().ability = ability;
+
+            let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+                &mut state,
+                Choices::TACKLE,
+                Choices::SPLASH,
+            );
+
+            assert_eq!(1, vec_of_instructions.len());
+            state.apply_instructions(&vec_of_instructions[0].instruction_list);
+            assert_eq!(
+                boosts,
+                (
+                    state.side_one.defense_boost + state.side_one.speed_boost,
+                    state.side_two.defense_boost + state.side_two.speed_boost,
+                )
+            );
+        }
+    }
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();

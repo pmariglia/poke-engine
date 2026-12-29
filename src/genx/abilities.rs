@@ -968,11 +968,10 @@ fn defender_ability_after_damage_hit(
 
                 if defending_pkmn.id == PokemonName::CRAMORANTGULPING {
                     defending_pkmn.id = PokemonName::CRAMORANT;
-                    apply_boost_instruction(
-                        attacking_side,
+                    apply_boost_through_substitute(
+                        state,
                         &PokemonBoostableStat::Defense,
                         &-1,
-                        &side_ref.get_other_side(),
                         side_ref,
                         instructions,
                     );
@@ -1111,11 +1110,10 @@ fn defender_ability_after_damage_hit(
         }
         Abilities::COTTONDOWN => {
             if damage_dealt > 0 {
-                apply_boost_instruction(
-                    attacking_side,
+                apply_boost_through_substitute(
+                    state,
                     &PokemonBoostableStat::Speed,
                     &-1,
-                    &side_ref.get_other_side(),
                     side_ref,
                     instructions,
                 );

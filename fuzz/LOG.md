@@ -306,6 +306,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Shields Down prevents status as long as Minior is in its Meteor forme**, also after it drops below half HP during the turn.
 - **A speed tie between two switches keeps both orders if Intimidate hits a Pokemon at +2 Attack.** The two outcomes were taken for the same one.
 - **Dancer does not copy a dance while a Choice item locks its Pokemon into another move.**
+- **Mirror Armor reflects the stat drops from Gulp Missile and Cotton Down**, and the attacker's own Substitute does not block them.
 
 ## Existing tests that were changed
 
