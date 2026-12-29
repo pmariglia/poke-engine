@@ -22278,6 +22278,64 @@ fn test_upperhand_against_non_priority() {
 }
 
 #[test]
+fn test_prankster_spikes_is_not_blocked_by_abilities_that_block_priority() {
+    for ability in [
+        Abilities::ARMORTAIL,
+        Abilities::DAZZLING,
+        Abilities::QUEENLYMAJESTY,
+    ] {
+        let mut state = State::default();
+        state.side_one.get_active().ability = Abilities::PRANKSTER;
+        state.side_two.get_active().ability = ability;
+
+        let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+            &mut state,
+            Choices::SPIKES,
+            Choices::SPLASH,
+        );
+
+        let expected_instructions = vec![StateInstructions {
+            percentage: 100.0,
+            instruction_list: vec![Instruction::ChangeSideCondition(
+                ChangeSideConditionInstruction {
+                    side_ref: SideReference::SideTwo,
+                    side_condition: PokemonSideCondition::Spikes,
+                    amount: 1,
+                },
+            )],
+        }];
+        assert_eq!(expected_instructions, vec_of_instructions);
+    }
+}
+
+#[test]
+fn test_prankster_status_moves_are_blocked_by_abilities_that_block_priority() {
+    for ability in [
+        Abilities::ARMORTAIL,
+        Abilities::DAZZLING,
+        Abilities::QUEENLYMAJESTY,
+    ] {
+        for choice in [Choices::THUNDERWAVE, Choices::LEECHSEED, Choices::TAUNT] {
+            let mut state = State::default();
+            state.side_one.get_active().ability = Abilities::PRANKSTER;
+            state.side_two.get_active().ability = ability;
+
+            let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+                &mut state,
+                choice,
+                Choices::SPLASH,
+            );
+
+            let expected_instructions = vec![StateInstructions {
+                percentage: 100.0,
+                instruction_list: vec![],
+            }];
+            assert_eq!(expected_instructions, vec_of_instructions);
+        }
+    }
+}
+
+#[test]
 fn test_moldbreaker_negating_armortail() {
     let mut state = State::default();
     state.side_one.get_active().ability = Abilities::MOLDBREAKER;

@@ -2854,8 +2854,8 @@ pub fn ability_modify_attack_against(
                 attacker_choice.base_power *= 0.75;
             }
         }
-        Abilities::ARMORTAIL => {
-            if attacker_choice.priority > 0 && attacker_choice.category != MoveCategory::Status {
+        Abilities::ARMORTAIL | Abilities::DAZZLING | Abilities::QUEENLYMAJESTY => {
+            if attacker_choice.priority > 0 && attacker_choice.side_condition.is_none() {
                 attacker_choice.remove_all_effects();
             }
         }
@@ -2949,12 +2949,6 @@ pub fn ability_modify_attack_against(
                         accuracy: 0,
                     }),
                 });
-            }
-        }
-        Abilities::QUEENLYMAJESTY => {
-            if attacker_choice.priority > 0 {
-                attacker_choice.remove_all_effects();
-                attacker_choice.accuracy = 0.0;
             }
         }
         Abilities::SAPSIPPER => {
@@ -3132,11 +3126,6 @@ pub fn ability_modify_attack_against(
                     },
                     target: MoveTarget::Opponent,
                 });
-            }
-        }
-        Abilities::DAZZLING => {
-            if attacker_choice.priority > 0 {
-                attacker_choice.accuracy = 0.0;
             }
         }
         Abilities::LIQUIDOOZE => {

@@ -264,6 +264,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **A Pokemon with Magnet Rise is not affected by Grassy Terrain healing, or by the immunities of Misty, Electric and Psychic Terrain.**
 - **A Pokemon that switches out because it reflected Parting Shot does not use its own move.**
 - **Future Sight can be used when the target has already fainted.**
+- **Queenly Majesty, Dazzling and Armor Tail block the same moves**: every priority move that targets the Pokemon, but not entry hazards from a Prankster user. Armor Tail let status moves through, and the other two blocked hazards.
 
 ## Existing tests that were changed
 
