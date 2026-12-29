@@ -276,6 +276,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **A Sitrus Berry is eaten after the damage of Bad Dreams.**
 - **Volt Absorb, Sap Sipper, Flash Fire and similar abilities absorb a status move that Magic Bounce reflects.**
 - **Motor Drive, Volt Absorb, Magic Bounce and similar abilities activate on a Prankster move even if their Pokemon is a Dark type.**
+- **Mold Breaker and similar abilities ignore Sticky Hold** when Knock Off, Thief, Trick or Bug Bite removes the item.
 
 ## Existing tests that were changed
 

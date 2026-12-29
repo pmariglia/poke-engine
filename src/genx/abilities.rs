@@ -384,6 +384,12 @@ pub fn ignores_target_ability(
         && mold_breaker_ignores(target_ability)
 }
 
+pub fn target_item_can_be_removed(attacker: &Pokemon, target: &Pokemon, choice: &Choice) -> bool {
+    !target.item_is_permanent()
+        && (target.ability != Abilities::STICKYHOLD
+            || ignores_target_ability(attacker, choice, &target.ability))
+}
+
 // https://bulbapedia.bulbagarden.net/wiki/Ignoring_Abilities#Ignorable_Abilities
 pub fn mold_breaker_ignores(ability: &Abilities) -> bool {
     match ability {

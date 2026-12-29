@@ -1,4 +1,6 @@
-use super::abilities::{ignores_target_ability, restore_ice_face, Abilities};
+use super::abilities::{
+    ignores_target_ability, restore_ice_face, target_item_can_be_removed, Abilities,
+};
 use super::damage_calc::move_type_effectiveness;
 use super::generate_instructions::{
     add_remove_status_instructions, apply_boost_from_opponent, apply_boost_instruction,
@@ -1003,7 +1005,7 @@ pub fn choice_after_damage_hit(
             let defender_active = defending_side.get_active();
             let attacker_active = attacking_side.get_active_immutable();
             if attacker_active.hp > 0
-                && defender_active.item_can_be_removed()
+                && target_item_can_be_removed(attacker_active, defender_active, choice)
                 && defender_active.item != Items::NONE
                 && !hit_sub
             {
@@ -1029,7 +1031,11 @@ pub fn choice_after_damage_hit(
             let berry = defender_active.item;
             if attacking_side.get_active_immutable().hp > 0
                 && is_berry(berry)
-                && defender_active.item_can_be_removed()
+                && target_item_can_be_removed(
+                    attacking_side.get_active_immutable(),
+                    defender_active,
+                    choice,
+                )
                 && !hit_sub
             {
                 instructions.instruction_list.push(Instruction::ChangeItem(
@@ -1049,7 +1055,7 @@ pub fn choice_after_damage_hit(
                 .contains(&PokemonVolatileStatus::LOCKEDMOVE);
             let attacker_active = attacking_side.get_active();
             let defender_active = defending_side.get_active();
-            if defender_active.item_can_be_removed()
+            if target_item_can_be_removed(attacker_active, defender_active, choice)
                 && defender_active.item != Items::NONE
                 && attacker_active.item == Items::NONE
                 && !hit_sub
@@ -1961,7 +1967,7 @@ pub fn choice_special_effect(
             let attacker_item = attacker.item;
             let defender_item = defender.item;
             if (attacker_item == defender_item && !is_choice_item(attacker_item))
-                || !defender.item_can_be_removed()
+                || !target_item_can_be_removed(attacker, defender, choice)
                 || defender_has_sub
             {
                 return;

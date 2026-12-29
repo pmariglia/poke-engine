@@ -22754,6 +22754,31 @@ fn test_magicbounce_reflects_a_prankster_move_into_a_dark_type() {
 }
 
 #[test]
+fn test_knockoff_from_moldbreaker_removes_the_item_of_stickyhold() {
+    for (ability, item) in [
+        (Abilities::MOLDBREAKER, Items::NONE),
+        (Abilities::NONE, Items::LEFTOVERS),
+    ] {
+        let mut state = State::default();
+        state.side_one.get_active().ability = ability;
+        state.side_two.get_active().ability = Abilities::STICKYHOLD;
+        state.side_two.get_active().item = Items::LEFTOVERS;
+        state.side_two.get_active().hp = 400;
+        state.side_two.get_active().maxhp = 400;
+
+        let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+            &mut state,
+            Choices::KNOCKOFF,
+            Choices::SPLASH,
+        );
+
+        assert_eq!(1, vec_of_instructions.len());
+        state.apply_instructions(&vec_of_instructions[0].instruction_list);
+        assert_eq!(item, state.side_two.get_active().item);
+    }
+}
+
+#[test]
 fn test_technician() {
     let mut state = State::default();
     state.side_one.get_active().ability = Abilities::TECHNICIAN;
