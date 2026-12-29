@@ -2429,10 +2429,12 @@ fn generate_instructions_from_move_with_applied_prefix(
         match side.last_used_move {
             LastUsedMove::Move(last_used_move) => {
                 if choice.move_index != last_used_move {
+                    let first_move = choice.first_move;
                     *choice = MOVES
                         .get(&side.get_active_immutable().moves[&last_used_move].id)
                         .unwrap()
                         .clone();
+                    choice.first_move = first_move;
                     choice.move_index = last_used_move;
                 }
             }

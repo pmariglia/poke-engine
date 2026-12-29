@@ -51,6 +51,7 @@ engine's approximated hit counts.
 - **Strength Sap fails against a Substitute.**
 - **Knock Off does not remove Rocky Helmet when its damage knocks out the user.**
 - **Protean and Libero also activate for a dual-type Pokemon using a move of one of its types**, leaving it with that single type.
+- **A move forced by Encore keeps its position in the turn.** An encored Protect used by the slower Pokemon now fails.
 
 ## Existing tests that were changed
 
