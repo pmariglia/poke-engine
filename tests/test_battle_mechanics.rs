@@ -14975,6 +14975,56 @@ fn test_painsplit_from_infiltrator_goes_through_substitute() {
     assert_eq!(expected_instructions, vec_of_instructions);
 }
 
+#[cfg(not(any(feature = "gen4", feature = "gen5")))]
+#[test]
+fn test_pokemon_dragged_in_by_sleeptalk_does_not_move() {
+    let mut state = State::default();
+    state.side_one.get_active().speed = 150;
+    state.side_one.get_active().status = PokemonStatus::SLEEP;
+    state.side_one.get_active().rest_turns = 3;
+    state
+        .side_one
+        .get_active()
+        .replace_move(PokemonMoveIndex::M0, Choices::SLEEPTALK);
+    state
+        .side_one
+        .get_active()
+        .replace_move(PokemonMoveIndex::M1, Choices::WHIRLWIND);
+    state
+        .side_two
+        .get_active()
+        .replace_move(PokemonMoveIndex::M0, Choices::TACKLE);
+    for index in [
+        PokemonIndex::P2,
+        PokemonIndex::P3,
+        PokemonIndex::P4,
+        PokemonIndex::P5,
+    ] {
+        state.side_two.pokemon[index].hp = 0;
+    }
+
+    let vec_of_instructions = generate_instructions_with_state_assertion(
+        &mut state,
+        &MoveChoice::Move(PokemonMoveIndex::M0),
+        &MoveChoice::Move(PokemonMoveIndex::M0),
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::DecrementRestTurns(DecrementRestTurnsInstruction {
+                side_ref: SideReference::SideOne,
+            }),
+            Instruction::Switch(SwitchInstruction {
+                side_ref: SideReference::SideTwo,
+                previous_index: PokemonIndex::P0,
+                next_index: PokemonIndex::P1,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
 #[test]
 fn test_iceface_eiscue_taking_physical_hit() {
     let mut state = State::default();

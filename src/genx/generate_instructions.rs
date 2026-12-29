@@ -3231,7 +3231,7 @@ fn generate_instructions_from_move_with_applied_prefix(
     }
 
     if !choice.first_move
-        && defender_choice.flags.drag
+        && (defender_choice.flags.drag || defender_choice.move_id == Choices::SLEEPTALK)
         && incoming_instructions
             .instruction_list
             .iter()

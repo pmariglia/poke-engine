@@ -231,6 +231,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Electro Drift and Collision Course are 1.333x as strong when super effective**, not 1.3x. Hadron Engine and Orichalcum Pulse use the same exact multiplier.
 - **Multiscale and Shadow Shield only halve the hits of a multi-hit move that land at full HP.** The damage number of Triple Axel is not checked against them, because it is compared as the average of all hits.
 - **Pain Split, Strength Sap and Trick from a Pokemon with Infiltrator go through Substitute** (gen 6+).
+- **A Pokemon that was dragged in by a Dragon Tail or Whirlwind called by Sleep Talk does not move that turn.**
 
 ## Existing tests that were changed
 
