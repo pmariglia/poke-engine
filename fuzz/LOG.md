@@ -175,6 +175,7 @@ engine's approximated hit counts.
 - **Own Tempo prevents the confusion after Outrage and Petal Dance.**
 - **Encore fails against Dynamax Cannon.**
 - **Justified and Rattled activate for every hit of a multi-hit move.**
+- **When both Pokemon are seeded, the faster one loses HP first**, no matter who moved first.
 
 ## Existing tests that were changed
 

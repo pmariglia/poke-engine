@@ -4417,7 +4417,24 @@ fn add_end_of_turn_instructions(
     }
 
     // leechseed sap
-    for side_ref in sides {
+    let both_seeded = [&state.side_one, &state.side_two].iter().all(|side| {
+        side.volatile_statuses
+            .contains(&PokemonVolatileStatus::LEECHSEED)
+    });
+    let leechseed_sides = if both_seeded {
+        let speed_one = get_effective_speed(state, &SideReference::SideOne);
+        let speed_two = get_effective_speed(state, &SideReference::SideTwo);
+        if speed_one == speed_two {
+            sides
+        } else if (speed_one > speed_two) != state.trick_room.active {
+            [&SideReference::SideOne, &SideReference::SideTwo]
+        } else {
+            [&SideReference::SideTwo, &SideReference::SideOne]
+        }
+    } else {
+        sides
+    };
+    for side_ref in leechseed_sides {
         let (leechseed_side, other_side) = state.get_both_sides(side_ref);
         if leechseed_side
             .volatile_statuses
