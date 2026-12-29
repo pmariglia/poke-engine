@@ -145,6 +145,7 @@ engine's approximated hit counts.
 - **Charge is used up by an Electric move even if the target is a Ground type.**
 - **A berry that Heal Block prevented is eaten as soon as Heal Block ends.**
 - **Substitute frees its user from Magma Storm, Whirlpool and similar moves.**
+- **Shed Tail fails if its user is the last Pokemon.**
 
 ## Existing tests that were changed
 

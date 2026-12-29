@@ -1799,6 +1799,8 @@ pub fn choice_special_effect(
             {
                 return;
             }
+            let cannot_shed_tail =
+                choice.move_id == Choices::SHEDTAIL && attacking_side.visible_alive_pkmn() <= 1;
             let sub_current_health = attacking_side.substitute_health;
             let active_pkmn = attacking_side.get_active();
             let sub_target_health = active_pkmn.maxhp / 4;
@@ -1807,7 +1809,7 @@ pub fn choice_special_effect(
             } else {
                 sub_target_health
             };
-            if active_pkmn.hp > pkmn_health_reduction {
+            if active_pkmn.hp > pkmn_health_reduction && !cannot_shed_tail {
                 if choice.move_id == Choices::SHEDTAIL {
                     choice.flags.pivot = true;
                 }
