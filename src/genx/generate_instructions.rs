@@ -541,12 +541,12 @@ fn generate_instructions_from_switch_in_effects(
         if side.side_conditions.sticky_web == 1 && switched_in_pkmn.is_grounded() {
             // a pkmn switching in doesn't have any other speed drops,
             // so no need to check for going below -6
-            apply_boost_instruction(
-                side,
+            apply_boost_from_opponent(
+                state,
                 &PokemonBoostableStat::Speed,
                 &-1,
-                &switching_side_ref.get_other_side(),
                 &switching_side_ref,
+                false,
                 incoming_instructions,
             );
         }
@@ -1166,6 +1166,43 @@ pub fn apply_boost_instruction(
     boost_was_applied
 }
 
+pub fn apply_boost_from_opponent(
+    state: &mut State,
+    stat: &PokemonBoostableStat,
+    boost: &i8,
+    target_side_ref: &SideReference,
+    ignores_ability: bool,
+    instructions: &mut StateInstructions,
+) -> bool {
+    let source_side_ref = target_side_ref.get_other_side();
+    let target_side = state.get_side(target_side_ref);
+    if boost < &0
+        && !ignores_ability
+        && target_side.get_active_immutable().ability == Abilities::MIRRORARMOR
+        && target_side.get_active_immutable().hp > 0
+    {
+        if get_boost_amount(target_side, stat, *boost) != 0 {
+            apply_boost_instruction(
+                state.get_side(&source_side_ref),
+                stat,
+                boost,
+                target_side_ref,
+                &source_side_ref,
+                instructions,
+            );
+        }
+        return false;
+    }
+    apply_boost_instruction(
+        target_side,
+        stat,
+        boost,
+        &source_side_ref,
+        target_side_ref,
+        instructions,
+    )
+}
+
 fn get_instructions_from_boosts(
     state: &mut State,
     boosts: &Boost,
@@ -1179,6 +1216,24 @@ fn get_instructions_from_boosts(
     }
     let boostable_stats = boosts.boosts.get_as_pokemon_boostable();
     for (pkmn_boostable_stat, boost) in boostable_stats.iter().filter(|(_, b)| b != &0) {
+        if boosts.target == MoveTarget::Opponent {
+            let ignores_ability = matches!(
+                state
+                    .get_side_immutable(attacking_side_reference)
+                    .get_active_immutable()
+                    .ability,
+                Abilities::MOLDBREAKER | Abilities::TERAVOLT | Abilities::TURBOBLAZE
+            );
+            apply_boost_from_opponent(
+                state,
+                pkmn_boostable_stat,
+                boost,
+                &target_side_ref,
+                ignores_ability,
+                incoming_instructions,
+            );
+            continue;
+        }
         let side = state.get_side(&target_side_ref);
         apply_boost_instruction(
             side,

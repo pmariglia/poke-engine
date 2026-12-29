@@ -54,6 +54,7 @@ engine's approximated hit counts.
 - **A move forced by Encore keeps its position in the turn.** An encored Protect used by the slower Pokemon now fails.
 - **Supercell Slam and other crash moves hurt the user when an ability absorbs them.**
 - **Wind Rider raises Attack when Tailwind starts and when switching in while it is active.**
+- **Mirror Armor reflects stat drops caused by the opponent**, including Intimidate, Defog and Sticky Web.
 
 ## Existing tests that were changed
 

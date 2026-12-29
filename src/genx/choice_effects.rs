@@ -1,6 +1,8 @@
 use super::abilities::{ignores_target_ability, Abilities};
 use super::damage_calc::move_type_effectiveness;
-use super::generate_instructions::{add_remove_status_instructions, apply_boost_instruction};
+use super::generate_instructions::{
+    add_remove_status_instructions, apply_boost_from_opponent, apply_boost_instruction,
+};
 use super::items::{get_choice_move_disable_instructions, is_choice_item, Items};
 use super::state::{PokemonVolatileStatus, Terrain, Weather};
 use crate::choices::{
@@ -1187,12 +1189,12 @@ pub fn choice_hazard_clear(
                 .volatile_statuses
                 .contains(&PokemonVolatileStatus::SUBSTITUTE)
             {
-                apply_boost_instruction(
-                    defending_side,
+                apply_boost_from_opponent(
+                    state,
                     &PokemonBoostableStat::Evasion,
                     &-1,
-                    attacking_side_ref,
                     &attacking_side_ref.get_other_side(),
+                    false,
                     instructions,
                 );
             }

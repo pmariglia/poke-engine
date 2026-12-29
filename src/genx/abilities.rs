@@ -1,6 +1,8 @@
 #![allow(unused_variables)]
 use super::damage_calc::move_type_effectiveness;
-use super::generate_instructions::{add_remove_status_instructions, apply_boost_instruction};
+use super::generate_instructions::{
+    add_remove_status_instructions, apply_boost_from_opponent, apply_boost_instruction,
+};
 use super::items::{get_choice_move_disable_instructions, Items};
 use super::state::{PokemonVolatileStatus, Terrain, Weather};
 use crate::choices::{
@@ -1701,14 +1703,15 @@ pub fn ability_on_switch_in(
                     .volatile_statuses
                     .contains(&PokemonVolatileStatus::SUBSTITUTE))
             {
-                if apply_boost_instruction(
-                    defending_side,
+                if apply_boost_from_opponent(
+                    state,
                     &PokemonBoostableStat::Attack,
                     &-1,
-                    side_ref,
                     &side_ref.get_other_side(),
+                    false,
                     instructions,
                 ) {
+                    let defending_side = state.get_side(&side_ref.get_other_side());
                     let defender = defending_side.get_active_immutable();
                     if defender.item == Items::ADRENALINEORB {
                         if apply_boost_instruction(
