@@ -220,6 +220,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **The slower Pokemon still moves when Dragon Tail, Whirlwind or Roar did not force it out**, for example after a miss, full paralysis, or with no Pokemon left to switch to.
 - **Cloud Nine and Air Lock stop the speed boost of Swift Swim, Chlorophyll, Sand Rush and Slush Rush.**
 - **Synthesis, Moonlight and Morning Sun heal half under Cloud Nine and Air Lock**, whatever the weather is.
+- **Psychic Fangs and Brick Break remove Reflect, Light Screen and Aurora Veil before they do damage.** They did half damage and left the screens up. Raging Bull now ignores the screens too, instead of doubling its power.
 
 ## Existing tests that were changed
 

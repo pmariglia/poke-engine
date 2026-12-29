@@ -672,7 +672,7 @@ pub fn calculate_damage(
         &state.terrain.terrain_type,
         choice,
     );
-    if attacker.ability != Abilities::INFILTRATOR {
+    if attacker.ability != Abilities::INFILTRATOR && !choice.move_id.breaks_screens() {
         if defending_side.side_conditions.aurora_veil > 0 {
             damage *= 0.5
         } else if defending_side.side_conditions.reflect > 0

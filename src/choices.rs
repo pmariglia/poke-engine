@@ -20531,6 +20531,12 @@ impl Choices {
             _ => false,
         }
     }
+    pub fn breaks_screens(&self) -> bool {
+        matches!(
+            self,
+            Choices::BRICKBREAK | Choices::PSYCHICFANGS | Choices::RAGINGBULL
+        )
+    }
     pub fn fixed_damage(&self, attacker: &Pokemon, defender: &Pokemon) -> Option<i16> {
         match self {
             #[cfg(not(any(feature = "gen2", feature = "gen3")))]

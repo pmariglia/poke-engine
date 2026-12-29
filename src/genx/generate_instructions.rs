@@ -5955,7 +5955,9 @@ fn run_move(
                 attacker_is_alive = false;
                 soulheart_after_indirect_faint(state, &attacking_side, &mut instructions);
             }
-        } else if choice.move_id == Choices::KNOCKOFF && !choice.blocked {
+        } else if !choice.blocked
+            && (choice.move_id == Choices::KNOCKOFF || choice.move_id.breaks_screens())
+        {
             choice_after_damage_hit(state, choice, &attacking_side, &mut instructions, false);
         }
         if let Some(side_condition) = &choice.side_condition {

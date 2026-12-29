@@ -81,8 +81,6 @@ those steps were not compared.
 
 ## Where to start
 
-- `fuzz/run.sh --seed 101 --start 24 --step 18`: Psychic Fangs does half of Showdown's damage into
-  Aurora Veil. Showdown removes the screens before it calculates the damage.
 - Seeds 27, 102 and 103 had no divergence in 100 games.
 - Not from the fuzzer: `get_instructions_from_pursuit_hitting_switching_target` always puts
   `SideReference::SideOne` in `ToggleTerastallized`, also when side two uses Pursuit.
