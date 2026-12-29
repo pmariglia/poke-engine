@@ -1512,6 +1512,20 @@ impl State {
                     side.volatile_status_durations.partiallytrapped = 0;
                     false
                 }
+                PokemonVolatileStatus::CONFUSION if !baton_passing => {
+                    let duration = side.volatile_status_durations.confusion;
+                    if duration != 0 {
+                        instructions.push(Instruction::ChangeVolatileStatusDuration(
+                            ChangeVolatileStatusDurationInstruction {
+                                side_ref: *side_ref,
+                                volatile_status: *pkmn_volatile_status,
+                                amount: -1 * duration,
+                            },
+                        ));
+                        side.volatile_status_durations.confusion = 0;
+                    }
+                    false
+                }
                 PokemonVolatileStatus::TAUNT => {
                     instructions.push(Instruction::ChangeVolatileStatusDuration(
                         ChangeVolatileStatusDurationInstruction {

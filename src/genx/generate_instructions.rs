@@ -2401,6 +2401,17 @@ fn generate_instructions_from_existing_status_conditions(
         .volatile_statuses
         .contains(&PokemonVolatileStatus::CONFUSION)
     {
+        attacking_side.volatile_status_durations.confusion += 1;
+        incoming_instructions
+            .instruction_list
+            .push(Instruction::ChangeVolatileStatusDuration(
+                ChangeVolatileStatusDurationInstruction {
+                    side_ref: *attacking_side_ref,
+                    volatile_status: PokemonVolatileStatus::CONFUSION,
+                    amount: 1,
+                },
+            ));
+
         let applied_len = incoming_instructions.instruction_list.len();
         let mut hit_yourself_instruction = incoming_instructions.clone();
         hit_yourself_instruction.update_percentage(HIT_SELF_IN_CONFUSION_CHANCE);
@@ -2566,6 +2577,48 @@ fn generate_instructions_from_move_with_applied_prefix(
 
     for instruction in incoming_instructions.instruction_list[applied_len..].iter() {
         state.apply_one_instruction(instruction);
+    }
+
+    let snap_out_chance = chance_to_snap_out_of_confusion(state, &attacking_side, choice);
+    if snap_out_chance > 0.0 {
+        let mut snapped_out = incoming_instructions.clone();
+        snapped_out.update_percentage(snap_out_chance);
+        let confusion_instructions = [
+            Instruction::ChangeVolatileStatusDuration(ChangeVolatileStatusDurationInstruction {
+                side_ref: attacking_side,
+                volatile_status: PokemonVolatileStatus::CONFUSION,
+                amount: -1
+                    * state
+                        .get_side_immutable(&attacking_side)
+                        .volatile_status_durations
+                        .confusion,
+            }),
+            Instruction::RemoveVolatileStatus(RemoveVolatileStatusInstruction {
+                side_ref: attacking_side,
+                volatile_status: PokemonVolatileStatus::CONFUSION,
+            }),
+        ];
+        for instruction in confusion_instructions {
+            state.apply_one_instruction(&instruction);
+            snapped_out.instruction_list.push(instruction);
+        }
+        let snapped_out_len = snapped_out.instruction_list.len();
+        generate_instructions_from_move_with_applied_prefix(
+            state,
+            &MoveEntryConditions::from_state(state, &attacking_side),
+            &mut choice.clone(),
+            defender_choice,
+            attacking_side,
+            snapped_out,
+            snapped_out_len,
+            final_instructions,
+            branch_on_damage,
+        );
+        if snap_out_chance >= 1.0 {
+            return;
+        }
+        incoming_instructions.update_percentage(1.0 - snap_out_chance);
+        state.apply_instructions(&incoming_instructions.instruction_list);
     }
 
     let side = state.get_side(&attacking_side);
@@ -4666,6 +4719,36 @@ fn change_meloetta_forme(
     });
     active.types = new_types;
     instructions.instruction_list.push(change_type);
+}
+
+fn chance_to_snap_out_of_confusion(
+    state: &State,
+    attacking_side_ref: &SideReference,
+    choice: &Choice,
+) -> f32 {
+    let (attacking_side, defending_side) = state.get_both_sides_immutable(attacking_side_ref);
+    if !attacking_side
+        .volatile_statuses
+        .contains(&PokemonVolatileStatus::CONFUSION)
+        || choice.sleep_talk_move
+        || attacking_side
+            .volatile_statuses
+            .contains(&PokemonVolatileStatus::FLINCH)
+        || (!choice.first_move && defending_side.force_switch)
+    {
+        return 0.0;
+    }
+    let active = attacking_side.get_active_immutable();
+    if active.hp <= 0 || matches!(active.status, PokemonStatus::SLEEP | PokemonStatus::FREEZE) {
+        return 0.0;
+    }
+    match attacking_side.volatile_status_durations.confusion {
+        0 => 0.0,
+        1 => 1.0 / 4.0,
+        2 => 1.0 / 3.0,
+        3 => 1.0 / 2.0,
+        _ => 1.0,
+    }
 }
 
 fn run_move(
@@ -10303,15 +10386,30 @@ mod tests {
 
         let expected_instructions = StateInstructions {
             percentage: 100.0 * (1.0 - HIT_SELF_IN_CONFUSION_CHANCE),
-            instruction_list: vec![],
+            instruction_list: vec![Instruction::ChangeVolatileStatusDuration(
+                ChangeVolatileStatusDurationInstruction {
+                    side_ref: SideReference::SideOne,
+                    volatile_status: PokemonVolatileStatus::CONFUSION,
+                    amount: 1,
+                },
+            )],
         };
 
         let expected_frozen_instructions = &mut vec![StateInstructions {
             percentage: 100.0 * (HIT_SELF_IN_CONFUSION_CHANCE),
-            instruction_list: vec![Instruction::Damage(DamageInstruction {
-                side_ref: SideReference::SideOne,
-                damage_amount: 35,
-            })],
+            instruction_list: vec![
+                Instruction::ChangeVolatileStatusDuration(
+                    ChangeVolatileStatusDurationInstruction {
+                        side_ref: SideReference::SideOne,
+                        volatile_status: PokemonVolatileStatus::CONFUSION,
+                        amount: 1,
+                    },
+                ),
+                Instruction::Damage(DamageInstruction {
+                    side_ref: SideReference::SideOne,
+                    damage_amount: 35,
+                }),
+            ],
         }];
 
         let frozen_instructions = &mut vec![];
@@ -10343,10 +10441,19 @@ mod tests {
 
         let expected_instructions = StateInstructions {
             percentage: 100.0 * (1.0 - HIT_SELF_IN_CONFUSION_CHANCE),
-            instruction_list: vec![Instruction::Damage(DamageInstruction {
-                side_ref: SideReference::SideOne,
-                damage_amount: 1,
-            })],
+            instruction_list: vec![
+                Instruction::Damage(DamageInstruction {
+                    side_ref: SideReference::SideOne,
+                    damage_amount: 1,
+                }),
+                Instruction::ChangeVolatileStatusDuration(
+                    ChangeVolatileStatusDurationInstruction {
+                        side_ref: SideReference::SideOne,
+                        volatile_status: PokemonVolatileStatus::CONFUSION,
+                        amount: 1,
+                    },
+                ),
+            ],
         };
 
         let expected_frozen_instructions = &mut vec![StateInstructions {
@@ -10356,6 +10463,13 @@ mod tests {
                     side_ref: SideReference::SideOne,
                     damage_amount: 1,
                 }),
+                Instruction::ChangeVolatileStatusDuration(
+                    ChangeVolatileStatusDurationInstruction {
+                        side_ref: SideReference::SideOne,
+                        volatile_status: PokemonVolatileStatus::CONFUSION,
+                        amount: 1,
+                    },
+                ),
                 Instruction::Damage(DamageInstruction {
                     side_ref: SideReference::SideOne,
                     damage_amount: 35,
@@ -10393,10 +10507,19 @@ mod tests {
 
         let expected_instructions = StateInstructions {
             percentage: 100.0 * (1.0 - HIT_SELF_IN_CONFUSION_CHANCE),
-            instruction_list: vec![Instruction::Damage(DamageInstruction {
-                side_ref: SideReference::SideOne,
-                damage_amount: 1,
-            })],
+            instruction_list: vec![
+                Instruction::Damage(DamageInstruction {
+                    side_ref: SideReference::SideOne,
+                    damage_amount: 1,
+                }),
+                Instruction::ChangeVolatileStatusDuration(
+                    ChangeVolatileStatusDurationInstruction {
+                        side_ref: SideReference::SideOne,
+                        volatile_status: PokemonVolatileStatus::CONFUSION,
+                        amount: 1,
+                    },
+                ),
+            ],
         };
 
         let expected_frozen_instructions = &mut vec![StateInstructions {
@@ -10406,6 +10529,13 @@ mod tests {
                     side_ref: SideReference::SideOne,
                     damage_amount: 1,
                 }),
+                Instruction::ChangeVolatileStatusDuration(
+                    ChangeVolatileStatusDurationInstruction {
+                        side_ref: SideReference::SideOne,
+                        volatile_status: PokemonVolatileStatus::CONFUSION,
+                        amount: 1,
+                    },
+                ),
                 Instruction::Damage(DamageInstruction {
                     side_ref: SideReference::SideOne,
                     damage_amount: 2,
@@ -10529,6 +10659,13 @@ mod tests {
                     new_turns: 0,
                     previous_turns: MAX_SLEEP_TURNS,
                 }),
+                Instruction::ChangeVolatileStatusDuration(
+                    ChangeVolatileStatusDurationInstruction {
+                        side_ref: SideReference::SideOne,
+                        volatile_status: PokemonVolatileStatus::CONFUSION,
+                        amount: 1,
+                    },
+                ),
             ],
         };
 
@@ -10547,6 +10684,13 @@ mod tests {
                     new_turns: 0,
                     previous_turns: MAX_SLEEP_TURNS,
                 }),
+                Instruction::ChangeVolatileStatusDuration(
+                    ChangeVolatileStatusDurationInstruction {
+                        side_ref: SideReference::SideOne,
+                        volatile_status: PokemonVolatileStatus::CONFUSION,
+                        amount: 1,
+                    },
+                ),
                 Instruction::Damage(DamageInstruction {
                     side_ref: SideReference::SideOne,
                     damage_amount: 35,

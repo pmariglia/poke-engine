@@ -39,6 +39,14 @@ sim.Battle.prototype.randomizer = function (baseDamage) {
 	return tr(tr(baseDamage * (100 - roll)) / 100);
 };
 
+const addVolatile = sim.Pokemon.prototype.addVolatile;
+sim.Pokemon.prototype.addVolatile = function (status, ...args) {
+	const wasConfused = !!this.volatiles.confusion;
+	const result = addVolatile.call(this, status, ...args);
+	if (!wasConfused && this.volatiles.confusion) this.volatiles.confusion.initialTime = this.volatiles.confusion.time;
+	return result;
+};
+
 function startRecording() {
 	recorder = { roll: 0, sides: [0, 1].map(() => ({ hits: [], confusion: null })) };
 	return recorder;

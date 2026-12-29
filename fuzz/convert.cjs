@@ -111,7 +111,7 @@ function convertSide(battle, side, order) {
 		battle.queue.list.some(a => a.choice === 'residual');
 	const lock = volatiles.lockedmove;
 	const durations = [
-		0,
+		volatiles.confusion ? volatiles.confusion.initialTime - volatiles.confusion.time : 0,
 		elapsed('encore'),
 		lock ? (lock.trueDuration <= 1 ? 2 : 0) : 0,
 		slowStart,

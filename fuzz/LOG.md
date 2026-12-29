@@ -85,6 +85,7 @@ engine's approximated hit counts.
 - **Electromorphosis and Wind Power apply Charge**, and in gen 9 an Electric move uses Charge up.
 - **A sleeping Pokemon can wake up on a turn when Taunt, Heal Block or Throat Chop stops its move.**
 - **Dauntless Shield, Intrepid Sword and Battle Bond activate once per battle in gen 9.** State format: each Pokemon has a new last field, `ability_triggered`. States without it still parse. The Python bindings have the same field, defaulting to `False`.
+- **Confusion ends.** It used to last until the Pokemon switched out. The `confusion` duration counts the moves attempted while confused; the chance to snap out before the next one is 0, 1/4, 1/3, 1/2, then 1.
 
 ## Existing tests that were changed
 
