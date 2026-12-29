@@ -194,6 +194,7 @@ engine's approximated hit counts.
 - **Psychic Terrain blocks Encore from a Prankster user.**
 - **Good as Gold does not block Haze**, because Haze does not target the opponent.
 - **Pressure has no effect after its Pokemon has fainted.**
+- **Throat Spray is not used up when Clangorous Soul fails** because its user has too little HP.
 
 ## Existing tests that were changed
 

@@ -280,7 +280,7 @@ pub fn modify_choice(
         }
         Choices::CLANGOROUSSOUL => {
             let attacker = attacking_side.get_active_immutable();
-            if attacker.hp > attacker.maxhp / 3 {
+            if attacker.hp as i32 * 100 > attacker.maxhp as i32 * 33 {
                 attacker_choice.heal = Some(Heal {
                     target: MoveTarget::User,
                     amount: -0.33,
@@ -296,6 +296,9 @@ pub fn modify_choice(
                         accuracy: 0,
                     },
                 });
+            } else {
+                attacker_choice.remove_all_effects();
+                attacker_choice.flags.sound = false;
             }
         }
         Choices::EXPANDINGFORCE => {

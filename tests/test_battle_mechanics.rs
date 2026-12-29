@@ -31659,3 +31659,23 @@ fn test_pressure_does_not_work_after_fainting() {
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[cfg(any(feature = "gen8", feature = "gen9"))]
+#[test]
+fn test_throatspray_is_kept_when_clangoroussoul_fails() {
+    let mut state = State::default();
+    state.side_one.get_active().item = Items::THROATSPRAY;
+    state.side_one.get_active().hp = 20;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::CLANGOROUSSOUL,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
