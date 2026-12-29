@@ -27,6 +27,7 @@ module.exports = [
 	{ id: 'magnet rise', why: 'Magnet Rise has no duration', test: logged('|Magnet Rise') },
 	{ id: 'outrage and lum berry', why: 'the confusion from Outrage starts at the end of the turn', test: c => logged('[fatigue]')(c) && (logged('|Lum Berry|')(c) || logged('[from] move: Trick')(c) || !logged('|turn|')(c)) },
 	{ id: 'outrage lock in the middle of a turn', why: 'the lock ends at the end of the turn', test: c => logged('[from] lockedmove')(c) && !logged('|turn|')(c) && onlyState(/ (volatiles: ps=(?!.*LOCKEDMOVE.* pe=).* pe=.*LOCKEDMOVE|active move\d disabled: ps=false pe=true)/)(c) },
+	{ id: 'interrupted outrage in the middle of a turn', why: 'the engine ends an interrupted lock right away', test: c => (logged('|[from] confusion')(c) || logged('|cant|')(c)) && !logged('|turn|')(c) && onlyState(/ (volatiles: ps=.*LOCKEDMOVE.* pe=(?!.*LOCKEDMOVE)|active move\d disabled: ps=true pe=false)/)(c) },
 	{ id: 'protect counter in the middle of a turn', why: 'the counter is reset at the end of the turn', test: c => onlyState(/ protect:/)(c) && !logged('|turn|')(c) },
 	{ id: 'encore after a turn without moving', why: 'the chosen move is recorded even if its user could not move', test: c => c.log.some(l => l.startsWith('|cant|')) && logged('|Encore||[still]')(c) },
 	{ id: 'dancer', why: 'Dancer does not copy moves that do damage', test: c => logged('[from] ability: Dancer')(c) || (logged('|ability: Dancer')(c) && logged('|cant|')(c)) },
