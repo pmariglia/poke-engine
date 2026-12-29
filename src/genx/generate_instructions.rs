@@ -2521,12 +2521,26 @@ fn generate_instructions_from_move_with_applied_prefix(
         return;
     }
 
+    if !choice.sleep_talk_move {
+        generate_instructions_from_existing_status_conditions(
+            state,
+            &attacking_side,
+            &choice,
+            &mut incoming_instructions,
+            final_instructions,
+        );
+    }
     // most of the time pp decrement doesn't matter and just adds another instruction
     // so we only decrement pp if the move is at 10 or less pp since that is when it starts
     // to matter
     let (attacker_side, defender_side) = state.get_both_sides(&attacking_side);
     let active = attacker_side.get_active();
-    if active.moves[&choice.move_index].pp < 10 {
+    let kept_asleep = active.status == PokemonStatus::SLEEP && choice.move_id != Choices::SLEEPTALK;
+    if active.moves[&choice.move_index].pp < 10
+        && !kept_asleep
+        && !choice.sleep_talk_move
+        && incoming_instructions.percentage > 0.0
+    {
         let pp_decrement_amount = if choice.target == MoveTarget::Opponent
             && defender_side.get_active_immutable().ability == Abilities::PRESSURE
         {
@@ -2544,15 +2558,6 @@ fn generate_instructions_from_move_with_applied_prefix(
         active.moves[&choice.move_index].pp -= pp_decrement_amount;
     }
 
-    if !choice.sleep_talk_move {
-        generate_instructions_from_existing_status_conditions(
-            state,
-            &attacking_side,
-            &choice,
-            &mut incoming_instructions,
-            final_instructions,
-        );
-    }
     let attacker = state
         .get_side_immutable(&attacking_side)
         .get_active_immutable();

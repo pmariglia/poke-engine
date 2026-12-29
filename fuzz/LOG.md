@@ -39,6 +39,7 @@ engine's approximated hit counts.
 - **Curse.** Non-Ghost users only get the boosts (they also received the CURSE volatile). Ghost users pay half their HP to curse the target, which then loses 1/4 of its HP every turn. Gens 1-3 are unchanged.
 - **Justified, Rattled, Water Compaction, Steam Engine and Thermal Exchange only trigger on damaging moves.** Taunt used to raise Justified's Attack.
 - **Speed Boost does not activate, and Slow Start does not count down, on the turn the Pokemon switches in.** After an opponent's pivot this relies on `last_used_move` being tracked (`use_last_used_move`).
+- **PP is no longer spent when the Pokemon is asleep, frozen, fully paralyzed or hits itself in confusion**, and a move called by Sleep Talk does not lose PP.
 
 ## Existing tests that were changed
 
