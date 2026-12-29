@@ -220,6 +220,7 @@ engine's approximated hit counts.
 - **Ice Face is restored when snow or hail starts while Eiscue is active**, not only when it switches in.
 - **The slower Pokemon still moves when Dragon Tail, Whirlwind or Roar did not force it out**, for example after a miss, full paralysis, or with no Pokemon left to switch to.
 - **Cloud Nine and Air Lock stop the speed boost of Swift Swim, Chlorophyll, Sand Rush and Slush Rush.**
+- **Synthesis, Moonlight and Morning Sun heal half under Cloud Nine and Air Lock**, whatever the weather is.
 
 ## Existing tests that were changed
 

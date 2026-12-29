@@ -377,7 +377,7 @@ pub fn modify_choice(
             let modifier = if attacker.ability == Abilities::MEGASOL {
                 BOOSTED_HEAL_MODIFIER
             } else {
-                match state.weather.weather_type {
+                match state.get_weather() {
                     Weather::SUN => BOOSTED_HEAL_MODIFIER,
                     Weather::NONE => 0.5,
                     _ => 0.25,

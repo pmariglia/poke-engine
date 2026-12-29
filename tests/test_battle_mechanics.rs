@@ -32637,3 +32637,30 @@ fn test_airlock_stops_swiftswim() {
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[test]
+fn test_airlock_stops_sun_from_boosting_synthesis() {
+    let mut state = State::default();
+    state.weather.weather_type = Weather::SUN;
+    state.weather.turns_remaining = 5;
+    state.side_two.get_active().ability = Abilities::AIRLOCK;
+    state.side_one.get_active().hp = 1;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SYNTHESIS,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::Heal(HealInstruction {
+                side_ref: SideReference::SideOne,
+                heal_amount: 50,
+            }),
+            Instruction::DecrementWeatherTurnsRemaining,
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
