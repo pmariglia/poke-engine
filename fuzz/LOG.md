@@ -33,6 +33,7 @@ engine's approximated hit counts.
 - **Sturdy / Focus Sash** took 1 HP off every hit at full HP. They now only trigger on a lethal hit, the sash is consumed, Mold Breaker ignores Sturdy, and gen 4 Sturdy does not prevent KOs.
 - **Heal Block, Throat Chop and partial trapping have durations.** Psychic Noise lasts 2 turns, Heal Block 5, Throat Chop 2, trapping 5 (4 in gen 4; Showdown rolls 5 or 6, or 3 to 6 in gen 4). They were permanent. Heal Block now stops drain, Leech Seed, Wish, Leftovers, terrain, weather and berry healing; Throat Chop blocks sound moves; both remove moves from the legal options. Trapping ends when the trapper faints and Magic Guard blocks its damage. `VolatileStatusDurations` gained `healblock`, `throatchop` and `partiallytrapped` (serialized as three extra fields; the old six-field form still parses, and a trapping duration of 0 means unknown and never expires). The Python bindings have the same fields. Benchmark: +0.9%.
 - **Moves blocked by Protect or an ability no longer run their special effects.** Defog and Rapid Spin cleared hazards through Protect, absorbing abilities (Sap Sipper, Water Absorb, ...) triggered through Protect, and a failed Sucker Punch or Thunderclap could still trigger Lightning Rod. Prankster moves that target the user were blocked by Dark types. `Choice` gained a `blocked` flag. Benchmark: +0.3%.
+- **Sheer Force boosted moves no longer take Life Orb recoil** (gen 5+). Moves without a secondary effect still do.
 
 ## Existing tests that were changed
 

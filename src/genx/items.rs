@@ -1,11 +1,13 @@
 #![allow(unused_variables)]
-use super::abilities::Abilities;
+use super::abilities::{boosted_by_sheer_force, Abilities};
 use super::damage_calc::{
     _type_effectiveness_modifier, effective_defending_types, move_type_effectiveness,
 };
 use super::generate_instructions::{apply_boost_instruction, immune_to_status};
 use super::state::Terrain;
-use crate::choices::{Choice, Choices, Effect, MoveCategory, MoveTarget, Secondary, StatBoosts};
+use crate::choices::{
+    Choice, Choices, Effect, MoveCategory, MoveTarget, Secondary, StatBoosts, MOVES,
+};
 use crate::define_enum_with_from_str;
 use crate::engine::generate_instructions::add_remove_status_instructions;
 use crate::instruction::{
@@ -1251,7 +1253,17 @@ pub fn item_modify_attack_being_used(
                 }
 
                 #[cfg(not(feature = "gen4"))]
-                if attacking_side.get_active_immutable().ability != Abilities::MAGICGUARD {
+                let negated_by_sheer_force = attacking_side.get_active_immutable().ability
+                    == Abilities::SHEERFORCE
+                    && defending_side.get_active_immutable().ability != Abilities::NEUTRALIZINGGAS
+                    && MOVES
+                        .get(&attacking_choice.move_id)
+                        .map_or(false, boosted_by_sheer_force);
+
+                #[cfg(not(feature = "gen4"))]
+                if attacking_side.get_active_immutable().ability != Abilities::MAGICGUARD
+                    && !negated_by_sheer_force
+                {
                     attacking_choice.add_or_create_secondaries(Secondary {
                         chance: 100.0,
                         effect: Effect::Heal(-0.1),
