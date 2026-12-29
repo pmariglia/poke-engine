@@ -2042,6 +2042,10 @@ fn generate_instructions_from_existing_status_conditions(
             damage_dealt /= 2.0;
         }
 
+        #[cfg(feature = "fuzz")]
+        let damage_dealt =
+            crate::fuzz_hooks::confusion_damage(*attacking_side_ref, damage_dealt as i16);
+
         let damage_dealt = cmp::min(damage_dealt as i16, attacker_active.hp);
         let damage_instruction = Instruction::Damage(DamageInstruction {
             side_ref: *attacking_side_ref,
@@ -2551,6 +2555,15 @@ fn generate_instructions_from_move_with_applied_prefix(
             regular_damage = avg_damage_dealt;
         }
     }
+
+    #[cfg(feature = "fuzz")]
+    let hit_count = match damage {
+        Some(calculated) if fixed_damage.is_none() => {
+            crate::fuzz_hooks::hit_count(attacking_side, choice.move_id, calculated)
+                .unwrap_or(hit_count)
+        }
+        _ => hit_count,
+    };
 
     // both branches share the instructions generated so far, so these stay applied between them
     let branch_instructions = branch_instructions.filter(|i| i.percentage != 0.0);
@@ -3294,6 +3307,10 @@ fn add_end_of_turn_instructions(
                     &defending_side,
                     &attacking_side.future_sight.1,
                 );
+                #[cfg(feature = "fuzz")]
+                {
+                    damage = crate::fuzz_hooks::future_sight_damage(*side_ref, damage);
+                }
                 let defender = defending_side.get_active();
                 damage = cmp::min(damage, defender.hp);
                 let future_sight_damage_instruction = Instruction::Damage(DamageInstruction {
@@ -3849,7 +3866,11 @@ fn run_move(
     final_instructions: &mut dyn BranchOutput,
 ) {
     let mut hit_sub = false;
-    for _ in 0..hit_count {
+    for _hit in 0..hit_count {
+        #[cfg(feature = "fuzz")]
+        let damage_amount =
+            crate::fuzz_hooks::hit_damage(attacking_side, choice.move_id, _hit, damage_amount);
+
         if does_damage {
             hit_sub = generate_instructions_from_damage(
                 state,

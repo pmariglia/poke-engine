@@ -1,0 +1,184 @@
+const { spawn } = require('node:child_process');
+const path = require('node:path');
+const readline = require('node:readline');
+const { parseArgs } = require('node:util');
+const { Battle, PRNG, startRecording, commitChoices } = require('./showdown.cjs');
+const { convert, Skip, upper } = require('./convert.cjs');
+const omissions = require('./omissions.cjs');
+
+const { values: args } = parseArgs({
+	options: {
+		seed: { type: 'string', default: '1' },
+		start: { type: 'string', default: '0' },
+		games: { type: 'string', default: '100' },
+		shard: { type: 'string', default: '0/1' },
+		step: { type: 'string' },
+		keep: { type: 'boolean', default: false },
+		quiet: { type: 'boolean', default: false },
+		corrupt: { type: 'boolean', default: false },
+		checker: { type: 'string', default: path.join(__dirname, '..', 'target', 'fuzz', 'release', 'fuzz-checker') },
+	},
+});
+
+const checker = spawn(args.checker, [], { stdio: ['pipe', 'pipe', 'inherit'] });
+const lines = readline.createInterface({ input: checker.stdout })[Symbol.asyncIterator]();
+async function check(fields) {
+	checker.stdin.write(fields.join('\t') + '\n');
+	const { value, done } = await lines.next();
+	if (done) throw new Error('fuzz-checker exited');
+	return value.split('\t');
+}
+
+const pick = (rng, list) => list[rng.random(list.length)];
+
+function choose(side, order, rng) {
+	const request = side.activeRequest;
+	if (!request || request.wait) return { command: '', encoded: 'n' };
+	const active = side.active[0];
+	const switches = side.pokemon
+		.map((p, i) => ({ command: `switch ${i + 1}`, encoded: `s${order.indexOf(p)}`, usable: i > 0 && !p.fainted }))
+		.filter(s => s.usable);
+	if (request.forceSwitch) {
+		if (side.slotConditions[0].revivalblessing) return { command: 'default', encoded: null };
+		return switches.length ? pick(rng, switches) : { command: 'pass', encoded: 'n' };
+	}
+	const moves = [];
+	request.active[0].moves.forEach((m, i) => {
+		if (m.disabled || m.pp === 0) return;
+		const slot = active.moveSlots.findIndex(s => s.id === m.id);
+		const encoded = m.id === 'recharge' ? 'n' : slot < 0 ? null : `m${slot}`;
+		moves.push({ command: `move ${i + 1}`, encoded });
+		if (request.active[0].canTerastallize && rng.random(6) === 0) {
+			moves.push({ command: `move ${i + 1} terastallize`, encoded: encoded && encoded.replace('m', 't') });
+		}
+	});
+	const canSwitch = !request.active[0].trapped && !request.active[0].maybeTrapped && switches.length;
+	return canSwitch && rng.random(5) === 0 ? pick(rng, switches) : pick(rng, moves);
+}
+
+const encodeOracle = side => [
+	side.hits.filter(h => h.move !== 'futuresight').map(h => `${upper(h.move)}:${h.damage}:${h.crit}:${h.roll}`).join(','),
+	side.confusion ?? '',
+	side.hits.find(h => h.move === 'futuresight')?.damage ?? '',
+].join('|');
+
+function attempt(f) {
+	try {
+		return { value: f() };
+	} catch (e) {
+		if (!(e instanceof Skip)) throw e;
+		return { reason: e.message };
+	}
+}
+
+const stats = { games: 0, steps: 0, matched: 0, skipped: {}, omitted: {} };
+const count = (bucket, key) => {
+	bucket[key] = (bucket[key] || 0) + 1;
+};
+
+async function play(game) {
+	const rng = new PRNG(`${game},${args.seed},3,4`);
+	const battle = new Battle({ formatid: 'gen9randombattle', seed: `${args.seed},${game},7,9` });
+	battle.setPlayer('p1', { name: 'p1' });
+	battle.setPlayer('p2', { name: 'p2' });
+	const orders = battle.sides.map(s => s.pokemon.slice());
+	for (let step = 0; !battle.ended; step++) {
+		if (step > 2000) throw new Error(`game ${game} does not end`);
+		const pre = attempt(() => convert(battle, orders));
+		const choices = battle.sides.map((s, i) => choose(s, orders[i], rng));
+		if (pre.value) {
+			choices.forEach((c, i) => {
+				const { saved, active } = pre.value.sides[i];
+				if (c.command === '' && saved !== 'NONE') {
+					const slot = active.moveSlots.findIndex(m => upper(m.id) === saved);
+					c.encoded = slot < 0 ? null : `m${slot}`;
+				}
+			});
+		}
+		const logStart = battle.log.length;
+		const recording = startRecording();
+		battle.sides.forEach((s, i) => {
+			if (choices[i].command && !s.choose(choices[i].command)) {
+				throw new Error(`game ${game} step ${step}: ${choices[i].command} rejected: ${s.choice.error}`);
+			}
+		});
+		commitChoices(battle);
+		if (battle.ended) break;
+		stats.steps++;
+		const post = attempt(() => convert(battle, orders));
+		const unencodable = choices.find(c => c.encoded === null);
+		const reason = pre.reason || post.reason || (unencodable && 'choice outside the move set');
+		if (reason) {
+			count(stats.skipped, reason);
+			continue;
+		}
+		let expected = post.value.serialized;
+		if (args.corrupt) expected = corrupt(expected, rng);
+		const fields = [
+			pre.value.serialized, choices[0].encoded, choices[1].encoded,
+			encodeOracle(recording.sides[0]), encodeOracle(recording.sides[1]), expected,
+		];
+		const [verdict, ...details] = await check(fields);
+		const log = battle.log.slice(logStart).filter((l, i, all) => l && !/^\|(t:|upkeep|split|$)/.test(l) && !(all[i - 2] || '').startsWith('|split'));
+		const describe = () => [
+			`${args.seed}:${game}:${step} turn ${battle.turn} ${verdict}`,
+			`choices: ${choices.map(c => `${c.command || 'wait'} (${c.encoded})`).join(' / ')}`,
+			...details, 'log:', ...log.map(l => `  ${l}`),
+			...battle.sides.map((s, i) => `${s.id} ${pre.value.sides[i].active.species.id} -> ${s.active[0].species.id} ability=${s.active[0].ability} item=${s.active[0].item} last=${s.active[0].lastItem}`),
+		].join('\n');
+		if (args.step === String(step)) {
+			console.log(describe());
+			console.log(`pre: ${fields[0]}\npost: ${expected}\noracle: ${fields[3]} / ${fields[4]}`);
+			return true;
+		}
+		if (verdict === 'match') {
+			stats.matched++;
+			continue;
+		}
+		if (verdict.startsWith('unknown') || verdict.startsWith('unparseable')) {
+			count(stats.skipped, verdict);
+			continue;
+		}
+		const omission = omissions.find(o => o.test({ verdict, details, log, battle, active: pre.value.sides.map(s => s.active), choices }));
+		if (omission) {
+			count(stats.omitted, omission.id);
+			continue;
+		}
+		if (args.step === undefined) console.log(describe() + '\n');
+		if (!args.keep) return false;
+		count(stats, 'divergences');
+	}
+	return true;
+}
+
+const HP_FIELD = 6;
+function corrupt(serialized, rng) {
+	const parts = serialized.split('/');
+	const side = parts[0].split('=');
+	const slot = rng.random(6);
+	const pokemon = side[slot].split(',');
+	if (Number(pokemon[HP_FIELD]) > 1) pokemon[HP_FIELD] = Number(pokemon[HP_FIELD]) - 1;
+	else pokemon[HP_FIELD] = 2;
+	side[slot] = pokemon.join(',');
+	parts[0] = side.join('=');
+	return parts.join('/');
+}
+
+(async () => {
+	const [shard, shards] = args.shard.split('/').map(Number);
+	const start = Number(args.start);
+	const end = args.step === undefined ? start + Number(args.games) : start + 1;
+	let failed = false;
+	for (let game = start; game < end; game++) {
+		if (game % shards !== shard) continue;
+		if (!await play(game)) {
+			console.log(`clean games before divergence: ${stats.games}`);
+			failed = true;
+			break;
+		}
+		stats.games++;
+	}
+	if (args.step === undefined) console.log(JSON.stringify(stats));
+	checker.stdin.end();
+	process.exitCode = failed ? 1 : 0;
+})();

@@ -16,6 +16,8 @@ pub mod engine;
 pub mod engine;
 
 pub mod choices;
+#[cfg(feature = "fuzz")]
+pub mod fuzz_hooks;
 pub mod instruction;
 pub mod io;
 pub mod mcts;
