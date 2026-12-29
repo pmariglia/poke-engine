@@ -385,7 +385,7 @@ pub fn ignores_target_ability(
 }
 
 // https://bulbapedia.bulbagarden.net/wiki/Ignoring_Abilities#Ignorable_Abilities
-fn mold_breaker_ignores(ability: &Abilities) -> bool {
+pub fn mold_breaker_ignores(ability: &Abilities) -> bool {
     match ability {
         Abilities::BATTLEARMOR
         | Abilities::CLEARBODY

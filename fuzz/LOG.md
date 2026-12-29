@@ -208,6 +208,7 @@ engine's approximated hit counts.
 - **Hyperspace Hole and Hyperspace Fury go through Substitute.**
 - **Truant makes a Pokemon loaf after a move whose target had already fainted.**
 - **The later turns of Outrage and the second turn of Solar Beam do not use PP.**
+- **Mold Breaker's secondary effects lower stats through Clear Body** and similar abilities.
 
 ## Existing tests that were changed
 

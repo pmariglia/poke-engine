@@ -1386,14 +1386,23 @@ pub fn apply_boost_from_opponent(
         }
         return false;
     }
-    apply_boost_instruction(
+    let ability = target_side.get_active_immutable().ability;
+    let suppresses_ability = ignores_ability && super::abilities::mold_breaker_ignores(&ability);
+    if suppresses_ability {
+        target_side.get_active().ability = Abilities::NONE;
+    }
+    let boost_was_applied = apply_boost_instruction(
         target_side,
         stat,
         boost,
         &source_side_ref,
         target_side_ref,
         instructions,
-    )
+    );
+    if suppresses_ability {
+        target_side.get_active().ability = ability;
+    }
+    boost_was_applied
 }
 
 pub fn apply_boost_through_substitute(
