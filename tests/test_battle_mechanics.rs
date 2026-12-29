@@ -15786,6 +15786,37 @@ fn test_sleeptalk_uses_an_extra_pp_when_it_calls_a_move_into_pressure() {
 }
 
 #[test]
+fn test_magnetrise_prevents_grassyterrain_healing() {
+    let mut state = State::default();
+    state
+        .side_one
+        .volatile_statuses
+        .insert(PokemonVolatileStatus::MAGNETRISE);
+    state.side_one.get_active().hp = 50;
+    state.side_two.get_active().hp = 50;
+    state.terrain.terrain_type = Terrain::GRASSYTERRAIN;
+    state.terrain.turns_remaining = 3;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SPLASH,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::Heal(HealInstruction {
+                side_ref: SideReference::SideTwo,
+                heal_amount: 6,
+            }),
+            Instruction::DecrementTerrainTurnsRemaining,
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[test]
 fn test_iceface_eiscue_taking_physical_hit() {
     let mut state = State::default();
     state.side_one.get_active().id = PokemonName::EISCUE;

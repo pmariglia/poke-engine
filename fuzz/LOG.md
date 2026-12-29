@@ -255,6 +255,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **A Parting Shot reflected by Magic Bounce switches out the Pokemon that reflected it.**
 - **Air Lock and Cloud Nine end Protosynthesis when they switch in.**
 - **Pressure takes a second PP from Sleep Talk when the called move targets it.**
+- **A Pokemon with Magnet Rise is not affected by Grassy Terrain healing, or by the immunities of Misty, Electric and Psychic Terrain.**
 
 ## Existing tests that were changed
 

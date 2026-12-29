@@ -833,6 +833,15 @@ const ALL_POKEMON_INDICES: [PokemonIndex; 6] = [
 ];
 
 impl Side {
+    pub fn active_is_grounded(&self) -> bool {
+        let active = self.get_active_immutable();
+        active.is_grounded()
+            && (active.item == Items::IRONBALL
+                || !self
+                    .volatile_statuses
+                    .contains(&PokemonVolatileStatus::MAGNETRISE))
+    }
+
     pub fn healing_is_blocked(&self) -> bool {
         self.volatile_statuses
             .contains(&PokemonVolatileStatus::HEALBLOCK)

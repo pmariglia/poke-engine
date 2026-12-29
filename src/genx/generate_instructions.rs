@@ -1089,7 +1089,9 @@ fn immune_to_status_ignoring_sleep_clause(
 
     if target_pkmn.status != PokemonStatus::NONE || target_pkmn.hp <= 0 {
         true
-    } else if state.terrain.terrain_type == Terrain::MISTYTERRAIN && target_pkmn.is_grounded() {
+    } else if state.terrain.terrain_type == Terrain::MISTYTERRAIN
+        && target_side.active_is_grounded()
+    {
         true
     } else if (target_side
         .volatile_statuses
@@ -1119,7 +1121,7 @@ fn immune_to_status_ignoring_sleep_clause(
             }
             PokemonStatus::SLEEP => {
                 (state.terrain.terrain_type == Terrain::ELECTRICTERRAIN
-                    && target_pkmn.is_grounded())
+                    && target_side.active_is_grounded())
                     || [
                         Abilities::INSOMNIA,
                         Abilities::SWEETVEIL,
@@ -2464,7 +2466,9 @@ fn move_has_no_effect(state: &State, choice: &Choice, attacking_side_ref: &SideR
     {
         return true;
     } else if state.terrain_is_active(&Terrain::PSYCHICTERRAIN)
-        && defender.is_grounded()
+        && state
+            .get_side_immutable(&attacking_side_ref.get_other_side())
+            .active_is_grounded()
         && choice.target == MoveTarget::Opponent
         && choice.side_condition.is_none()
         && choice.priority > 0
@@ -4839,9 +4843,13 @@ fn end_of_turn_grassy_terrain(
             let healing_is_blocked = side.item_and_ability_healing_is_blocked();
             let is_roosting = side
                 .volatile_statuses
-                .contains(&PokemonVolatileStatus::ROOST);
+                .contains(&PokemonVolatileStatus::ROOST)
+                && !side
+                    .volatile_statuses
+                    .contains(&PokemonVolatileStatus::MAGNETRISE);
+            let is_grounded = side.active_is_grounded();
             let active_pkmn = side.get_active();
-            let is_grounded = active_pkmn.is_grounded()
+            let is_grounded = is_grounded
                 || (is_roosting
                     && !matches!(
                         active_pkmn.ability,
