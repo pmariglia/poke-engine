@@ -4,8 +4,9 @@ use super::abilities::{
     ability_after_damage_hit, ability_before_move, ability_end_of_turn,
     ability_modify_attack_against, ability_modify_attack_being_used, ability_on_residual_cure,
     ability_on_switch_in, ability_on_switch_out, ability_on_weather, ability_poison_heal,
-    ignores_target_ability, is_end_of_turn_ability, protosynthesis_volatile_from_side,
-    quarkdrive_volatile_from_side, soulheart_after_indirect_faint, Abilities,
+    ignores_target_ability, is_end_of_turn_ability, mold_breaker_ignores,
+    protosynthesis_volatile_from_side, quarkdrive_volatile_from_side,
+    soulheart_after_indirect_faint, Abilities,
 };
 use super::choice_effects::{
     charge_choice_to_volatile, choice_after_damage_hit, choice_before_move,
@@ -15,6 +16,8 @@ use crate::choices::{
     Boost, Choices, Effect, Heal, MoveTarget, MultiHitMove, Secondary, SideCondition, StatBoosts,
     Status, VolatileStatus, MOVES,
 };
+#[cfg(feature = "fuzz")]
+use crate::fuzz_hooks;
 use crate::instruction::{
     ApplyVolatileStatusInstruction, BoostInstruction, ChangeDamageDealtDamageInstruction,
     ChangeDamageDealtMoveCategoryInstruction, ChangeItemInstruction,
@@ -1389,7 +1392,7 @@ pub fn apply_boost_from_opponent(
         return false;
     }
     let ability = target_side.get_active_immutable().ability;
-    let suppresses_ability = ignores_ability && super::abilities::mold_breaker_ignores(&ability);
+    let suppresses_ability = ignores_ability && mold_breaker_ignores(&ability);
     if suppresses_ability {
         target_side.get_active().ability = Abilities::NONE;
     }
@@ -2030,21 +2033,21 @@ fn set_damage_dealt(
 
 #[cfg(feature = "gen4")]
 fn survives_lethal_hit_with_sturdy(
-    _attacker: &crate::state::Pokemon,
+    _attacker: &Pokemon,
     _choice: &Choice,
-    _defender: &crate::state::Pokemon,
+    _defender: &Pokemon,
 ) -> bool {
     false
 }
 
 #[cfg(not(feature = "gen4"))]
 fn survives_lethal_hit_with_sturdy(
-    attacker: &crate::state::Pokemon,
+    attacker: &Pokemon,
     choice: &Choice,
-    defender: &crate::state::Pokemon,
+    defender: &Pokemon,
 ) -> bool {
     defender.ability == Abilities::STURDY
-        && !super::abilities::ignores_target_ability(attacker, choice, &defender.ability)
+        && !ignores_target_ability(attacker, choice, &defender.ability)
 }
 
 fn generate_instructions_from_damage(
@@ -3038,8 +3041,7 @@ fn generate_instructions_from_existing_status_conditions(
         }
 
         #[cfg(feature = "fuzz")]
-        let damage_dealt =
-            crate::fuzz_hooks::confusion_damage(*attacking_side_ref, damage_dealt as i16);
+        let damage_dealt = fuzz_hooks::confusion_damage(*attacking_side_ref, damage_dealt as i16);
 
         let damage_dealt = cmp::min(damage_dealt as i16, attacker_active.hp);
         let damage_instruction = Instruction::Damage(DamageInstruction {
@@ -3741,7 +3743,7 @@ fn generate_instructions_from_move_with_applied_prefix(
                     .get_side_immutable(&attacking_side.get_other_side())
                     .get_active_immutable(),
             );
-            crate::fuzz_hooks::hit_count(attacking_side, choice.move_id, calculated, effectiveness)
+            fuzz_hooks::hit_count(attacking_side, choice.move_id, calculated, effectiveness)
                 .unwrap_or(hit_count)
         }
         _ => hit_count,
@@ -4560,7 +4562,7 @@ fn end_of_turn_future_sight(
                 );
                 #[cfg(feature = "fuzz")]
                 {
-                    damage = crate::fuzz_hooks::future_sight_damage(*side_ref, damage);
+                    damage = fuzz_hooks::future_sight_damage(*side_ref, damage);
                 }
                 if defending_side
                     .volatile_statuses
@@ -5933,7 +5935,7 @@ fn run_move(
     for _hit in 0..hit_count {
         #[cfg(feature = "fuzz")]
         let damage_amount =
-            crate::fuzz_hooks::hit_damage(attacking_side, choice.move_id, _hit, damage_amount);
+            fuzz_hooks::hit_damage(attacking_side, choice.move_id, _hit, damage_amount);
 
         if does_damage {
             hit_sub = generate_instructions_from_damage(

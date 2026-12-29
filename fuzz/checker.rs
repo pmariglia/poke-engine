@@ -1,11 +1,13 @@
 use poke_engine::choices::Choices;
 use poke_engine::engine::generate_instructions::generate_instructions_from_move_pair;
 use poke_engine::engine::state::{MoveChoice, PokemonVolatileStatus, Weather};
-use poke_engine::fuzz_hooks::{effective_speed, set_oracle, take_calculated, Hit, SideOracle};
+use poke_engine::fuzz_hooks::{
+    effective_speed, set_oracle, take_calculated, CalculatedDamage, Hit, SideOracle,
+};
 use poke_engine::state::{
     Pokemon, PokemonIndex, PokemonMoveIndex, PokemonStatus, Side, SideReference, State,
 };
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::io::{BufRead, Write};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::str::FromStr;
@@ -50,7 +52,7 @@ fn parse_oracle(s: &str) -> SideOracle {
 fn lost_names(input: &str, state: &State) -> Vec<String> {
     let separator = |c: char| ",=/;:".contains(c);
     let serialized = state.serialize();
-    let kept: std::collections::HashSet<&str> = serialized.split(separator).collect();
+    let kept: HashSet<&str> = serialized.split(separator).collect();
     let mut lost: Vec<String> = input
         .split(separator)
         .filter(|t| t.chars().any(|c| c.is_ascii_uppercase()) && !kept.contains(t))
@@ -295,7 +297,7 @@ fn check_damage(oracles: &[SideOracle; 2]) -> Vec<String> {
             (hit.damage as f32, hit.roll as f32)
         };
         let expected = |max: i16| max as f32 * (100.0 - roll) / 100.0;
-        let calculated_max = |c: &&poke_engine::fuzz_hooks::CalculatedDamage| {
+        let calculated_max = |c: &&CalculatedDamage| {
             if hit.crit {
                 c.max_crit
             } else {
