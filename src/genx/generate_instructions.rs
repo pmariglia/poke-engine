@@ -754,6 +754,11 @@ fn get_instructions_from_volatile_statuses(
     }
 
     if volatile_status.volatile_status == PokemonVolatileStatus::YAWN
+        && state
+            .get_side_immutable(&target_side)
+            .get_active_immutable()
+            .ability
+            != Abilities::COMATOSE
         && immune_to_status(
             state,
             &MoveTarget::Opponent,
@@ -4046,8 +4051,15 @@ fn add_end_of_turn_instructions(
                     );
                     side.volatile_status_durations.yawn -= 1;
 
+                    let falls_asleep = !immune_to_status(
+                        state,
+                        &MoveTarget::User,
+                        side_ref,
+                        &PokemonStatus::SLEEP,
+                    );
+                    let side = state.get_side(side_ref);
                     let active = side.get_active();
-                    if active.status == PokemonStatus::NONE {
+                    if falls_asleep {
                         active.status = PokemonStatus::SLEEP;
                         incoming_instructions
                             .instruction_list
@@ -4066,6 +4078,7 @@ fn add_end_of_turn_instructions(
             }
         }
 
+        let side = state.get_side(side_ref);
         if side
             .volatile_statuses
             .contains(&PokemonVolatileStatus::PERISH1)
