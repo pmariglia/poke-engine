@@ -20068,20 +20068,10 @@ fn test_cannot_lose_tera_flying_type_with_roost() {
 
     let expected_instructions = vec![StateInstructions {
         percentage: 100.0,
-        instruction_list: vec![
-            Instruction::ApplyVolatileStatus(ApplyVolatileStatusInstruction {
-                side_ref: SideReference::SideTwo,
-                volatile_status: PokemonVolatileStatus::ROOST,
-            }),
-            Instruction::Heal(HealInstruction {
-                side_ref: SideReference::SideTwo,
-                heal_amount: 1,
-            }),
-            Instruction::RemoveVolatileStatus(RemoveVolatileStatusInstruction {
-                side_ref: SideReference::SideTwo,
-                volatile_status: PokemonVolatileStatus::ROOST,
-            }),
-        ],
+        instruction_list: vec![Instruction::Heal(HealInstruction {
+            side_ref: SideReference::SideTwo,
+            heal_amount: 1,
+        })],
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
@@ -31300,6 +31290,29 @@ fn test_weaknesspolicy_is_not_activated_by_fixed_damage() {
         instruction_list: vec![Instruction::Damage(DamageInstruction {
             side_ref: SideReference::SideTwo,
             damage_amount: 100,
+        })],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[cfg(any(feature = "gen9", feature = "champions"))]
+#[test]
+fn test_roost_does_not_remove_flying_type_when_terastallized() {
+    let mut state = State::default();
+    state.side_one.get_active().hp = 40;
+    state.side_one.get_active().terastallized = true;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::ROOST,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![Instruction::Heal(HealInstruction {
+            side_ref: SideReference::SideOne,
+            heal_amount: 50,
         })],
     }];
     assert_eq!(expected_instructions, vec_of_instructions);

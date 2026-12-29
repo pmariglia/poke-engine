@@ -100,7 +100,7 @@ pub fn modify_choice(
     match attacker_choice.move_id {
         Choices::ROOST => {
             let attacker = attacking_side.get_active_immutable();
-            if attacker.hp == attacker.maxhp {
+            if attacker.hp == attacker.maxhp || attacker.terastallized {
                 attacker_choice.volatile_status = None
             }
         }
