@@ -892,7 +892,12 @@ pub fn choice_after_damage_hit(
         }
         Choices::KNOCKOFF => {
             let defender_active = defending_side.get_active();
-            if defender_active.item_can_be_removed()
+            let attacker_active = attacking_side.get_active_immutable();
+            let attacker_faints_to_rocky_helmet = defender_active.item == Items::ROCKYHELMET
+                && attacker_active.ability != Abilities::MAGICGUARD
+                && attacker_active.hp <= attacker_active.maxhp / 6;
+            if !attacker_faints_to_rocky_helmet
+                && defender_active.item_can_be_removed()
                 && defender_active.item != Items::NONE
                 && !hit_sub
             {

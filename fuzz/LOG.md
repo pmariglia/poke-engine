@@ -49,6 +49,7 @@ engine's approximated hit counts.
 - **Sticky Web counts as a drop caused by the opponent**: it triggers Defiant and Competitive and is blocked by Clear Body and Clear Amulet.
 - **Soul-Heart raises Special Attack when the holder knocks out the opponent.** Opponents fainting to residual damage still do not trigger it.
 - **Strength Sap fails against a Substitute.**
+- **Knock Off does not remove Rocky Helmet when its damage knocks out the user.**
 
 ## Existing tests that were changed
 
