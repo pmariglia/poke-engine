@@ -68,6 +68,7 @@ engine's approximated hit counts.
 - **Natural Cure resets the sleep and Rest counters.**
 - **Salt Cure and other volatile statuses from attacks do not affect a Pokemon whose Substitute took the hit.**
 - **Dancer copies Swords Dance, Dragon Dance, Quiver Dance, Victory Dance and Feather Dance.** Damaging dances are not copied.
+- **Shed Tail costs half of max HP rounded up.**
 
 ## Existing tests that were changed
 

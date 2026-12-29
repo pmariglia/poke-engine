@@ -26100,3 +26100,43 @@ fn test_dancer_copies_swordsdance() {
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[test]
+fn test_shedtail_rounds_hp_cost_up() {
+    let mut state = State::default();
+    state.side_one.get_active().hp = 101;
+    state.side_one.get_active().maxhp = 101;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SHEDTAIL,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideOne,
+                damage_amount: 51,
+            }),
+            Instruction::ChangeSubstituteHealth(ChangeSubsituteHealthInstruction {
+                side_ref: SideReference::SideOne,
+                health_change: 25,
+            }),
+            Instruction::ApplyVolatileStatus(ApplyVolatileStatusInstruction {
+                side_ref: SideReference::SideOne,
+                volatile_status: PokemonVolatileStatus::SUBSTITUTE,
+            }),
+            Instruction::ToggleShedTailing(ToggleShedTailingInstruction {
+                side_ref: SideReference::SideOne,
+            }),
+            Instruction::ToggleSideOneForceSwitch,
+            Instruction::SetSideTwoMoveSecondSwitchOutMove(SetSecondMoveSwitchOutMoveInstruction {
+                new_choice: Choices::NONE,
+                previous_choice: Choices::NONE,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}

@@ -1673,7 +1673,7 @@ pub fn choice_special_effect(
             let active_pkmn = attacking_side.get_active();
             let sub_target_health = active_pkmn.maxhp / 4;
             let pkmn_health_reduction = if choice.move_id == Choices::SHEDTAIL {
-                active_pkmn.maxhp / 2
+                (active_pkmn.maxhp + 1) / 2
             } else {
                 sub_target_health
             };
