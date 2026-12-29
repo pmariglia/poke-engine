@@ -109,6 +109,7 @@ engine's approximated hit counts.
 - **Outrage and similar moves end early, without confusion, when they miss, are blocked, hit an immune target, or when the user is fully paralyzed, flinches or hits itself in confusion.**
 - **Damp prevents Aftermath's damage.**
 - **Shell Side Arm becomes physical and makes contact when that deals more damage.**
+- **Disguise no longer breaks on moves Mimikyu is immune to or that hit its Substitute**, and the other effects of a move that breaks it, such as U-turn's switch or Knock Off's item removal, still happen.
 
 ## Existing tests that were changed
 

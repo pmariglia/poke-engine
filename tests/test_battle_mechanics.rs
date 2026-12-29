@@ -28241,3 +28241,128 @@ fn test_shellsidearm_is_physical_when_that_is_stronger() {
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[test]
+fn test_disguise_does_not_break_when_immune() {
+    let mut state = State::default();
+    state.side_two.get_active().id = PokemonName::MIMIKYU;
+    state.side_two.get_active().ability = Abilities::DISGUISE;
+    state.side_two.get_active().types = (PokemonType::GHOST, PokemonType::FAIRY);
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::TACKLE,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[test]
+fn test_disguise_does_not_break_behind_a_substitute() {
+    let mut state = State::default();
+    state.side_two.get_active().id = PokemonName::MIMIKYU;
+    state.side_two.get_active().ability = Abilities::DISGUISE;
+    state.side_two.get_active().types = (PokemonType::GHOST, PokemonType::FAIRY);
+    state
+        .side_two
+        .volatile_statuses
+        .insert(PokemonVolatileStatus::SUBSTITUTE);
+    state.side_two.substitute_health = 1;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::WATERGUN,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::DamageSubstitute(DamageInstruction {
+                side_ref: SideReference::SideTwo,
+                damage_amount: 1,
+            }),
+            Instruction::RemoveVolatileStatus(RemoveVolatileStatusInstruction {
+                side_ref: SideReference::SideTwo,
+                volatile_status: PokemonVolatileStatus::SUBSTITUTE,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[cfg(any(feature = "gen8", feature = "gen9"))]
+#[test]
+fn test_knockoff_removes_the_item_when_it_breaks_disguise() {
+    let mut state = State::default();
+    state.side_two.get_active().id = PokemonName::MIMIKYU;
+    state.side_two.get_active().ability = Abilities::DISGUISE;
+    state.side_two.get_active().types = (PokemonType::GHOST, PokemonType::FAIRY);
+    state.side_two.get_active().item = Items::LIFEORB;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::KNOCKOFF,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::FormeChange(FormeChangeInstruction {
+                side_ref: SideReference::SideTwo,
+                name_change: PokemonName::MIMIKYUBUSTED as i16 - PokemonName::MIMIKYU as i16,
+            }),
+            Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideTwo,
+                damage_amount: 12,
+            }),
+            Instruction::ChangeItem(ChangeItemInstruction {
+                side_ref: SideReference::SideTwo,
+                current_item: Items::LIFEORB,
+                new_item: Items::NONE,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[cfg(any(feature = "gen8", feature = "gen9"))]
+#[test]
+fn test_uturn_switches_when_it_breaks_disguise() {
+    let mut state = State::default();
+    state.side_two.get_active().id = PokemonName::MIMIKYU;
+    state.side_two.get_active().ability = Abilities::DISGUISE;
+    state.side_two.get_active().types = (PokemonType::GHOST, PokemonType::FAIRY);
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::UTURN,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::FormeChange(FormeChangeInstruction {
+                side_ref: SideReference::SideTwo,
+                name_change: PokemonName::MIMIKYUBUSTED as i16 - PokemonName::MIMIKYU as i16,
+            }),
+            Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideTwo,
+                damage_amount: 12,
+            }),
+            Instruction::ToggleSideOneForceSwitch,
+            Instruction::SetSideTwoMoveSecondSwitchOutMove(SetSecondMoveSwitchOutMoveInstruction {
+                new_choice: Choices::NONE,
+                previous_choice: Choices::NONE,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}

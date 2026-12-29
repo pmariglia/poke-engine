@@ -2245,7 +2245,33 @@ fn before_move(
     ) {
         let mut modified_choice = choice.clone();
         modify_choice(state, &mut modified_choice, defender_choice, attacking_side);
-        !modified_choice.blocked
+        ability_modify_attack_being_used(
+            state,
+            &mut modified_choice,
+            defender_choice,
+            attacking_side,
+        );
+        let attacker = state
+            .get_side_immutable(attacking_side)
+            .get_active_immutable();
+        let hits_substitute = defending_side
+            .volatile_statuses
+            .contains(&PokemonVolatileStatus::SUBSTITUTE)
+            && !choice.flags.sound
+            && attacker.ability != Abilities::INFILTRATOR;
+        let is_immune = type_effectiveness_modifier(
+            &modified_choice.move_type,
+            defending_side.get_active_immutable(),
+        ) == 0.0
+            && !(matches!(attacker.ability, Abilities::SCRAPPY | Abilities::MINDSEYE)
+                && matches!(
+                    modified_choice.move_type,
+                    PokemonType::NORMAL | PokemonType::FIGHTING
+                ));
+        !hits_substitute
+            && !is_immune
+            && !(choice.base_power > 0.0 && modified_choice.base_power == 0.0)
+            && !modified_choice.blocked
             && !(choice.flags.protect
                 && [
                     PokemonVolatileStatus::PROTECT,
@@ -3076,7 +3102,14 @@ fn generate_instructions_from_move_with_applied_prefix(
     let attacker = attacker_side.get_active_immutable();
     let defender = defender_side.get_active_immutable();
     let fixed_damage = choice.move_id.fixed_damage(attacker, defender);
-    let damage = if let Some(fixed_damage) = fixed_damage {
+    let broke_disguise = defender.id == PokemonName::MIMIKYUBUSTED
+        && choice.base_power == 0.0
+        && incoming_instructions.instruction_list.iter().any(|i| {
+            matches!(i, Instruction::FormeChange(f) if f.side_ref == attacking_side.get_other_side())
+        });
+    let damage = if broke_disguise {
+        None
+    } else if let Some(fixed_damage) = fixed_damage {
         if type_effectiveness_modifier(&choice.move_type, defender) == 0.0 {
             Some((0, 0))
         } else {
@@ -5049,6 +5082,8 @@ fn run_move(
                 &attacking_side,
                 &mut instructions,
             );
+        } else if choice.move_id == Choices::KNOCKOFF && !choice.blocked {
+            choice_after_damage_hit(state, choice, &attacking_side, &mut instructions, false);
         }
         if let Some(side_condition) = &choice.side_condition {
             generate_instructions_from_side_conditions(
