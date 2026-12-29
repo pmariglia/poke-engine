@@ -157,6 +157,7 @@ engine's approximated hit counts.
 - **A Pokemon locked into Outrage stays locked when it loses its Choice item.**
 - **Weather, terrain and Trick Room moves no longer target the opponent**, so Flash Fire, Water Absorb and similar abilities cannot absorb them.
 - **Intimidate raises the Speed of a Pokemon with Rattled** (gen 8+).
+- **Rocky Helmet damages the attacker once per hit**, and not at all with Magic Guard.
 
 ## Existing tests that were changed
 

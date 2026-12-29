@@ -38,7 +38,7 @@ use super::damage_calc::{calculate_damage, type_effectiveness_modifier, DamageRo
 use super::items::{
     berry_end_of_turn, get_choice_move_disable_instructions, is_choice_item, item_before_move,
     item_end_of_turn, item_modify_attack_against, item_modify_attack_being_used,
-    item_on_residual_heal, item_on_switch_in, Items,
+    item_on_residual_heal, item_on_switch_in, rocky_helmet_after_damage_hit, Items,
 };
 use super::state::{MoveChoice, PokemonVolatileStatus, Terrain, Weather};
 use crate::choices::{Choice, MoveCategory};
@@ -2157,6 +2157,13 @@ fn generate_instructions_from_damage(
                     &mut state,
                     choice,
                     attacking_side_ref,
+                    damage_dealt,
+                    &mut incoming_instructions,
+                );
+                rocky_helmet_after_damage_hit(
+                    &mut state,
+                    attacking_side_ref,
+                    choice,
                     damage_dealt,
                     &mut incoming_instructions,
                 );

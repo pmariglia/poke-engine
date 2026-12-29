@@ -897,6 +897,33 @@ pub fn item_before_move(
     }
 }
 
+pub fn rocky_helmet_after_damage_hit(
+    state: &mut State,
+    attacking_side_ref: &SideReference,
+    choice: &Choice,
+    damage_dealt: i16,
+    instructions: &mut StateInstructions,
+) {
+    let (attacking_side, defending_side) = state.get_both_sides(attacking_side_ref);
+    if damage_dealt <= 0
+        || !choice.flags.contact
+        || defending_side.get_active_immutable().item != Items::ROCKYHELMET
+    {
+        return;
+    }
+    let attacker = attacking_side.get_active();
+    let damage = cmp::min(attacker.maxhp / 6, attacker.hp);
+    if attacker.ability != Abilities::MAGICGUARD && damage > 0 {
+        attacker.hp -= damage;
+        instructions
+            .instruction_list
+            .push(Instruction::Heal(HealInstruction {
+                side_ref: *attacking_side_ref,
+                heal_amount: -1 * damage,
+            }));
+    }
+}
+
 pub fn item_on_switch_in(
     state: &mut State,
     side_ref: &SideReference,
@@ -1199,15 +1226,6 @@ pub fn item_modify_attack_against(
         }
         Items::EVIOLITE => {
             attacking_choice.base_power /= 1.5;
-        }
-        Items::ROCKYHELMET => {
-            if attacking_choice.flags.contact {
-                attacking_choice.add_or_create_secondaries(Secondary {
-                    chance: 100.0,
-                    effect: Effect::Heal(-1.0 / 6.0),
-                    target: MoveTarget::User,
-                })
-            }
         }
         Items::WEAKNESSPOLICY => {
             if attacking_choice.category != MoveCategory::Status
