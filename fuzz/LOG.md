@@ -74,6 +74,7 @@ engine's approximated hit counts.
 - **Oblivious blocks Attract and (gen 6+) Taunt. Own Tempo blocks confusion.**
 - **Glaive Rush makes the user take double damage and be hit by every move until it moves again.** The volatile existed but was never applied.
 - **Trace does not copy abilities that cannot be traced**, and activates later when a Pokemon with a traceable ability switches in.
+- **Safeguard and Mist expire after 5 turns.** They used to last forever.
 
 ## Existing tests that were changed
 

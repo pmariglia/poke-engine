@@ -4395,6 +4395,30 @@ fn add_end_of_turn_instructions(
                 ));
             side.side_conditions.aurora_veil -= 1;
         }
+        if side.side_conditions.safeguard > 0 {
+            incoming_instructions
+                .instruction_list
+                .push(Instruction::ChangeSideCondition(
+                    ChangeSideConditionInstruction {
+                        side_ref: *side_ref,
+                        side_condition: PokemonSideCondition::Safeguard,
+                        amount: -1,
+                    },
+                ));
+            side.side_conditions.safeguard -= 1;
+        }
+        if side.side_conditions.mist > 0 {
+            incoming_instructions
+                .instruction_list
+                .push(Instruction::ChangeSideCondition(
+                    ChangeSideConditionInstruction {
+                        side_ref: *side_ref,
+                        side_condition: PokemonSideCondition::Mist,
+                        amount: -1,
+                    },
+                ));
+            side.side_conditions.mist -= 1;
+        }
         if side.side_conditions.tailwind > 0 {
             incoming_instructions
                 .instruction_list
