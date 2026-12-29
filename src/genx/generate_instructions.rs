@@ -3226,9 +3226,22 @@ fn generate_instructions_from_move_with_applied_prefix(
         && !choice.sleep_talk_move
         && incoming_instructions.percentage > 0.0
     {
-        let pp_decrement_amount = if choice.target == MoveTarget::Opponent
-            && defender_side.get_active_immutable().ability == Abilities::PRESSURE
-        {
+        let pp_decrement_amount = if defender_side.get_active_immutable().ability
+            == Abilities::PRESSURE
+            && (choice.target == MoveTarget::Opponent
+                || matches!(
+                    choice.move_id,
+                    Choices::SUNNYDAY
+                        | Choices::RAINDANCE
+                        | Choices::SANDSTORM
+                        | Choices::HAIL
+                        | Choices::SNOWSCAPE
+                        | Choices::ELECTRICTERRAIN
+                        | Choices::GRASSYTERRAIN
+                        | Choices::MISTYTERRAIN
+                        | Choices::PSYCHICTERRAIN
+                        | Choices::TRICKROOM
+                )) {
             2
         } else {
             1

@@ -4638,6 +4638,7 @@ pub static MOVES: LazyLock<HashMap<Choices, Choice>> = LazyLock::new(|| {
         Choices::ELECTRICTERRAIN,
         Choice {
             move_id: Choices::ELECTRICTERRAIN,
+            target: MoveTarget::User,
             move_type: PokemonType::ELECTRIC,
             flags: Flags {
                 ..Default::default()
@@ -6851,6 +6852,7 @@ pub static MOVES: LazyLock<HashMap<Choices, Choice>> = LazyLock::new(|| {
         Choices::GRASSYTERRAIN,
         Choice {
             move_id: Choices::GRASSYTERRAIN,
+            target: MoveTarget::User,
             move_type: PokemonType::GRASS,
             flags: Flags {
                 ..Default::default()
@@ -7128,6 +7130,7 @@ pub static MOVES: LazyLock<HashMap<Choices, Choice>> = LazyLock::new(|| {
         Choices::HAIL,
         Choice {
             move_id: Choices::HAIL,
+            target: MoveTarget::User,
             move_type: PokemonType::ICE,
             flags: Flags {
                 ..Default::default()
@@ -10836,6 +10839,7 @@ pub static MOVES: LazyLock<HashMap<Choices, Choice>> = LazyLock::new(|| {
         Choices::MISTYTERRAIN,
         Choice {
             move_id: Choices::MISTYTERRAIN,
+            target: MoveTarget::User,
             move_type: PokemonType::FAIRY,
             flags: Flags {
                 ..Default::default()
@@ -12835,6 +12839,7 @@ pub static MOVES: LazyLock<HashMap<Choices, Choice>> = LazyLock::new(|| {
         Choices::PSYCHICTERRAIN,
         Choice {
             move_id: Choices::PSYCHICTERRAIN,
+            target: MoveTarget::User,
             move_type: PokemonType::PSYCHIC,
             flags: Flags {
                 ..Default::default()
@@ -13236,6 +13241,7 @@ pub static MOVES: LazyLock<HashMap<Choices, Choice>> = LazyLock::new(|| {
         Choices::RAINDANCE,
         Choice {
             move_id: Choices::RAINDANCE,
+            target: MoveTarget::User,
             move_type: PokemonType::WATER,
             flags: Flags {
                 ..Default::default()
@@ -14178,6 +14184,7 @@ pub static MOVES: LazyLock<HashMap<Choices, Choice>> = LazyLock::new(|| {
         Choices::SANDSTORM,
         Choice {
             move_id: Choices::SANDSTORM,
+            target: MoveTarget::User,
             move_type: PokemonType::ROCK,
             flags: Flags {
                 wind: true,
@@ -15569,6 +15576,7 @@ pub static MOVES: LazyLock<HashMap<Choices, Choice>> = LazyLock::new(|| {
         Choices::SNOWSCAPE,
         Choice {
             move_id: Choices::SNOWSCAPE,
+            target: MoveTarget::User,
             move_type: PokemonType::ICE,
             flags: Flags {
                 ..Default::default()
@@ -16561,6 +16569,7 @@ pub static MOVES: LazyLock<HashMap<Choices, Choice>> = LazyLock::new(|| {
         Choices::SUNNYDAY,
         Choice {
             move_id: Choices::SUNNYDAY,
+            target: MoveTarget::User,
             move_type: PokemonType::FIRE,
             flags: Flags {
                 ..Default::default()
@@ -18108,6 +18117,7 @@ pub static MOVES: LazyLock<HashMap<Choices, Choice>> = LazyLock::new(|| {
         Choices::TRICKROOM,
         Choice {
             move_id: Choices::TRICKROOM,
+            target: MoveTarget::User,
             priority: -7,
             move_type: PokemonType::PSYCHIC,
             flags: Flags {

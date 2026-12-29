@@ -155,6 +155,7 @@ engine's approximated hit counts.
 - **Sleeping and frozen Pokemon do not use up their Truant turn**, and their sleep counter keeps going.
 - **Pickpocket steals the item of a Pokemon that hits it with a contact move.** It used to steal from the target of its own moves, like Magician.
 - **A Pokemon locked into Outrage stays locked when it loses its Choice item.**
+- **Weather, terrain and Trick Room moves no longer target the opponent**, so Flash Fire, Water Absorb and similar abilities cannot absorb them.
 
 ## Existing tests that were changed
 
