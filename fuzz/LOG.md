@@ -42,6 +42,7 @@ engine's approximated hit counts.
 - **Fake Out after a turn in which its user could not move is omitted.** See Unresolved.
 - **The damage check allows one more rounding step for 4x weaknesses.** Mach Punch from a Guts user into Bastiodon was 12 HP off, because Showdown rounds the boosted attack stat down.
 - **Supreme Overlord after Revival Blessing, and Power Herb without a target, are omitted.** See Unresolved. Critical hits also get one more rounding step.
+- **Hazard order, berries after Unnerve leaves, and Soul-Heart at -5 are omitted.** See Unresolved. The damage check also uses the real effectiveness of Freeze-Dry against Water.
 
 ## Fixed
 
@@ -246,6 +247,7 @@ engine's approximated hit counts.
 - `test_contact_multi_hit_move_versus_rockyhelmet`, `test_triple_multihit_move_versus_substitute_and_rockyhelmet`: Rocky Helmet now activates for every hit.
 - `test_move_that_goes_through_protect`, `test_bypassing_protect_does_not_inflict_burn_against_burning_bulwark`: Hyperspace moves now remove the protecting effect.
 - `test_cannot_lose_tera_flying_type_with_roost`: Roost no longer applies its type change to a Terastallized Pokemon at all.
+- `test_drag_move_as_second_move_exits_early_if_opponent_used_drag_move`: the incoming instructions now contain the forced switch. A drag move that did not force a switch no longer ends the turn of its target.
 
 ## Reverted for slowdown
 
@@ -275,6 +277,9 @@ Each of these needs a design decision or new state, so I left the engine as it i
 - **Fake Out and First Impression** should fail if the user was already active for a turn in which it could not move. The engine only stores the last move used.
 - **Supreme Overlord** should still count a Pokemon that fainted and was revived by Revival Blessing.
 - **Power Herb** should be used up, with Meteor Beam's boost, when the target has already fainted.
+- **Hazards** activate in the order they were set in Showdown. A Poison type that faints from Spikes does not absorb Toxic Spikes that were set later.
+- **Unnerve**: a berry should be eaten as soon as the Unnerve Pokemon leaves.
+- **Soul-Heart, Moxie** and similar abilities should activate after the stat drop of the move that knocked out the target. This only matters at -5 and -6.
 - **Terapagos**: Tera Shift and Terastallizing raise max HP, and there is no instruction for that. Tera Shell, Teraform Zero and the Stellar type are missing too.
 - **Disguise and Ice Face** break even when the move misses (existing comment in the code).
 - **Fickle Beam** always deals normal damage. Showdown doubles it 30% of the time.

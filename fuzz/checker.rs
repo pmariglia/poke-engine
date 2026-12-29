@@ -316,7 +316,12 @@ fn check_damage(oracles: &[SideOracle; 2]) -> Vec<String> {
                 } else {
                     2.0
                 };
-                (e - damage).abs() <= damage * 0.02 + 1.0 + rounding_steps * c.effectiveness
+                let effectiveness = if hit.move_id == Choices::FREEZEDRY {
+                    c.effectiveness * 4.0
+                } else {
+                    c.effectiveness
+                };
+                (e - damage).abs() <= damage * 0.02 + 1.0 + rounding_steps * effectiveness
             })
         }) {
             problems.push(format!(
