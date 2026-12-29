@@ -1912,7 +1912,7 @@ fn check_move_hit_or_miss(
 fn get_instructions_from_drag(
     state: &mut State,
     attacking_side_reference: &SideReference,
-    incoming_instructions: StateInstructions,
+    mut incoming_instructions: StateInstructions,
     keep_len: usize,
     frozen_instructions: &mut dyn BranchOutput,
 ) {
@@ -1924,9 +1924,17 @@ fn get_instructions_from_drag(
 
     let defending_side_alive_reserve_indices = defending_side.get_alive_pkmn_indices();
 
+    let num_alive_reserve = defending_side_alive_reserve_indices.len();
+    if num_alive_reserve > 0 {
+        berry_end_of_turn(
+            state,
+            &attacking_side_reference.get_other_side(),
+            &mut incoming_instructions,
+        );
+    }
+
     unwind_to(state, &incoming_instructions, keep_len);
 
-    let num_alive_reserve = defending_side_alive_reserve_indices.len();
     if num_alive_reserve == 0 {
         frozen_instructions.push_partial(state, incoming_instructions, keep_len);
         return;

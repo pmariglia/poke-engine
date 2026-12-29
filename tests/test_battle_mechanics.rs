@@ -15089,6 +15089,59 @@ fn test_seedsower_activates_when_hit_by_futuresight() {
     assert_eq!(expected_instructions, vec_of_instructions);
 }
 
+#[cfg(not(feature = "gen4"))]
+#[test]
+fn test_sitrusberry_is_eaten_before_being_dragged_out() {
+    let mut state = State::default();
+    state.side_two.get_active().item = Items::SITRUSBERRY;
+    state.side_two.get_active().hp = 60;
+    for index in [
+        PokemonIndex::P2,
+        PokemonIndex::P3,
+        PokemonIndex::P4,
+        PokemonIndex::P5,
+    ] {
+        state.side_two.pokemon[index].hp = 0;
+    }
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::DRAGONTAIL,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![
+        StateInstructions {
+            percentage: 10.000002,
+            instruction_list: vec![],
+        },
+        StateInstructions {
+            percentage: 90.0,
+            instruction_list: vec![
+                Instruction::Damage(DamageInstruction {
+                    side_ref: SideReference::SideTwo,
+                    damage_amount: 48,
+                }),
+                Instruction::Heal(HealInstruction {
+                    side_ref: SideReference::SideTwo,
+                    heal_amount: 25,
+                }),
+                Instruction::ChangeItem(ChangeItemInstruction {
+                    side_ref: SideReference::SideTwo,
+                    current_item: Items::SITRUSBERRY,
+                    new_item: Items::NONE,
+                }),
+                Instruction::Switch(SwitchInstruction {
+                    side_ref: SideReference::SideTwo,
+                    previous_index: PokemonIndex::P0,
+                    next_index: PokemonIndex::P1,
+                }),
+            ],
+        },
+    ];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
 #[test]
 fn test_iceface_eiscue_taking_physical_hit() {
     let mut state = State::default();
