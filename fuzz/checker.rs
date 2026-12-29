@@ -279,6 +279,9 @@ fn check_damage(oracles: &[SideOracle; 2]) -> Vec<String> {
         }
         let hit = &hits[0];
         let average_all_hits = hit.move_id == Choices::TRIPLEAXEL;
+        if average_all_hits && hits.len() < 3 {
+            continue;
+        }
         let (damage, roll) = if average_all_hits {
             let n = hits.len() as f32;
             (

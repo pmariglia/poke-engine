@@ -26,6 +26,7 @@ Also checked: generating and reversing instructions restores the state, and perc
 Not checked: branch probabilities, the kill/crit damage split (`branch_on_damage`), and the
 engine's approximated hit counts.
 - **The damage check allows for Showdown's rounding steps.** On top of 2% + 1 HP it accepts one lost point of base damage, multiplied by STAB and type effectiveness (1.5 x effectiveness). Triple Axel compares the average hit, because poke-engine uses one power for all three. Fickle Beam may deal double damage (see Unresolved).
+- **Triple Axel's damage is only checked when all three hits land.** Known gaps are omitted, see below.
 
 ## Fixed
 
@@ -120,5 +121,23 @@ engine's approximated hit counts.
 
 ## Unresolved / needs input
 
+Each of these needs a design decision or new state, so I left the engine as it is.
+
+- **Harvest and Cud Chew** need the last eaten berry in the state. Harvest also needs a 50% branch at the end of the turn, where the engine cannot branch.
+- **Disable and Cursed Body**: the DISABLE volatile exists, but it does not know which move is disabled or for how long. Cursed Body does nothing.
+- **Shed Skin** always cures instead of 33% of the time (existing comment in the code). A real chance needs branching at the end of the turn.
+- **Rage Fist** needs the number of times the user was hit.
+- **Terapagos**: Tera Shift and Terastallizing raise max HP, and there is no instruction for that. Tera Shell, Teraform Zero and the Stellar type are missing too.
+- **Disguise and Ice Face** break even when the move misses (existing comment in the code).
+- **Fickle Beam** always deals normal damage. Showdown doubles it 30% of the time.
+- **Leppa Berry** does not exist, because the item enum is full.
+
 ## Omitted from the fuzzer
 
+These steps are counted as `omitted` in the summary, never as matches. The rules are in `fuzz/omissions.cjs`.
+
+- Steps where Harvest, Cud Chew or Cursed Body activates, or where a Pokemon has Disable.
+- Steps where Shed Skin fails to cure.
+- Rage Fist's damage number. The rest of the step is still checked.
+- Steps with Terapagos active.
+- Missed moves against Disguise or Ice Face.
