@@ -3364,6 +3364,7 @@ fn generate_instructions_from_existing_status_conditions(
         let damage_dealt = fuzz_hooks::confusion_damage(*attacking_side_ref, damage_dealt as i16);
 
         let damage_dealt = cmp::min(damage_dealt as i16, attacker_active.hp);
+        let knocks_itself_out = damage_dealt == attacker_active.hp;
         let damage_instruction = Instruction::Damage(DamageInstruction {
             side_ref: *attacking_side_ref,
             damage_amount: damage_dealt,
@@ -3384,6 +3385,20 @@ fn generate_instructions_from_existing_status_conditions(
             &mut hit_yourself_instruction,
         );
         end_interrupted_locked_move(state, attacking_side_ref, &mut hit_yourself_instruction);
+        if knocks_itself_out {
+            let boost_start = hit_yourself_instruction.instruction_list.len();
+            soulheart_after_indirect_faint(
+                state,
+                attacking_side_ref,
+                &mut hit_yourself_instruction,
+            );
+            for instruction in hit_yourself_instruction.instruction_list[boost_start..]
+                .iter()
+                .rev()
+            {
+                state.reverse_one_instruction(instruction);
+            }
+        }
 
         final_instructions.push_partial(state, hit_yourself_instruction, applied_len);
 

@@ -24270,6 +24270,66 @@ fn test_sitrusberry_is_eaten_between_rocky_helmet_and_recoil() {
     assert_eq!(100 - recoil, state.side_one.get_active().hp);
 }
 
+#[cfg(any(feature = "gen7", feature = "gen8", feature = "gen9"))]
+#[test]
+fn test_soulheart_activates_when_the_opponent_faints_to_confusion() {
+    let mut state = State::default();
+    state.side_one.get_active().hp = 1;
+    state
+        .side_one
+        .volatile_statuses
+        .insert(PokemonVolatileStatus::CONFUSION);
+    state.side_two.get_active().ability = Abilities::SOULHEART;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SPLASH,
+        Choices::SPLASH,
+    );
+
+    assert_eq!(2, vec_of_instructions.len());
+    for instructions in &vec_of_instructions {
+        state.apply_instructions(&instructions.instruction_list);
+        let has_fainted = state.side_one.get_active().hp == 0;
+        assert_eq!(has_fainted as i8, state.side_two.special_attack_boost);
+        state.reverse_instructions(&instructions.instruction_list);
+    }
+}
+
+#[cfg(any(feature = "gen7", feature = "gen8", feature = "gen9"))]
+#[test]
+fn test_soulheart_activates_once_when_the_opponent_faints_to_its_own_move() {
+    for move_id in [
+        Choices::EXPLOSION,
+        Choices::MEMENTO,
+        Choices::HEALINGWISH,
+        Choices::FINALGAMBIT,
+        Choices::MINDBLOWN,
+        Choices::DOUBLEEDGE,
+        Choices::CURSE,
+    ] {
+        let mut state = State::default();
+        state.side_one.get_active().hp = 1;
+        state.side_one.get_active().types.0 = PokemonType::GHOST;
+        state.side_two.get_active().ability = Abilities::SOULHEART;
+        state.side_two.get_active().hp = 1000;
+        state.side_two.get_active().maxhp = 1000;
+
+        let vec_of_instructions =
+            set_moves_on_pkmn_and_call_generate_instructions(&mut state, move_id, Choices::SPLASH);
+
+        assert_eq!(1, vec_of_instructions.len());
+        state.apply_instructions(&vec_of_instructions[0].instruction_list);
+        assert_eq!(0, state.side_one.get_active().hp, "{:?}", move_id);
+        let expected = if move_id == Choices::MEMENTO { -1 } else { 1 };
+        assert_eq!(
+            expected, state.side_two.special_attack_boost,
+            "{:?}",
+            move_id
+        );
+    }
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();

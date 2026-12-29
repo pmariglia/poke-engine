@@ -1,6 +1,6 @@
 use super::abilities::{
-    ability_after_damage_hit, ignores_target_ability, restore_ice_face, target_item_can_be_removed,
-    Abilities,
+    ability_after_damage_hit, ignores_target_ability, restore_ice_face,
+    soulheart_after_indirect_faint, target_item_can_be_removed, Abilities,
 };
 use super::damage_calc::move_type_effectiveness;
 use super::generate_instructions::{
@@ -1840,12 +1840,16 @@ pub fn choice_special_effect(
             let attacker = attacking_side.get_active();
             let damage_amount = cmp::min(attacker.maxhp / 2, attacker.hp);
             attacker.hp -= damage_amount;
+            let fainted = attacker.hp == 0;
             instructions
                 .instruction_list
                 .push(Instruction::Damage(DamageInstruction {
                     side_ref: *attacking_side_ref,
                     damage_amount,
                 }));
+            if fainted {
+                soulheart_after_indirect_faint(state, attacking_side_ref, instructions);
+            }
         }
         Choices::TAKEHEART => {
             if attacking_side.get_active_immutable().status != PokemonStatus::NONE {
