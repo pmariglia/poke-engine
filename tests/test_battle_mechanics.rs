@@ -23405,6 +23405,38 @@ fn test_rapidspin_finishes_when_the_user_faints_from_destinybond() {
 }
 
 #[test]
+fn test_mirrorcoat_hits_the_substitute_of_its_target() {
+    for (substitute_health, remaining_health) in [(100, 36), (20, 0)] {
+        let mut state = State::default();
+        state.use_damage_dealt = true;
+        state
+            .side_two
+            .volatile_statuses
+            .insert(PokemonVolatileStatus::SUBSTITUTE);
+        state.side_two.substitute_health = substitute_health;
+
+        let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+            &mut state,
+            Choices::MIRRORCOAT,
+            Choices::WATERGUN,
+        );
+
+        assert_eq!(1, vec_of_instructions.len());
+        state.apply_instructions(&vec_of_instructions[0].instruction_list);
+        assert_eq!(68, state.side_one.get_active().hp);
+        assert_eq!(100, state.side_two.get_active().hp);
+        assert_eq!(remaining_health, state.side_two.substitute_health);
+        assert_eq!(
+            remaining_health > 0,
+            state
+                .side_two
+                .volatile_statuses
+                .contains(&PokemonVolatileStatus::SUBSTITUTE)
+        );
+    }
+}
+
+#[test]
 fn test_technician() {
     let mut state = State::default();
     state.side_one.get_active().ability = Abilities::TECHNICIAN;

@@ -1622,7 +1622,37 @@ fn return_damage(
     instructions: &mut StateInstructions,
 ) {
     let target_side_ref = attacking_side_ref.get_other_side();
-    let target = state.get_side(&target_side_ref).get_active();
+    let (attacking_side, target_side) = state.get_both_sides(attacking_side_ref);
+    if damage > 0
+        && target_side
+            .volatile_statuses
+            .contains(&PokemonVolatileStatus::SUBSTITUTE)
+        && attacking_side.get_active_immutable().ability != Abilities::INFILTRATOR
+    {
+        let damage_amount = cmp::min(damage, target_side.substitute_health);
+        target_side.substitute_health -= damage_amount;
+        instructions
+            .instruction_list
+            .push(Instruction::DamageSubstitute(DamageInstruction {
+                side_ref: target_side_ref,
+                damage_amount,
+            }));
+        if target_side.substitute_health == 0 {
+            target_side
+                .volatile_statuses
+                .remove(&PokemonVolatileStatus::SUBSTITUTE);
+            instructions
+                .instruction_list
+                .push(Instruction::RemoveVolatileStatus(
+                    RemoveVolatileStatusInstruction {
+                        side_ref: target_side_ref,
+                        volatile_status: PokemonVolatileStatus::SUBSTITUTE,
+                    },
+                ));
+        }
+        return;
+    }
+    let target = target_side.get_active();
     let damage_amount = cmp::min(damage, target.hp);
     if damage_amount <= 0 {
         return;

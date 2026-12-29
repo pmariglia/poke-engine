@@ -292,6 +292,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Focus Punch uses no PP and does not lock a Choice item when its user loses focus** (gen 5+).
 - **Mold Breaker and similar abilities ignore Aroma Veil**, so Encore and Taunt work.
 - **Ceaseless Edge, Stone Axe, Rapid Spin, Mortal Spin and Ice Spinner still affect hazards and terrain if their user faints from Destiny Bond.**
+- **Counter, Mirror Coat, Metal Burst and Comeuppance hit the Substitute of their target.**
 
 ## Existing tests that were changed
 
