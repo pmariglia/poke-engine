@@ -1268,18 +1268,26 @@ fn get_instructions_from_status_effects(
         return;
     }
 
+    let can_eat_berry = !prevents_eating_berries(
+        state
+            .get_side_immutable(&target_side_ref.get_other_side())
+            .get_active_immutable(),
+    );
     let target_side = state.get_side(&target_side_ref);
     let target_side_active = target_side.active_index;
     let target_pkmn = target_side.get_active();
 
-    let instruction = if target_pkmn.item == Items::LUMBERRY {
+    let instruction = if can_eat_berry && target_pkmn.item == Items::LUMBERRY {
         target_pkmn.item = Items::NONE;
         Instruction::ChangeItem(ChangeItemInstruction {
             side_ref: target_side_ref,
             current_item: Items::LUMBERRY,
             new_item: Items::NONE,
         })
-    } else if target_pkmn.item == Items::CHESTOBERRY && status.status == PokemonStatus::SLEEP {
+    } else if can_eat_berry
+        && target_pkmn.item == Items::CHESTOBERRY
+        && status.status == PokemonStatus::SLEEP
+    {
         target_pkmn.item = Items::NONE;
         Instruction::ChangeItem(ChangeItemInstruction {
             side_ref: target_side_ref,

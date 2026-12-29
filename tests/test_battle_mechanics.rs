@@ -23825,6 +23825,30 @@ fn test_mirrorarmor_reflects_stat_drops_from_abilities_after_being_hit() {
     }
 }
 
+#[cfg(not(feature = "gen4"))]
+#[test]
+fn test_unnerve_prevents_lumberry_from_curing_a_new_status() {
+    for (ability, status, item) in [
+        (Abilities::UNNERVE, PokemonStatus::PARALYZE, Items::LUMBERRY),
+        (Abilities::NONE, PokemonStatus::NONE, Items::NONE),
+    ] {
+        let mut state = State::default();
+        state.side_one.get_active().ability = ability;
+        state.side_two.get_active().item = Items::LUMBERRY;
+
+        let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+            &mut state,
+            Choices::NUZZLE,
+            Choices::SPLASH,
+        );
+
+        assert_eq!(1, vec_of_instructions.len());
+        state.apply_instructions(&vec_of_instructions[0].instruction_list);
+        assert_eq!(status, state.side_two.get_active().status);
+        assert_eq!(item, state.side_two.get_active().item);
+    }
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();

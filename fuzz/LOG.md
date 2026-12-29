@@ -307,6 +307,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **A speed tie between two switches keeps both orders if Intimidate hits a Pokemon at +2 Attack.** The two outcomes were taken for the same one.
 - **Dancer does not copy a dance while a Choice item locks its Pokemon into another move.**
 - **Mirror Armor reflects the stat drops from Gulp Missile and Cotton Down**, and the attacker's own Substitute does not block them.
+- **Unnerve prevents Lum Berry and Chesto Berry from curing a status right when it is inflicted.**
 
 ## Existing tests that were changed
 
