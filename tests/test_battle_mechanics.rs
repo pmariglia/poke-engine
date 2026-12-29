@@ -15235,6 +15235,89 @@ fn test_explosion_without_a_target_still_faints_the_user() {
     assert_eq!(expected_instructions, vec_of_instructions);
 }
 
+#[cfg(any(feature = "gen9", feature = "champions"))]
+#[test]
+fn test_protosynthesis_ends_when_the_opponent_switches_in_with_drizzle() {
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::PROTOSYNTHESIS;
+    state
+        .side_one
+        .volatile_statuses
+        .insert(PokemonVolatileStatus::PROTOSYNTHESISATK);
+    state.weather.weather_type = Weather::SUN;
+    state.weather.turns_remaining = 3;
+    state.side_two.pokemon[PokemonIndex::P1].ability = Abilities::DRIZZLE;
+
+    let vec_of_instructions = generate_instructions_with_state_assertion(
+        &mut state,
+        &MoveChoice::None,
+        &MoveChoice::Switch(PokemonIndex::P1),
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::Switch(SwitchInstruction {
+                side_ref: SideReference::SideTwo,
+                previous_index: PokemonIndex::P0,
+                next_index: PokemonIndex::P1,
+            }),
+            Instruction::ChangeWeather(ChangeWeather {
+                new_weather: Weather::RAIN,
+                new_weather_turns_remaining: WEATHER_ABILITY_TURNS,
+                previous_weather: Weather::SUN,
+                previous_weather_turns_remaining: 3,
+            }),
+            Instruction::RemoveVolatileStatus(RemoveVolatileStatusInstruction {
+                side_ref: SideReference::SideOne,
+                volatile_status: PokemonVolatileStatus::PROTOSYNTHESISATK,
+            }),
+            Instruction::DecrementWeatherTurnsRemaining,
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[cfg(feature = "gen9")]
+#[test]
+fn test_quarkdrive_ends_when_icespinner_removes_electric_terrain() {
+    let mut state = State::default();
+    state.side_two.get_active().ability = Abilities::QUARKDRIVE;
+    state
+        .side_two
+        .volatile_statuses
+        .insert(PokemonVolatileStatus::QUARKDRIVEATK);
+    state.terrain.terrain_type = Terrain::ELECTRICTERRAIN;
+    state.terrain.turns_remaining = 3;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::ICESPINNER,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideTwo,
+                damage_amount: 63,
+            }),
+            Instruction::ChangeTerrain(ChangeTerrain {
+                new_terrain: Terrain::NONE,
+                new_terrain_turns_remaining: 0,
+                previous_terrain: Terrain::ELECTRICTERRAIN,
+                previous_terrain_turns_remaining: 3,
+            }),
+            Instruction::RemoveVolatileStatus(RemoveVolatileStatusInstruction {
+                side_ref: SideReference::SideTwo,
+                volatile_status: PokemonVolatileStatus::QUARKDRIVEATK,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
 #[test]
 fn test_iceface_eiscue_taking_physical_hit() {
     let mut state = State::default();

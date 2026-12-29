@@ -705,9 +705,14 @@ fn generate_instructions_from_switch_in_effects(
         return;
     }
 
+    #[cfg(any(feature = "gen9", feature = "champions"))]
+    let first_new_instruction = incoming_instructions.instruction_list.len();
     ability_on_switch_in(state, &switching_side_ref, incoming_instructions);
     #[cfg(any(feature = "gen9", feature = "champions"))]
-    protosynthesis_and_quarkdrive_after_field_change(state, incoming_instructions);
+    {
+        end_field_abilities_after_change(state, first_new_instruction, incoming_instructions);
+        protosynthesis_and_quarkdrive_after_field_change(state, incoming_instructions);
+    }
     item_on_switch_in(state, &switching_side_ref, incoming_instructions);
     for side_ref in [SideReference::SideOne, SideReference::SideTwo] {
         use_white_herb(state, side_ref, incoming_instructions);
@@ -3623,6 +3628,8 @@ fn generate_instructions_from_move_with_applied_prefix(
             incoming_instructions.instruction_list.last(),
             Some(Instruction::ChangeWeather(_) | Instruction::ChangeTerrain(_))
         ) {
+            let last_instruction = incoming_instructions.instruction_list.len() - 1;
+            end_field_abilities_after_change(state, last_instruction, &mut incoming_instructions);
             protosynthesis_and_quarkdrive_after_field_change(state, &mut incoming_instructions);
         }
     }
@@ -4368,64 +4375,93 @@ fn get_active_quarkdrive(side: &Side) -> Option<PokemonVolatileStatus> {
     }
 }
 
+#[cfg(any(feature = "gen9", feature = "champions"))]
+fn end_field_abilities_after_change(
+    state: &mut State,
+    first_new_instruction: usize,
+    incoming_instructions: &mut StateInstructions,
+) {
+    let (mut sun_ended, mut electric_terrain_ended) = (false, false);
+    for instruction in incoming_instructions.instruction_list[first_new_instruction..].iter() {
+        match instruction {
+            Instruction::ChangeWeather(i) => {
+                sun_ended |= i.previous_weather == Weather::SUN && i.new_weather != Weather::SUN
+            }
+            Instruction::ChangeTerrain(i) => {
+                electric_terrain_ended |= i.previous_terrain == Terrain::ELECTRICTERRAIN
+                    && i.new_terrain != Terrain::ELECTRICTERRAIN
+            }
+            _ => {}
+        }
+    }
+    let sides = [&SideReference::SideOne, &SideReference::SideTwo];
+    if sun_ended {
+        end_protosynthesis(state, sides, incoming_instructions);
+    }
+    if electric_terrain_ended {
+        end_quarkdrive(state, sides, incoming_instructions);
+    }
+}
+
 fn on_weather_end(
     state: &mut State,
     sides: [&SideReference; 2],
     incoming_instructions: &mut StateInstructions,
 ) {
-    match state.weather.weather_type {
-        Weather::SUN => {
-            for side_ref in sides {
-                let side = state.get_side(side_ref);
-                if side.get_active_immutable().ability == Abilities::PROTOSYNTHESIS {
-                    if let Some(volatile_status) = get_active_protosynthesis(side) {
-                        let active = side.get_active();
-                        if active.item == Items::BOOSTERENERGY {
-                            incoming_instructions
-                                .instruction_list
-                                .push(Instruction::ChangeItem(ChangeItemInstruction {
-                                    side_ref: *side_ref,
-                                    current_item: Items::BOOSTERENERGY,
-                                    new_item: Items::NONE,
-                                }));
-                            active.item = Items::NONE;
-                            let new_volatile_status = protosynthesis_volatile_from_side(side);
-                            if new_volatile_status != volatile_status {
-                                side.volatile_statuses.remove(&volatile_status);
-                                side.volatile_statuses.insert(new_volatile_status);
-                                incoming_instructions.instruction_list.push(
-                                    Instruction::RemoveVolatileStatus(
-                                        RemoveVolatileStatusInstruction {
-                                            side_ref: *side_ref,
-                                            volatile_status,
-                                        },
-                                    ),
-                                );
-                                incoming_instructions.instruction_list.push(
-                                    Instruction::ApplyVolatileStatus(
-                                        ApplyVolatileStatusInstruction {
-                                            side_ref: *side_ref,
-                                            volatile_status: new_volatile_status,
-                                        },
-                                    ),
-                                );
-                            }
-                        } else {
-                            incoming_instructions.instruction_list.push(
-                                Instruction::RemoveVolatileStatus(
-                                    RemoveVolatileStatusInstruction {
-                                        side_ref: *side_ref,
-                                        volatile_status,
-                                    },
-                                ),
-                            );
-                            side.volatile_statuses.remove(&volatile_status);
-                        }
+    if state.weather.weather_type == Weather::SUN {
+        end_protosynthesis(state, sides, incoming_instructions);
+    }
+}
+
+fn end_protosynthesis(
+    state: &mut State,
+    sides: [&SideReference; 2],
+    incoming_instructions: &mut StateInstructions,
+) {
+    for side_ref in sides {
+        let side = state.get_side(side_ref);
+        if side.get_active_immutable().ability == Abilities::PROTOSYNTHESIS {
+            if let Some(volatile_status) = get_active_protosynthesis(side) {
+                let active = side.get_active();
+                if active.item == Items::BOOSTERENERGY {
+                    incoming_instructions
+                        .instruction_list
+                        .push(Instruction::ChangeItem(ChangeItemInstruction {
+                            side_ref: *side_ref,
+                            current_item: Items::BOOSTERENERGY,
+                            new_item: Items::NONE,
+                        }));
+                    active.item = Items::NONE;
+                    let new_volatile_status = protosynthesis_volatile_from_side(side);
+                    if new_volatile_status != volatile_status {
+                        side.volatile_statuses.remove(&volatile_status);
+                        side.volatile_statuses.insert(new_volatile_status);
+                        incoming_instructions.instruction_list.push(
+                            Instruction::RemoveVolatileStatus(RemoveVolatileStatusInstruction {
+                                side_ref: *side_ref,
+                                volatile_status,
+                            }),
+                        );
+                        incoming_instructions.instruction_list.push(
+                            Instruction::ApplyVolatileStatus(ApplyVolatileStatusInstruction {
+                                side_ref: *side_ref,
+                                volatile_status: new_volatile_status,
+                            }),
+                        );
                     }
+                } else {
+                    incoming_instructions
+                        .instruction_list
+                        .push(Instruction::RemoveVolatileStatus(
+                            RemoveVolatileStatusInstruction {
+                                side_ref: *side_ref,
+                                volatile_status,
+                            },
+                        ));
+                    side.volatile_statuses.remove(&volatile_status);
                 }
             }
         }
-        _ => {}
     }
 }
 
@@ -4434,59 +4470,60 @@ fn on_terrain_end(
     sides: [&SideReference; 2],
     incoming_instructions: &mut StateInstructions,
 ) {
-    match state.terrain.terrain_type {
-        Terrain::ELECTRICTERRAIN => {
-            for side_ref in sides {
-                let side = state.get_side(side_ref);
-                if side.get_active_immutable().ability == Abilities::QUARKDRIVE {
-                    if let Some(volatile_status) = get_active_quarkdrive(side) {
-                        let active = side.get_active();
-                        if active.item == Items::BOOSTERENERGY {
-                            incoming_instructions
-                                .instruction_list
-                                .push(Instruction::ChangeItem(ChangeItemInstruction {
-                                    side_ref: *side_ref,
-                                    current_item: Items::BOOSTERENERGY,
-                                    new_item: Items::NONE,
-                                }));
-                            active.item = Items::NONE;
-                            let new_volatile_status = quarkdrive_volatile_from_side(side);
-                            if new_volatile_status != volatile_status {
-                                side.volatile_statuses.remove(&volatile_status);
-                                side.volatile_statuses.insert(new_volatile_status);
-                                incoming_instructions.instruction_list.push(
-                                    Instruction::RemoveVolatileStatus(
-                                        RemoveVolatileStatusInstruction {
-                                            side_ref: *side_ref,
-                                            volatile_status,
-                                        },
-                                    ),
-                                );
-                                incoming_instructions.instruction_list.push(
-                                    Instruction::ApplyVolatileStatus(
-                                        ApplyVolatileStatusInstruction {
-                                            side_ref: *side_ref,
-                                            volatile_status: new_volatile_status,
-                                        },
-                                    ),
-                                );
-                            }
-                        } else {
-                            incoming_instructions.instruction_list.push(
-                                Instruction::RemoveVolatileStatus(
-                                    RemoveVolatileStatusInstruction {
-                                        side_ref: *side_ref,
-                                        volatile_status,
-                                    },
-                                ),
-                            );
-                            side.volatile_statuses.remove(&volatile_status);
-                        }
+    if state.terrain.terrain_type == Terrain::ELECTRICTERRAIN {
+        end_quarkdrive(state, sides, incoming_instructions);
+    }
+}
+
+fn end_quarkdrive(
+    state: &mut State,
+    sides: [&SideReference; 2],
+    incoming_instructions: &mut StateInstructions,
+) {
+    for side_ref in sides {
+        let side = state.get_side(side_ref);
+        if side.get_active_immutable().ability == Abilities::QUARKDRIVE {
+            if let Some(volatile_status) = get_active_quarkdrive(side) {
+                let active = side.get_active();
+                if active.item == Items::BOOSTERENERGY {
+                    incoming_instructions
+                        .instruction_list
+                        .push(Instruction::ChangeItem(ChangeItemInstruction {
+                            side_ref: *side_ref,
+                            current_item: Items::BOOSTERENERGY,
+                            new_item: Items::NONE,
+                        }));
+                    active.item = Items::NONE;
+                    let new_volatile_status = quarkdrive_volatile_from_side(side);
+                    if new_volatile_status != volatile_status {
+                        side.volatile_statuses.remove(&volatile_status);
+                        side.volatile_statuses.insert(new_volatile_status);
+                        incoming_instructions.instruction_list.push(
+                            Instruction::RemoveVolatileStatus(RemoveVolatileStatusInstruction {
+                                side_ref: *side_ref,
+                                volatile_status,
+                            }),
+                        );
+                        incoming_instructions.instruction_list.push(
+                            Instruction::ApplyVolatileStatus(ApplyVolatileStatusInstruction {
+                                side_ref: *side_ref,
+                                volatile_status: new_volatile_status,
+                            }),
+                        );
                     }
+                } else {
+                    incoming_instructions
+                        .instruction_list
+                        .push(Instruction::RemoveVolatileStatus(
+                            RemoveVolatileStatusInstruction {
+                                side_ref: *side_ref,
+                                volatile_status,
+                            },
+                        ));
+                    side.volatile_statuses.remove(&volatile_status);
                 }
             }
         }
-        _ => {}
     }
 }
 
@@ -6045,6 +6082,8 @@ fn run_move(
 ) {
     let mut attacker_is_alive = true;
     let mut hit_sub = false;
+    #[cfg(any(feature = "gen9", feature = "champions"))]
+    let first_new_instruction = instructions.instruction_list.len();
     let halved_at_full_hp = hit_count > 1 && is_halved_at_full_hp(state, choice, &attacking_side);
     for _hit in 0..hit_count {
         let damage_amount =
@@ -6135,10 +6174,13 @@ fn run_move(
             get_instructions_from_heal(state, heal, &attacking_side, &mut instructions);
         }
     } // end multi-hit
-      // this is wrong, but I am deciding it is good enough for this engine (for now)
-      // each multi-hit move should trigger a chance for a secondary effect,
-      // but the way this engine was structured makes it difficult to implement
-      // without some performance hits.
+    #[cfg(any(feature = "gen9", feature = "champions"))]
+    end_field_abilities_after_change(state, first_new_instruction, &mut instructions);
+
+    // this is wrong, but I am deciding it is good enough for this engine (for now)
+    // each multi-hit move should trigger a chance for a secondary effect,
+    // but the way this engine was structured makes it difficult to implement
+    // without some performance hits.
 
     if let Some(boost) = &choice.boost {
         let lifted_substitute = boost.target == MoveTarget::Opponent
