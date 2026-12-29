@@ -6376,7 +6376,6 @@ fn activate_unburden(
     let side = state.get_side(&side_ref);
     let active = side.get_active_immutable();
     if active.ability != Abilities::UNBURDEN
-        || active.item != Items::NONE
         || side
             .volatile_statuses
             .contains(&PokemonVolatileStatus::UNBURDEN)
@@ -6386,7 +6385,9 @@ fn activate_unburden(
     for instruction in instructions.instruction_list.iter().rev() {
         match instruction {
             Instruction::Switch(i) if i.side_ref == side_ref => return,
-            Instruction::ChangeItem(i) if i.side_ref == side_ref => {
+            Instruction::ChangeItem(i)
+                if i.side_ref == side_ref && i.current_item != Items::NONE =>
+            {
                 side.volatile_statuses
                     .insert(PokemonVolatileStatus::UNBURDEN);
                 instructions

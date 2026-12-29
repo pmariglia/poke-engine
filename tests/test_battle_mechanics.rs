@@ -15142,6 +15142,42 @@ fn test_sitrusberry_is_eaten_before_being_dragged_out() {
     assert_eq!(expected_instructions, vec_of_instructions);
 }
 
+#[cfg(not(feature = "gen4"))]
+#[test]
+fn test_unburden_volatile_is_applied_when_the_item_is_swapped() {
+    let mut state = State::default();
+    state.side_one.get_active().item = Items::ASSAULTVEST;
+    state.side_two.get_active().item = Items::HEAVYDUTYBOOTS;
+    state.side_two.get_active().ability = Abilities::UNBURDEN;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::TRICK,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::ChangeItem(ChangeItemInstruction {
+                side_ref: SideReference::SideOne,
+                current_item: Items::ASSAULTVEST,
+                new_item: Items::HEAVYDUTYBOOTS,
+            }),
+            Instruction::ChangeItem(ChangeItemInstruction {
+                side_ref: SideReference::SideTwo,
+                current_item: Items::HEAVYDUTYBOOTS,
+                new_item: Items::ASSAULTVEST,
+            }),
+            Instruction::ApplyVolatileStatus(ApplyVolatileStatusInstruction {
+                side_ref: SideReference::SideTwo,
+                volatile_status: PokemonVolatileStatus::UNBURDEN,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
 #[test]
 fn test_iceface_eiscue_taking_physical_hit() {
     let mut state = State::default();
