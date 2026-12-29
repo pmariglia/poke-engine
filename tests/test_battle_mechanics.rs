@@ -29496,3 +29496,69 @@ fn test_gulpmissile_does_not_activate_when_surf_is_absorbed() {
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[cfg(not(any(feature = "gen4", feature = "gen5")))]
+#[test]
+fn test_uturn_does_not_switch_when_the_user_faints() {
+    let mut state = State::default();
+    state.side_one.get_active().hp = 1;
+    state.side_two.get_active().ability = Abilities::ROUGHSKIN;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::UTURN,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideTwo,
+                damage_amount: 55,
+            }),
+            Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideOne,
+                damage_amount: 1,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[cfg(not(any(feature = "gen4", feature = "gen5")))]
+#[test]
+fn test_soulheart_activates_when_the_attacker_faints_to_lifeorb() {
+    let mut state = State::default();
+    state.side_two.get_active().ability = Abilities::SOULHEART;
+    state.side_one.get_active().hp = 1;
+    state.side_one.get_active().item = Items::LIFEORB;
+    state.side_two.get_active().hp = 400;
+    state.side_two.get_active().maxhp = 400;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::TACKLE,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideTwo,
+                damage_amount: 61,
+            }),
+            Instruction::Heal(HealInstruction {
+                side_ref: SideReference::SideOne,
+                heal_amount: -1,
+            }),
+            Instruction::Boost(BoostInstruction {
+                side_ref: SideReference::SideTwo,
+                stat: PokemonBoostableStat::SpecialAttack,
+                amount: 1,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}

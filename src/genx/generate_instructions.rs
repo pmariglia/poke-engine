@@ -1612,6 +1612,9 @@ fn get_instructions_from_heal(
         });
         target_pkmn.hp += health_recovered;
         incoming_instructions.instruction_list.push(ins);
+        if health_recovered < 0 && target_pkmn.hp == 0 {
+            soulheart_after_indirect_faint(state, &target_side_ref, incoming_instructions);
+        }
     }
 }
 
@@ -5323,6 +5326,7 @@ fn run_move(
     defender_choice: &Choice,
     final_instructions: &mut dyn BranchOutput,
 ) {
+    let mut attacker_is_alive = true;
     let mut hit_sub = false;
     for _hit in 0..hit_count {
         #[cfg(feature = "fuzz")]
@@ -5337,6 +5341,16 @@ fn run_move(
                 &attacking_side,
                 &mut instructions,
             );
+            if attacker_is_alive
+                && state
+                    .get_side_immutable(&attacking_side)
+                    .get_active_immutable()
+                    .hp
+                    <= 0
+            {
+                attacker_is_alive = false;
+                soulheart_after_indirect_faint(state, &attacking_side, &mut instructions);
+            }
         } else if choice.move_id == Choices::KNOCKOFF && !choice.blocked {
             choice_after_damage_hit(state, choice, &attacking_side, &mut instructions, false);
         }
@@ -5498,7 +5512,13 @@ fn run_move(
     // Only entered if the move causes a switch-out
     // U-turn, Volt Switch, Baton Pass, etc.
     // This deals with a bunch of flags that are required for the next turn to run properly
-    if choice.flags.pivot {
+    if choice.flags.pivot
+        && state
+            .get_side_immutable(&attacking_side)
+            .get_active_immutable()
+            .hp
+            > 0
+    {
         match attacking_side {
             SideReference::SideOne => {
                 if state.side_one.visible_alive_pkmn() > 1 {
