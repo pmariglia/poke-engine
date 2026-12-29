@@ -815,7 +815,7 @@ pub fn choice_after_damage_hit(
                 }));
             attacker_active.hp = 0;
         }
-        Choices::DOUBLESHOCK => {
+        Choices::DOUBLESHOCK if !attacking_side.get_active_immutable().terastallized => {
             let attacker_active = attacking_side.get_active_immutable();
             let instruction = if attacker_active.types.0 == PokemonType::ELECTRIC {
                 Some(Instruction::ChangeType(ChangeType {
@@ -853,7 +853,7 @@ pub fn choice_after_damage_hit(
                 instructions.instruction_list.push(typechange_instruction);
             }
         }
-        Choices::BURNUP => {
+        Choices::BURNUP if !attacking_side.get_active_immutable().terastallized => {
             let attacker_active = attacking_side.get_active_immutable();
             let instruction = if attacker_active.types.0 == PokemonType::FIRE {
                 Some(Instruction::ChangeType(ChangeType {

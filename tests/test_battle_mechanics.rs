@@ -25691,3 +25691,30 @@ fn test_myceliummight_status_move_goes_last() {
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[cfg(feature = "terastallization")]
+#[test]
+fn test_doubleshock_does_not_change_type_when_terastallized() {
+    let mut state = State::default();
+    let active = state.side_one.get_active();
+    active.types = (PokemonType::ELECTRIC, PokemonType::FIGHTING);
+    active.terastallized = true;
+    active.tera_type = PokemonType::ELECTRIC;
+    state.side_two.get_active().hp = 400;
+    state.side_two.get_active().maxhp = 400;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::DOUBLESHOCK,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![Instruction::Damage(DamageInstruction {
+            side_ref: SideReference::SideTwo,
+            damage_amount: 188,
+        })],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}

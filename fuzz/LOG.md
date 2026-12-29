@@ -60,6 +60,7 @@ engine's approximated hit counts.
 - **Shields Down changes Minior's forme on switching in and out**, not only at the end of the turn, and knows the base stats of every colour. The core forme always returns as `MINIOR`, so the fuzzer ignores the colour.
 - **Yawn checks for terrains and abilities that prevent sleep when it triggers**, and it can be applied to a Comatose Pokemon without effect.
 - **Status moves of a Pokemon with Mycelium Might go last in their priority bracket.**
+- **Double Shock and Burn Up do not remove the user's type while it is Terastallized.**
 
 ## Existing tests that were changed
 
@@ -77,6 +78,8 @@ engine's approximated hit counts.
 - `test_outrage_fatigue_causing_confusion`: moves are re-enabled when the lock ends.
 - `test_faster_uturn_knocking_out_opponent`: the fainted target has no move to save.
 - `test_protean_does_not_change_type_if_already_has_type`: uses a single-type user, because a dual-type one does change.
+- `test_outrage_locking`: the other moves are locked after the hit, when the volatile is applied.
+- `test_sitrus_berry_activate_after_taking_damage_when_faster`: the holder starts at half HP, so the berry is eaten after the first move.
 
 ## Reverted for slowdown
 
