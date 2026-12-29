@@ -35,6 +35,7 @@ engine's approximated hit counts.
 - **Lash Out, Magnet Rise ending, and Lum Berry curing Outrage's confusion are omitted.** See Unresolved.
 - **Multi-hit moves into Disguise or Ice Face are omitted.** See Unresolved.
 - **Cute Charm, Alluring Voice's confusion, and confusion ending on wake-up are omitted.** See Unresolved.
+- **Differences that only last until the end of the turn are omitted**: the Protect counter, Outrage's confusion, and trapping after the trapper left.
 
 ## Fixed
 
@@ -217,6 +218,8 @@ Each of these needs a design decision or new state, so I left the engine as it i
 - **Cute Charm** does nothing, because Attract is not implemented.
 - **Alluring Voice and Burning Jealousy** do not confuse or burn a target whose stats rose this turn.
 - **Confusion** cannot end on the turn its Pokemon wakes up.
+- **Encore** works on a Pokemon that has not moved yet because of paralysis, sleep or flinching. The engine records the chosen move even if it was not used.
+- **Knock Off into Pickpocket**: Pickpocket should steal the attacker's item after Knock Off removes its own.
 - **Terapagos**: Tera Shift and Terastallizing raise max HP, and there is no instruction for that. Tera Shell, Teraform Zero and the Stellar type are missing too.
 - **Disguise and Ice Face** break even when the move misses (existing comment in the code).
 - **Fickle Beam** always deals normal damage. Showdown doubles it 30% of the time.

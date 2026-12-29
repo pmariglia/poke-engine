@@ -1,6 +1,10 @@
 const logged = text => ({ log }) => log.some(line => line.includes(text));
 const active = test => context => context.battle.sides.some(side => side.active[0] && test(side.active[0])) || context.active.some(test);
 const only = pattern => ({ details }) => details.length > 0 && details.every(d => pattern.test(d));
+const onlyState = pattern => ({ details }) => {
+	const fields = details.filter(d => /^(s[12] |weather|terrain|trick)/.test(d));
+	return fields.length > 0 && fields.every(d => pattern.test(d));
+};
 
 module.exports = [
 	{ id: 'harvest', why: 'the last eaten berry is not tracked', test: logged('ability: Harvest') },
@@ -18,10 +22,13 @@ module.exports = [
 	{ id: 'eviolite', why: 'the engine does not know which Pokemon can evolve', test: c => c.active.some(p => p.item === 'eviolite' && !p.baseSpecies.nfe) && only(/damage/)(c) },
 	{ id: 'raised evasion', why: 'moves that never miss are stored as 100% accurate', test: c => logged('|-miss|')(c) && active(p => p.boosts.evasion > 0)(c) },
 	{ id: 'magnet rise', why: 'Magnet Rise has no duration', test: logged('|Magnet Rise') },
-	{ id: 'outrage and lum berry', why: 'the confusion from Outrage starts at the end of the turn', test: c => logged('[fatigue]')(c) && logged('|Lum Berry|')(c) },
+	{ id: 'outrage and lum berry', why: 'the confusion from Outrage starts at the end of the turn', test: c => logged('[fatigue]')(c) && (logged('|Lum Berry|')(c) || !logged('|turn|')(c)) },
+	{ id: 'protect counter in the middle of a turn', why: 'the counter is reset at the end of the turn', test: c => onlyState(/ protect:/)(c) && !logged('|turn|')(c) },
+	{ id: 'encore after a turn without moving', why: 'the chosen move is recorded even if its user could not move', test: c => c.log.some(l => l.startsWith('|cant|')) && logged('|Encore||[still]')(c) },
+	{ id: 'knock off into pickpocket', why: 'Pickpocket acts before Knock Off removes the item', test: c => logged('|Knock Off|')(c) && logged('ability: Pickpocket')(c) },
 	{ id: 'multi hit move that breaks a disguise', why: 'the later hits do no damage', test: c => logged('-hitcount|')(c) && (logged('|ability: Ice Face')(c) || logged('|ability: Disguise')(c)) },
 	{ id: 'cute charm', why: 'Attract is not implemented', test: c => /Attract/.test(c.log.join('')) },
-	{ id: 'alluring voice', why: 'stat raises this turn are not tracked', test: c => /\|(Alluring Voice|Burning Jealousy)\|/.test(c.log.join('')) && only(/volatiles|status/)(c) },
+	{ id: 'alluring voice', why: 'stat raises this turn are not tracked', test: c => /\|(Alluring Voice|Burning Jealousy)\|/.test(c.log.join('')) && onlyState(/volatiles|status|confusion/)(c) },
 	{ id: 'confusion on waking up', why: 'confusion cannot end on the turn its Pokemon wakes up', test: c => /-curestatus\|[^|]*\|slp/.test(c.log.join('\n')) && logged('|confusion')(c) },
 	{ id: 'terapagos', why: 'needs an instruction that changes max HP, and the Stellar type', test: active(p => p.species.baseSpecies === 'Terapagos') },
 	{ id: 'disguise on a miss', why: 'formes change before the accuracy check', test: c => logged('|-miss|')(c) && active(p => ['disguise', 'iceface'].includes(p.ability))(c) },
