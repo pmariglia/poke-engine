@@ -2538,8 +2538,11 @@ fn generate_instructions_from_damage(
             }
         }
 
-        let attacking_pokemon = state.get_side(attacking_side_ref).get_active();
         if let Some(recoil_fraction) = choice.recoil {
+            if state.get_side(attacking_side_ref).get_active().hp > 0 {
+                berry_end_of_turn(state, attacking_side_ref, incoming_instructions);
+            }
+            let attacking_pokemon = state.get_side(attacking_side_ref).get_active();
             let recoil_amount = if damage_dealt > 0 {
                 cmp::max(round_hp(damage_dealt as f32 * recoil_fraction), 1)
             } else {

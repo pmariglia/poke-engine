@@ -319,6 +319,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Air Balloon pops when its holder's Substitute is hit.**
 - **Eiscue and Mimikyu take damage when they switch in without Ice Face or Disguise and the Pokemon they replace changed its forme**, such as Meloetta or Cramorant.
 - **Bad Dreams hurts a Pokemon that falls asleep to Yawn before its Chesto Berry or Lum Berry wakes it up.**
+- **A Sitrus Berry is eaten between damage from Rocky Helmet or Rough Skin and recoil damage.**
 
 ## Existing tests that were changed
 

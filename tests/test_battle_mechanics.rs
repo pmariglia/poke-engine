@@ -24238,6 +24238,39 @@ fn test_baddreams_damages_before_chestoberry_cures_sleep_from_yawn() {
 }
 
 #[test]
+fn test_sitrusberry_is_eaten_between_rocky_helmet_and_recoil() {
+    let mut state = State::default();
+    state.side_one.get_active().hp = 65;
+    state.side_one.get_active().ability = Abilities::CHEEKPOUCH;
+    state.side_one.get_active().item = Items::SITRUSBERRY;
+    state.side_two.get_active().item = Items::ROCKYHELMET;
+    state.side_two.get_active().hp = 1000;
+    state.side_two.get_active().maxhp = 1000;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::DOUBLEEDGE,
+        Choices::SPLASH,
+    );
+
+    assert_eq!(1, vec_of_instructions.len());
+    state.apply_instructions(&vec_of_instructions[0].instruction_list);
+    let recoil = vec_of_instructions[0]
+        .instruction_list
+        .iter()
+        .filter_map(|i| match i {
+            Instruction::Damage(damage) if damage.side_ref == SideReference::SideOne => {
+                Some(damage.damage_amount)
+            }
+            _ => None,
+        })
+        .last()
+        .unwrap();
+    assert_eq!(Items::NONE, state.side_one.get_active().item);
+    assert_eq!(100 - recoil, state.side_one.get_active().hp);
+}
+
+#[test]
 fn test_technician() {
     let mut state = State::default();
     state.side_one.get_active().ability = Abilities::TECHNICIAN;
