@@ -135,6 +135,7 @@ engine's approximated hit counts.
 - **The charging turn of a move such as Meteor Beam is not blocked by Protect.**
 - **Beak Blast burns a Pokemon that makes contact before the move is used.**
 - **Protosynthesis and Quark Drive activate when sun or Electric Terrain starts while their Pokemon is already in battle.**
+- **Download does not activate when the opponent has fainted.**
 
 ## Existing tests that were changed
 

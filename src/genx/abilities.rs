@@ -1989,7 +1989,7 @@ pub fn ability_on_switch_in(
                 state.terrain.turns_remaining = 5;
             }
         }
-        Abilities::DOWNLOAD => {
+        Abilities::DOWNLOAD if defending_pkmn.hp > 0 => {
             if defending_side.calculate_boosted_stat(PokemonBoostableStat::Defense)
                 < defending_side.calculate_boosted_stat(PokemonBoostableStat::SpecialDefense)
             {
