@@ -108,6 +108,7 @@ engine's approximated hit counts.
 - **Yawn does not put a second Pokemon to sleep.**
 - **Outrage and similar moves end early, without confusion, when they miss, are blocked, hit an immune target, or when the user is fully paralyzed, flinches or hits itself in confusion.**
 - **Damp prevents Aftermath's damage.**
+- **Shell Side Arm becomes physical and makes contact when that deals more damage.**
 
 ## Existing tests that were changed
 

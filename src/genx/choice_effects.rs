@@ -698,6 +698,19 @@ pub fn modify_choice(
                 attacker_choice.base_power *= 2.0;
             }
         }
+        Choices::SHELLSIDEARM => {
+            let physical = attacking_side.calculate_boosted_stat(PokemonBoostableStat::Attack)
+                as f32
+                / defending_side.calculate_boosted_stat(PokemonBoostableStat::Defense) as f32;
+            let special = attacking_side.calculate_boosted_stat(PokemonBoostableStat::SpecialAttack)
+                as f32
+                / defending_side.calculate_boosted_stat(PokemonBoostableStat::SpecialDefense)
+                    as f32;
+            if physical > special {
+                attacker_choice.category = MoveCategory::Physical;
+                attacker_choice.flags.contact = true;
+            }
+        }
         Choices::FREEZEDRY => {
             if defending_side
                 .get_active_immutable()
