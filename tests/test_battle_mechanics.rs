@@ -27617,3 +27617,57 @@ fn test_lumberry_cures_confusion() {
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[cfg(any(feature = "gen9", feature = "champions"))]
+#[test]
+fn test_unaware_ignores_the_targets_evasion_drop() {
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::UNAWARE;
+    state.side_two.evasion_boost = -6;
+    state.side_two.get_active().hp = 400;
+    state.side_two.get_active().maxhp = 400;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::STONEEDGE,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![
+        StateInstructions {
+            percentage: 19.999998,
+            instruction_list: vec![],
+        },
+        StateInstructions {
+            percentage: 80.0,
+            instruction_list: vec![Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideTwo,
+                damage_amount: 79,
+            })],
+        },
+    ];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[cfg(any(feature = "gen9", feature = "champions"))]
+#[test]
+fn test_unaware_ignores_the_attackers_accuracy_drop() {
+    let mut state = State::default();
+    state.side_two.get_active().ability = Abilities::UNAWARE;
+    state.side_one.accuracy_boost = -6;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::TACKLE,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![Instruction::Damage(DamageInstruction {
+            side_ref: SideReference::SideTwo,
+            damage_amount: 48,
+        })],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}

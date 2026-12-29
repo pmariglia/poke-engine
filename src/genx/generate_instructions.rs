@@ -2,7 +2,7 @@ use super::abilities::{
     ability_after_damage_hit, ability_before_move, ability_end_of_turn,
     ability_modify_attack_against, ability_modify_attack_being_used, ability_on_residual_cure,
     ability_on_switch_in, ability_on_switch_out, ability_on_weather, ability_poison_heal,
-    Abilities,
+    ignores_target_ability, Abilities,
 };
 use super::choice_effects::{
     charge_choice_to_volatile, choice_after_damage_hit, choice_before_move,
@@ -1574,7 +1574,16 @@ fn check_move_hit_or_miss(
     let attacking_pokemon = attacking_side.get_active_immutable();
 
     let mut accuracy_boost = attacking_side.accuracy_boost;
-    if choice.target == MoveTarget::Opponent && defending_side.evasion_boost < 0 {
+    if choice.target == MoveTarget::Opponent
+        && defending_side.get_active_immutable().ability == Abilities::UNAWARE
+        && !ignores_target_ability(attacking_pokemon, choice, &Abilities::UNAWARE)
+    {
+        accuracy_boost = 0;
+    }
+    if choice.target == MoveTarget::Opponent
+        && defending_side.evasion_boost < 0
+        && attacking_pokemon.ability != Abilities::UNAWARE
+    {
         accuracy_boost = (accuracy_boost - defending_side.evasion_boost).min(6);
     }
     let mut percent_hit = ((choice.accuracy / 100.0) * boosted_accuracy(accuracy_boost)).min(1.0);
