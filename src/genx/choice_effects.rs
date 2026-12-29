@@ -572,7 +572,7 @@ pub fn modify_choice(
                 attacker_choice.base_power = 100.0;
                 attacker_choice.move_type = PokemonType::FIRE;
             } else {
-                match state.weather.weather_type {
+                match state.get_weather() {
                     Weather::SUN | Weather::HARSHSUN => {
                         attacker_choice.base_power = 100.0;
                         attacker_choice.move_type = PokemonType::FIRE;
@@ -597,9 +597,7 @@ pub fn modify_choice(
             if state.weather_is_active(&Weather::SUN) || state.weather_is_active(&Weather::HARSHSUN)
             {
                 attacker_choice.flags.charge = false;
-            } else if !state.weather_is_active(&Weather::SUN)
-                && state.weather.weather_type != Weather::NONE
-            {
+            } else if state.get_weather() != Weather::NONE {
                 attacker_choice.base_power /= 2.0;
             }
         }
