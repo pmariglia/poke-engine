@@ -1100,7 +1100,7 @@ pub fn item_modify_attack_against(
             if attacking_choice.flags.contact {
                 attacking_choice.add_or_create_secondaries(Secondary {
                     chance: 100.0,
-                    effect: Effect::Heal(-0.166),
+                    effect: Effect::Heal(-1.0 / 6.0),
                     target: MoveTarget::User,
                 })
             }

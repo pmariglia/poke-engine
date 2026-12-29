@@ -28,6 +28,12 @@ engine's approximated hit counts.
 
 ## Fixed
 
+- **HP rounding.** Recover-style moves, drain and recoil round to nearest (recoil and drain at least 1); Morning Sun, Moonlight, Synthesis and Shore Up use Showdown's 4096-based modifier; Steel Beam, Chloroblast and Mind Blown round up; Rocky Helmet is exactly 1/6; Strength Sap heals exactly the Attack stat. Gen 4 floors everything.
+
+## Existing tests that were changed
+
+## Reverted for slowdown
+
 ## Unresolved / needs input
 
 ## Omitted from the fuzzer

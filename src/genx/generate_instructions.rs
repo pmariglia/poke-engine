@@ -1169,6 +1169,22 @@ fn get_instructions_from_secondaries(
     final_instructions.push_and_unwind_to(state, incoming_instructions, keep_len);
 }
 
+const HP_FRACTION_EPSILON: f32 = 0.001;
+
+fn truncate_hp(amount: f32) -> i16 {
+    (amount + HP_FRACTION_EPSILON.copysign(amount)) as i16
+}
+
+#[cfg(feature = "gen4")]
+fn round_hp(amount: f32) -> i16 {
+    truncate_hp(amount)
+}
+
+#[cfg(not(feature = "gen4"))]
+fn round_hp(amount: f32) -> i16 {
+    truncate_hp(amount + 0.5)
+}
+
 fn get_instructions_from_heal(
     state: &mut State,
     heal: &Heal,
@@ -1183,7 +1199,12 @@ fn get_instructions_from_heal(
 
     let target_pkmn = state.get_side(&target_side_ref).get_active();
 
-    let mut health_recovered = (heal.amount * target_pkmn.maxhp as f32) as i16;
+    let fraction_of_maxhp = heal.amount * target_pkmn.maxhp as f32;
+    let mut health_recovered = if heal.amount > 0.0 && heal.target == MoveTarget::User {
+        round_hp(fraction_of_maxhp)
+    } else {
+        truncate_hp(fraction_of_maxhp)
+    };
     let final_health = target_pkmn.hp + health_recovered;
     if final_health > target_pkmn.maxhp {
         health_recovered -= final_health - target_pkmn.maxhp;
@@ -1551,7 +1572,11 @@ fn generate_instructions_from_damage(
 
         let attacking_pokemon = state.get_side(attacking_side_ref).get_active();
         if let Some(drain_fraction) = choice.drain {
-            let drain_amount = (damage_dealt as f32 * drain_fraction) as i16;
+            let drain_amount = if damage_dealt > 0 && drain_fraction > 0.0 {
+                cmp::max(round_hp(damage_dealt as f32 * drain_fraction), 1)
+            } else {
+                truncate_hp(damage_dealt as f32 * drain_fraction)
+            };
             let heal_amount =
                 cmp::min(drain_amount, attacking_pokemon.maxhp - attacking_pokemon.hp);
             if heal_amount != 0 {
@@ -1568,7 +1593,11 @@ fn generate_instructions_from_damage(
 
         let attacking_pokemon = state.get_side(attacking_side_ref).get_active();
         if let Some(recoil_fraction) = choice.recoil {
-            let recoil_amount = (damage_dealt as f32 * recoil_fraction) as i16;
+            let recoil_amount = if damage_dealt > 0 {
+                cmp::max(round_hp(damage_dealt as f32 * recoil_fraction), 1)
+            } else {
+                0
+            };
             let damage_amount = cmp::min(recoil_amount, attacking_pokemon.hp);
             let recoil_instruction = Instruction::Damage(DamageInstruction {
                 side_ref: *attacking_side_ref,

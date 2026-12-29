@@ -9048,12 +9048,17 @@ fn test_shoreup_in_sand() {
         Choices::SPLASH,
     );
 
+    #[cfg(feature = "gen4")]
+    let heal_amount = 66;
+    #[cfg(not(feature = "gen4"))]
+    let heal_amount = 67;
+
     let expected_instructions = vec![StateInstructions {
         percentage: 100.0,
         instruction_list: vec![
             Instruction::Heal(HealInstruction {
                 side_ref: SideReference::SideOne,
-                heal_amount: 66,
+                heal_amount,
             }),
             Instruction::Damage(DamageInstruction {
                 side_ref: SideReference::SideTwo,
@@ -9617,11 +9622,16 @@ fn test_morningsun_in_sun() {
         Choices::SPLASH,
     );
 
+    #[cfg(feature = "gen4")]
+    let heal_amount = 66;
+    #[cfg(not(feature = "gen4"))]
+    let heal_amount = 67;
+
     let expected_instructions = vec![StateInstructions {
         percentage: 100.0,
         instruction_list: vec![Instruction::Heal(HealInstruction {
             side_ref: SideReference::SideOne,
-            heal_amount: 66,
+            heal_amount,
         })],
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
@@ -23429,4 +23439,185 @@ fn test_pechaberry_cures_poison() {
 #[test]
 fn test_pechaberry_cures_toxic() {
     assert_status_cure_berry(Items::PECHABERRY, PokemonStatus::TOXIC);
+}
+
+fn assert_side_one_hp_change(state: &mut State, move_one: Choices, expected: Instruction) {
+    let vec_of_instructions =
+        set_moves_on_pkmn_and_call_generate_instructions(state, move_one, Choices::SPLASH);
+    for branch in vec_of_instructions {
+        let hp_change = branch
+            .instruction_list
+            .iter()
+            .find(|i| match i {
+                Instruction::Heal(h) => h.side_ref == SideReference::SideOne,
+                Instruction::Damage(d) => d.side_ref == SideReference::SideOne,
+                _ => false,
+            })
+            .cloned();
+        assert_eq!(Some(expected.clone()), hp_change, "{:?}", move_one);
+    }
+}
+
+#[test]
+fn test_healing_moves_round_half_up() {
+    let mut state = State::default();
+    state.side_one.get_active().hp = 1;
+    state.side_one.get_active().maxhp = 297;
+
+    #[cfg(feature = "gen4")]
+    let heal_amount = 148;
+    #[cfg(not(feature = "gen4"))]
+    let heal_amount = 149;
+
+    for choice in [Choices::RECOVER, Choices::ROOST, Choices::SLACKOFF] {
+        assert_side_one_hp_change(
+            &mut state,
+            choice,
+            Instruction::Heal(HealInstruction {
+                side_ref: SideReference::SideOne,
+                heal_amount,
+            }),
+        );
+    }
+}
+
+#[test]
+fn test_weather_healing_moves_round_half_down() {
+    let mut state = State::default();
+    state.side_one.get_active().hp = 1;
+    state.side_one.get_active().maxhp = 297;
+
+    for choice in [Choices::MORNINGSUN, Choices::MOONLIGHT, Choices::SYNTHESIS] {
+        assert_side_one_hp_change(
+            &mut state,
+            choice,
+            Instruction::Heal(HealInstruction {
+                side_ref: SideReference::SideOne,
+                heal_amount: 148,
+            }),
+        );
+    }
+}
+
+#[test]
+fn test_synthesis_in_sun_rounds_to_nearest() {
+    let mut state = State::default();
+    state.weather.weather_type = Weather::SUN;
+    state.side_one.get_active().hp = 1;
+    state.side_one.get_active().maxhp = 299;
+
+    assert_side_one_hp_change(
+        &mut state,
+        Choices::SYNTHESIS,
+        Instruction::Heal(HealInstruction {
+            side_ref: SideReference::SideOne,
+            heal_amount: 199,
+        }),
+    );
+}
+
+#[test]
+fn test_drain_rounds_half_up() {
+    for (defender_hp, gen4_heal, heal) in [(7, 3, 4), (1, 1, 1)] {
+        let mut state = State::default();
+        state.side_one.get_active().hp = 1;
+        state.side_two.get_active().hp = defender_hp;
+
+        #[cfg(feature = "gen4")]
+        let (heal_amount, _) = (gen4_heal, heal);
+        #[cfg(not(feature = "gen4"))]
+        let (_, heal_amount) = (gen4_heal, heal);
+
+        assert_side_one_hp_change(
+            &mut state,
+            Choices::GIGADRAIN,
+            Instruction::Heal(HealInstruction {
+                side_ref: SideReference::SideOne,
+                heal_amount,
+            }),
+        );
+    }
+}
+
+#[test]
+fn test_recoil_rounds_half_up_with_minimum_of_one() {
+    for (defender_hp, gen4_recoil, recoil) in [(50, 16, 17), (5, 1, 2), (1, 1, 1)] {
+        let mut state = State::default();
+        state.side_two.get_active().hp = defender_hp;
+
+        #[cfg(feature = "gen4")]
+        let (damage_amount, _) = (gen4_recoil, recoil);
+        #[cfg(not(feature = "gen4"))]
+        let (_, damage_amount) = (gen4_recoil, recoil);
+
+        assert_side_one_hp_change(
+            &mut state,
+            Choices::BRAVEBIRD,
+            Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideOne,
+                damage_amount,
+            }),
+        );
+    }
+}
+
+#[test]
+fn test_strengthsap_heals_exactly_the_attack_stat() {
+    for attack in 1..200 {
+        let mut state = State::default();
+        state.side_one.get_active().hp = 1;
+        state.side_one.get_active().maxhp = 311;
+        state.side_two.get_active().attack = attack;
+
+        assert_side_one_hp_change(
+            &mut state,
+            Choices::STRENGTHSAP,
+            Instruction::Heal(HealInstruction {
+                side_ref: SideReference::SideOne,
+                heal_amount: attack,
+            }),
+        );
+    }
+}
+
+#[test]
+fn test_steelbeam_recoil_rounds_half_up() {
+    let mut state = State::default();
+    state.side_one.get_active().hp = 297;
+    state.side_one.get_active().maxhp = 297;
+    state.side_two.get_active().hp = 500;
+    state.side_two.get_active().maxhp = 500;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::STEELBEAM,
+        Choices::SPLASH,
+    );
+    let hit = vec_of_instructions
+        .iter()
+        .max_by(|a, b| a.percentage.partial_cmp(&b.percentage).unwrap())
+        .unwrap();
+    assert!(hit
+        .instruction_list
+        .contains(&Instruction::Heal(HealInstruction {
+            side_ref: SideReference::SideOne,
+            heal_amount: -149,
+        })));
+}
+
+#[test]
+fn test_rockyhelmet_deals_one_sixth() {
+    let mut state = State::default();
+    state.side_one.get_active().hp = 300;
+    state.side_one.get_active().maxhp = 300;
+    state.side_two.get_active().item = Items::ROCKYHELMET;
+
+    assert_side_one_hp_change(
+        &mut state,
+        Choices::TACKLE,
+        Instruction::Heal(HealInstruction {
+            side_ref: SideReference::SideOne,
+            heal_amount: -50,
+        }),
+    );
 }

@@ -46,6 +46,23 @@ fn weight_kg(pkmn: &Pokemon, ignore_ability: bool) -> f32 {
     }
 }
 
+#[cfg(feature = "gen4")]
+const BOOSTED_HEAL_MODIFIER: f32 = 2.0 / 3.0;
+#[cfg(not(feature = "gen4"))]
+const BOOSTED_HEAL_MODIFIER: f32 = 0.667;
+
+#[cfg(feature = "gen4")]
+fn modified_heal_fraction(_maxhp: i16, modifier: f32) -> f32 {
+    modifier
+}
+
+#[cfg(not(feature = "gen4"))]
+fn modified_heal_fraction(maxhp: i16, modifier: f32) -> f32 {
+    let modifier = (modifier * 4096.0) as i32;
+    let healed = (maxhp as i32 * modifier + 2047) / 4096;
+    healed as f32 / maxhp as f32
+}
+
 pub fn modify_choice(
     state: &State,
     attacker_choice: &mut Choice,
@@ -292,28 +309,20 @@ pub fn modify_choice(
         }
 
         Choices::MORNINGSUN | Choices::MOONLIGHT | Choices::SYNTHESIS => {
-            if attacking_side.get_active_immutable().ability == Abilities::MEGASOL {
-                attacker_choice.heal = Some(Heal {
-                    target: MoveTarget::User,
-                    amount: 0.667,
-                })
+            let attacker = attacking_side.get_active_immutable();
+            let modifier = if attacker.ability == Abilities::MEGASOL {
+                BOOSTED_HEAL_MODIFIER
             } else {
                 match state.weather.weather_type {
-                    Weather::SUN => {
-                        attacker_choice.heal = Some(Heal {
-                            target: MoveTarget::User,
-                            amount: 0.667,
-                        })
-                    }
-                    Weather::NONE => {}
-                    _ => {
-                        attacker_choice.heal = Some(Heal {
-                            target: MoveTarget::User,
-                            amount: 0.25,
-                        })
-                    }
+                    Weather::SUN => BOOSTED_HEAL_MODIFIER,
+                    Weather::NONE => 0.5,
+                    _ => 0.25,
                 }
-            }
+            };
+            attacker_choice.heal = Some(Heal {
+                target: MoveTarget::User,
+                amount: modified_heal_fraction(attacker.maxhp, modifier),
+            });
         }
         Choices::NORETREAT => {
             if attacking_side
@@ -351,12 +360,25 @@ pub fn modify_choice(
             }
         }
         Choices::SHOREUP => {
-            if state.weather_is_active(&Weather::SAND) {
-                attacker_choice.heal = Some(Heal {
-                    target: MoveTarget::User,
-                    amount: 0.667,
-                });
-            }
+            let modifier = if state.weather_is_active(&Weather::SAND) {
+                BOOSTED_HEAL_MODIFIER
+            } else {
+                0.5
+            };
+            attacker_choice.heal = Some(Heal {
+                target: MoveTarget::User,
+                amount: modified_heal_fraction(
+                    attacking_side.get_active_immutable().maxhp,
+                    modifier,
+                ),
+            });
+        }
+        Choices::STEELBEAM | Choices::CHLOROBLAST => {
+            let maxhp = attacking_side.get_active_immutable().maxhp;
+            attacker_choice.heal = Some(Heal {
+                target: MoveTarget::User,
+                amount: -1.0 * ((maxhp + 1) / 2) as f32 / maxhp as f32,
+            });
         }
         Choices::STEELROLLER => {
             if state.terrain.terrain_type == Terrain::NONE {
@@ -1016,7 +1038,7 @@ pub fn choice_before_move(
             attacker.hp = 0;
         }
         Choices::MINDBLOWN if defender.ability != Abilities::DAMP => {
-            let damage_amount = cmp::min(attacker.maxhp / 2, attacker.hp);
+            let damage_amount = cmp::min((attacker.maxhp + 1) / 2, attacker.hp);
             instructions
                 .instruction_list
                 .push(Instruction::Damage(DamageInstruction {
