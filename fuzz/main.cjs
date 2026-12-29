@@ -96,6 +96,7 @@ async function play(game) {
 				}
 			});
 		}
+		const items = new Map(battle.sides.flatMap(s => s.pokemon).map(p => [p, p.item]));
 		const logStart = battle.log.length;
 		const recording = startRecording();
 		battle.sides.forEach((s, i) => {
@@ -141,7 +142,7 @@ async function play(game) {
 			count(stats.skipped, verdict);
 			continue;
 		}
-		const omission = omissions.find(o => o.test({ verdict, details, log, battle, active: pre.value.sides.map(s => s.active), items: pre.value.sides.map(s => s.item), choices }));
+		const omission = omissions.find(o => o.test({ verdict, details, log, battle, active: pre.value.sides.map(s => s.active), items, choices }));
 		if (omission) {
 			count(stats.omitted, omission.id);
 			continue;
