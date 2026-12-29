@@ -3,7 +3,7 @@ use super::damage_calc::move_type_effectiveness;
 use super::generate_instructions::{
     add_remove_status_instructions, apply_boost_from_opponent, apply_boost_instruction,
 };
-use super::items::{is_choice_item, Items};
+use super::items::{eat_stolen_berry, is_berry, is_choice_item, Items};
 use super::state::{PokemonVolatileStatus, Terrain, Weather};
 use crate::choices::{
     Boost, Choice, Choices, Effect, Heal, MoveCategory, MoveTarget, Secondary, StatBoosts,
@@ -1030,6 +1030,25 @@ pub fn choice_after_damage_hit(
                         &mut instructions.instruction_list,
                     );
                 }
+            }
+        }
+        Choices::BUGBITE | Choices::PLUCK => {
+            let defender_active = defending_side.get_active();
+            let berry = defender_active.item;
+            if attacking_side.get_active_immutable().hp > 0
+                && is_berry(berry)
+                && defender_active.item_can_be_removed()
+                && !hit_sub
+            {
+                instructions.instruction_list.push(Instruction::ChangeItem(
+                    ChangeItemInstruction {
+                        side_ref: attacking_side_ref.get_other_side(),
+                        current_item: berry,
+                        new_item: Items::NONE,
+                    },
+                ));
+                defender_active.item = Items::NONE;
+                eat_stolen_berry(berry, attacking_side_ref, attacking_side, instructions);
             }
         }
         Choices::THIEF => {

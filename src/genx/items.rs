@@ -376,7 +376,7 @@ Regarding berries:
     move AND at the end-of-turn should be accurate enough for a simulation. The item is
     removed after this is triggered so only one will take effect
 */
-fn lum_berry(
+fn cure_status_and_confusion(
     side_ref: &SideReference,
     attacking_side: &mut Side,
     instructions: &mut StateInstructions,
@@ -414,6 +414,14 @@ fn lum_berry(
                 },
             ));
     }
+}
+
+fn lum_berry(
+    side_ref: &SideReference,
+    attacking_side: &mut Side,
+    instructions: &mut StateInstructions,
+) {
+    cure_status_and_confusion(side_ref, attacking_side, instructions);
     let active_pkmn = attacking_side.get_active();
     instructions
         .instruction_list
@@ -515,6 +523,92 @@ fn boost_berry(
             new_item: Items::NONE,
         }));
     attacker.item = Items::NONE;
+}
+
+pub fn is_berry(item: Items) -> bool {
+    matches!(
+        item,
+        Items::ASPEARBERRY
+            | Items::BABIRIBERRY
+            | Items::CHARTIBERRY
+            | Items::CHERIBERRY
+            | Items::CHESTOBERRY
+            | Items::CHILANBERRY
+            | Items::CHOPLEBERRY
+            | Items::COBABERRY
+            | Items::COLBURBERRY
+            | Items::CUSTAPBERRY
+            | Items::HABANBERRY
+            | Items::KASIBBERRY
+            | Items::KEBIABERRY
+            | Items::LIECHIBERRY
+            | Items::LUMBERRY
+            | Items::OCCABERRY
+            | Items::PASSHOBERRY
+            | Items::PAYAPABERRY
+            | Items::PECHABERRY
+            | Items::PETAYABERRY
+            | Items::RAWSTBERRY
+            | Items::RINDOBERRY
+            | Items::ROSELIBERRY
+            | Items::SALACBERRY
+            | Items::SHUCABERRY
+            | Items::SITRUSBERRY
+            | Items::TANGABERRY
+            | Items::WACANBERRY
+            | Items::YACHEBERRY
+    )
+}
+
+pub fn eat_stolen_berry(
+    berry: Items,
+    side_ref: &SideReference,
+    side: &mut Side,
+    instructions: &mut StateInstructions,
+) {
+    let active_index = side.active_index;
+    let healing_is_blocked = side.healing_is_blocked();
+    let active_pkmn = side.get_active();
+    let cures_status = match berry {
+        Items::ASPEARBERRY => active_pkmn.status == PokemonStatus::FREEZE,
+        Items::CHERIBERRY => active_pkmn.status == PokemonStatus::PARALYZE,
+        Items::CHESTOBERRY => active_pkmn.status == PokemonStatus::SLEEP,
+        Items::PECHABERRY => matches!(
+            active_pkmn.status,
+            PokemonStatus::POISON | PokemonStatus::TOXIC
+        ),
+        Items::RAWSTBERRY => active_pkmn.status == PokemonStatus::BURN,
+        _ => false,
+    };
+    if cures_status {
+        add_remove_status_instructions(instructions, active_index, *side_ref, side);
+    }
+    match berry {
+        Items::LUMBERRY => cure_status_and_confusion(side_ref, side, instructions),
+        Items::SITRUSBERRY if !healing_is_blocked => {
+            let active_pkmn = side.get_active();
+            let heal_amount = cmp::min(active_pkmn.maxhp / 4, active_pkmn.maxhp - active_pkmn.hp);
+            if heal_amount > 0 {
+                active_pkmn.hp += heal_amount;
+                instructions
+                    .instruction_list
+                    .push(Instruction::Heal(HealInstruction {
+                        side_ref: *side_ref,
+                        heal_amount,
+                    }));
+            }
+        }
+        Items::LIECHIBERRY | Items::PETAYABERRY | Items::SALACBERRY => {
+            let stat = match berry {
+                Items::LIECHIBERRY => PokemonBoostableStat::Attack,
+                Items::PETAYABERRY => PokemonBoostableStat::SpecialAttack,
+                _ => PokemonBoostableStat::Speed,
+            };
+            apply_boost_instruction(side, &stat, &1, side_ref, side_ref, instructions);
+        }
+        _ => {}
+    }
+    cheek_pouch(side_ref, side, instructions);
 }
 
 fn prevents_eating_berries(pokemon: &Pokemon) -> bool {
