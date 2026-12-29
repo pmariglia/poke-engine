@@ -151,6 +151,7 @@ engine's approximated hit counts.
 - **White Herb restores stats as soon as Intimidate or Sticky Web lowers them on a switch-in**, not after the next move.
 - **Parting Shot and other sound moves lower stats through a Substitute** (gen 6+), and so does Sticky Web after Shed Tail.
 - **Gooey's Speed drop counts as coming from the opponent**, so Clear Body blocks it and Defiant reacts. Weak Armor activates for every hit.
+- **A frozen Pokemon gets its chance to thaw even if it flinches.**
 
 ## Existing tests that were changed
 

@@ -3157,12 +3157,13 @@ fn generate_instructions_from_move_with_applied_prefix(
     }
 
     if cannot_use_move(state, &choice, &attacking_side) {
-        if state
-            .get_side_immutable(&attacking_side)
-            .get_active_immutable()
-            .status
-            == PokemonStatus::SLEEP
-            && !choice.sleep_talk_move
+        if matches!(
+            state
+                .get_side_immutable(&attacking_side)
+                .get_active_immutable()
+                .status,
+            PokemonStatus::SLEEP | PokemonStatus::FREEZE
+        ) && !choice.sleep_talk_move
         {
             generate_instructions_from_existing_status_conditions(
                 state,
