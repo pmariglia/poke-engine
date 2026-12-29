@@ -540,6 +540,7 @@ pub fn ability_before_move(
     state: &mut State,
     choice: &mut Choice,
     side_ref: &SideReference,
+    hits_target: bool,
     instructions: &mut StateInstructions,
 ) {
     let (attacking_side, defending_side) = state.get_both_sides(side_ref);
@@ -553,7 +554,8 @@ pub fn ability_before_move(
         // Incomplete: IceFace should not stop secondaries, but setting base_power to 0 makes
         // secondaries not apply in this engine
         Abilities::ICEFACE => {
-            if defending_pkmn.id == PokemonName::EISCUE
+            if hits_target
+                && defending_pkmn.id == PokemonName::EISCUE
                 && choice.category == MoveCategory::Physical
                 && !ignores_target_ability(active_pkmn, choice, &defending_pkmn.ability)
             {
@@ -575,8 +577,9 @@ pub fn ability_before_move(
         // A move missing should not trigger this formechange
         #[cfg(not(any(feature = "gen8", feature = "gen9", feature = "champions")))]
         Abilities::DISGUISE
-            if (choice.category == MoveCategory::Physical
-                || choice.category == MoveCategory::Special)
+            if hits_target
+                && (choice.category == MoveCategory::Physical
+                    || choice.category == MoveCategory::Special)
                 && (defending_pkmn.id == PokemonName::MIMIKYU
                     || defending_pkmn.id == PokemonName::MIMIKYUTOTEM)
                 && !ignores_target_ability(active_pkmn, choice, &defending_pkmn.ability) =>
@@ -592,8 +595,9 @@ pub fn ability_before_move(
         }
         #[cfg(any(feature = "gen8", feature = "gen9", feature = "champions"))]
         Abilities::DISGUISE
-            if (choice.category == MoveCategory::Physical
-                || choice.category == MoveCategory::Special)
+            if hits_target
+                && (choice.category == MoveCategory::Physical
+                    || choice.category == MoveCategory::Special)
                 && (defending_pkmn.id == PokemonName::MIMIKYU
                     || defending_pkmn.id == PokemonName::MIMIKYUTOTEM)
                 && !ignores_target_ability(active_pkmn, choice, &defending_pkmn.ability) =>

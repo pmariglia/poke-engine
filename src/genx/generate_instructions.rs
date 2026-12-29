@@ -2092,7 +2092,34 @@ fn before_move(
     #[cfg(feature = "terastallization")]
     terastallized_base_power_floor(state, choice, attacking_side);
 
-    ability_before_move(state, choice, attacking_side, incoming_instructions);
+    let defending_side = state.get_side_immutable(&attacking_side.get_other_side());
+    let hits_target = if matches!(
+        defending_side.get_active_immutable().ability,
+        Abilities::ICEFACE | Abilities::DISGUISE
+    ) {
+        let mut modified_choice = choice.clone();
+        modify_choice(state, &mut modified_choice, defender_choice, attacking_side);
+        !modified_choice.blocked
+            && !(choice.flags.protect
+                && [
+                    PokemonVolatileStatus::PROTECT,
+                    PokemonVolatileStatus::SPIKYSHIELD,
+                    PokemonVolatileStatus::BANEFULBUNKER,
+                    PokemonVolatileStatus::BURNINGBULWARK,
+                    PokemonVolatileStatus::SILKTRAP,
+                ]
+                .iter()
+                .any(|v| defending_side.volatile_statuses.contains(v)))
+    } else {
+        true
+    };
+    ability_before_move(
+        state,
+        choice,
+        attacking_side,
+        hits_target,
+        incoming_instructions,
+    );
     item_before_move(state, choice, attacking_side, incoming_instructions);
     choice_before_move(state, choice, attacking_side, incoming_instructions);
 
