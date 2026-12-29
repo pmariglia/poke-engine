@@ -1066,6 +1066,22 @@ pub fn ability_after_damage_hit(
     }
 }
 
+fn shields_down_forme_change(
+    active_pkmn: &mut Pokemon,
+    new_id: PokemonName,
+    side_ref: &SideReference,
+    instructions: &mut StateInstructions,
+) {
+    instructions
+        .instruction_list
+        .push(Instruction::FormeChange(FormeChangeInstruction {
+            side_ref: *side_ref,
+            name_change: new_id as i16 - active_pkmn.id as i16,
+        }));
+    active_pkmn.id = new_id;
+    active_pkmn.recalculate_stats(side_ref, instructions);
+}
+
 pub fn ability_on_switch_out(
     state: &mut State,
     side_ref: &SideReference,
@@ -1099,6 +1115,9 @@ pub fn ability_on_switch_out(
                 active_pkmn.id = PokemonName::PALAFINHERO;
                 active_pkmn.recalculate_stats(side_ref, instructions);
             }
+        }
+        Abilities::SHIELDSDOWN if active_pkmn.id == PokemonName::MINIORMETEOR => {
+            shields_down_forme_change(active_pkmn, PokemonName::MINIOR, side_ref, instructions);
         }
         Abilities::HUNGERSWITCH => {
             if active_pkmn.id == PokemonName::MORPEKOHANGRY && !active_pkmn.terastallized {
@@ -1744,6 +1763,18 @@ pub fn ability_on_switch_in(
                     &PokemonBoostableStat::Attack,
                     &1,
                     side_ref,
+                    side_ref,
+                    instructions,
+                );
+            }
+        }
+        Abilities::SHIELDSDOWN => {
+            let active_pkmn = attacking_side.get_active();
+            if active_pkmn.hp > active_pkmn.maxhp / 2 && active_pkmn.id != PokemonName::MINIORMETEOR
+            {
+                shields_down_forme_change(
+                    active_pkmn,
+                    PokemonName::MINIORMETEOR,
                     side_ref,
                     instructions,
                 );

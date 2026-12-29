@@ -17,7 +17,13 @@ impl PokemonName {
     */
     pub fn base_stats(&self) -> (i16, i16, i16, i16, i16, i16) {
         match self {
-            PokemonName::MINIOR => (60, 100, 60, 100, 60, 120),
+            PokemonName::MINIOR
+            | PokemonName::MINIORORANGE
+            | PokemonName::MINIORYELLOW
+            | PokemonName::MINIORGREEN
+            | PokemonName::MINIORBLUE
+            | PokemonName::MINIORINDIGO
+            | PokemonName::MINIORVIOLET => (60, 100, 60, 100, 60, 120),
             PokemonName::MINIORMETEOR => (60, 60, 100, 60, 100, 60),
             PokemonName::WISHIWASHI => (45, 20, 20, 25, 25, 40),
             PokemonName::WISHIWASHISCHOOL => (45, 140, 130, 140, 135, 30),

@@ -25600,3 +25600,30 @@ fn test_cheekpouch_heals_when_eating_a_berry() {
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[test]
+fn test_shieldsdown_changes_forme_when_switching_in_and_out() {
+    let mut state = State::default();
+    state.side_one.pokemon[PokemonIndex::P1].id = PokemonName::MINIORINDIGO;
+    state.side_one.pokemon[PokemonIndex::P1].ability = Abilities::SHIELDSDOWN;
+    state.side_one.pokemon[PokemonIndex::P1].base_ability = Abilities::SHIELDSDOWN;
+
+    let vec_of_instructions = generate_instructions_with_state_assertion(
+        &mut state,
+        &MoveChoice::Switch(PokemonIndex::P1),
+        &MoveChoice::None,
+    );
+    state.apply_instructions(&vec_of_instructions[0].instruction_list);
+    let defense = state.side_one.get_active().defense;
+    assert_eq!(PokemonName::MINIORMETEOR, state.side_one.get_active().id);
+
+    let vec_of_instructions = generate_instructions_with_state_assertion(
+        &mut state,
+        &MoveChoice::Switch(PokemonIndex::P0),
+        &MoveChoice::None,
+    );
+    state.apply_instructions(&vec_of_instructions[0].instruction_list);
+    let benched = &state.side_one.pokemon[PokemonIndex::P1];
+    assert_eq!(PokemonName::MINIOR, benched.id);
+    assert!(benched.defense < defense);
+}

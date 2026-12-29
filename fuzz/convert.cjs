@@ -57,7 +57,7 @@ function convertPokemon(pokemon) {
 		return `${upper(slot.id)};${!!lock && lock !== slot.id};${Math.min(slot.pp, 100)}`;
 	});
 	return [
-		upper(pokemon.species.id),
+		upper(pokemon.species.id).replace(/^MINIOR(?!METEOR).*/, 'MINIOR'),
 		pokemon.level,
 		...types(pokemon.types),
 		...types(pokemon.species.types),

@@ -57,6 +57,7 @@ engine's approximated hit counts.
 - **Mirror Armor reflects stat drops caused by the opponent**, including Intimidate, Defog and Sticky Web.
 - **Alluring Voice confuses and Burning Jealousy burns a target that raised its own stats earlier in the turn.** Boosts from items or abilities in the same turn are not tracked.
 - **Cheek Pouch heals 1/3 of max HP after eating a Sitrus, Lum or single-status berry.**
+- **Shields Down changes Minior's forme on switching in and out**, not only at the end of the turn, and knows the base stats of every colour. The core forme always returns as `MINIOR`, so the fuzzer ignores the colour.
 
 ## Existing tests that were changed
 
