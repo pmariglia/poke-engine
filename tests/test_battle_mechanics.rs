@@ -25718,3 +25718,30 @@ fn test_doubleshock_does_not_change_type_when_terastallized() {
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[test]
+fn test_defog_with_infiltrator_lowers_evasion_behind_substitute() {
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::INFILTRATOR;
+    state
+        .side_two
+        .volatile_statuses
+        .insert(PokemonVolatileStatus::SUBSTITUTE);
+    state.side_two.substitute_health = 10;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::DEFOG,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![Instruction::Boost(BoostInstruction {
+            side_ref: SideReference::SideTwo,
+            stat: PokemonBoostableStat::Evasion,
+            amount: -1,
+        })],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}

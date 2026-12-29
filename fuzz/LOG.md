@@ -61,6 +61,7 @@ engine's approximated hit counts.
 - **Yawn checks for terrains and abilities that prevent sleep when it triggers**, and it can be applied to a Comatose Pokemon without effect.
 - **Status moves of a Pokemon with Mycelium Might go last in their priority bracket.**
 - **Double Shock and Burn Up do not remove the user's type while it is Terastallized.**
+- **Defog from an Infiltrator user lowers evasion through a Substitute.**
 
 ## Existing tests that were changed
 

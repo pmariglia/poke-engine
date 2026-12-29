@@ -1222,10 +1222,17 @@ pub fn choice_hazard_clear(
         Choices::DEFOG
             if defending_side.get_active_immutable().ability != Abilities::GOODASGOLD =>
         {
-            if !defending_side
+            let behind_substitute = defending_side
                 .volatile_statuses
-                .contains(&PokemonVolatileStatus::SUBSTITUTE)
-            {
+                .contains(&PokemonVolatileStatus::SUBSTITUTE);
+            let infiltrates = behind_substitute
+                && attacking_side.get_active_immutable().ability == Abilities::INFILTRATOR;
+            if infiltrates {
+                defending_side
+                    .volatile_statuses
+                    .remove(&PokemonVolatileStatus::SUBSTITUTE);
+            }
+            if !behind_substitute || infiltrates {
                 apply_boost_from_opponent(
                     state,
                     &PokemonBoostableStat::Evasion,
@@ -1234,6 +1241,12 @@ pub fn choice_hazard_clear(
                     false,
                     instructions,
                 );
+            }
+            if infiltrates {
+                state
+                    .get_side(&attacking_side_ref.get_other_side())
+                    .volatile_statuses
+                    .insert(PokemonVolatileStatus::SUBSTITUTE);
             }
             if state.terrain.terrain_type != Terrain::NONE {
                 instructions
