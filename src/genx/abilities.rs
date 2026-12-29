@@ -2987,6 +2987,24 @@ pub fn ability_modify_attack_against(
         }
         Abilities::MAGICBOUNCE => {
             if attacker_choice.flags.reflectable {
+                if attacker_choice.move_id == Choices::STRENGTHSAP {
+                    attacker_choice.heal = if attacking_side.attack_boost == -6 {
+                        None
+                    } else {
+                        Some(Heal {
+                            target: MoveTarget::Opponent,
+                            amount: attacking_side
+                                .calculate_boosted_stat(PokemonBoostableStat::Attack)
+                                as f32
+                                / target_pkmn.maxhp as f32,
+                        })
+                    };
+                }
+                if let Some(boost) = &mut attacker_choice.boost {
+                    if boost.target == MoveTarget::Opponent {
+                        boost.target = MoveTarget::User;
+                    }
+                }
                 attacker_choice.target = MoveTarget::User;
                 if let Some(side_condition) = &mut attacker_choice.side_condition {
                     if side_condition.target == MoveTarget::Opponent {

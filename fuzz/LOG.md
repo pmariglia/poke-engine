@@ -123,6 +123,7 @@ engine's approximated hit counts.
 - **Soul-Heart activates when the opponent faints at the end of the turn or to entry hazards.**
 - **Meloetta returns to its Aria forme when it switches out**, and the Protect counter resets at the switch instead of at the end of the turn.
 - **Lightning Rod, Motor Drive and Volt Absorb activate on Ground types.**
+- **Magic Bounce reflects moves that lower stats, including Strength Sap.**
 
 ## Existing tests that were changed
 
