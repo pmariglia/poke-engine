@@ -711,6 +711,13 @@ fn generate_instructions_from_switch_in_effects(
     #[cfg(any(feature = "gen9", feature = "champions"))]
     {
         end_field_abilities_after_change(state, first_new_instruction, incoming_instructions);
+        if state.weather.weather_type == Weather::SUN && !state.weather_is_active(&Weather::SUN) {
+            end_protosynthesis(
+                state,
+                [&SideReference::SideOne, &SideReference::SideTwo],
+                incoming_instructions,
+            );
+        }
         protosynthesis_and_quarkdrive_after_field_change(state, incoming_instructions);
     }
     item_on_switch_in(state, &switching_side_ref, incoming_instructions);

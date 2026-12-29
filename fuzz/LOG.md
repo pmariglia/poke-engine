@@ -253,6 +253,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Trace does not copy Gulp Missile**, which cannot be suppressed.
 - **The turn order uses the speed after terastallizing or mega evolving** (gen 7+), such as the boost from Embody Aspect.
 - **A Parting Shot reflected by Magic Bounce switches out the Pokemon that reflected it.**
+- **Air Lock and Cloud Nine end Protosynthesis when they switch in.**
 
 ## Existing tests that were changed
 
