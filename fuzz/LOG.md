@@ -66,6 +66,7 @@ engine's approximated hit counts.
 - **Unburden activates when the holder loses its item**, and only doubles Speed while no item is held. The engine never set the volatile before.
 - **Sitrus, Lum and single-status berries are eaten as soon as a move triggers them** instead of before the holder's next move or at the end of the turn. This matters when the opponent pivots out.
 - **Natural Cure resets the sleep and Rest counters.**
+- **Salt Cure and other volatile statuses from attacks do not affect a Pokemon whose Substitute took the hit.**
 
 ## Existing tests that were changed
 

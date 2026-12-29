@@ -4504,7 +4504,11 @@ fn run_move(
         if !choice.blocked {
             choice_hazard_clear(state, &choice, &attacking_side, &mut instructions);
         }
-        if let Some(volatile_status) = &choice.volatile_status {
+        if let Some(volatile_status) = choice
+            .volatile_status
+            .as_ref()
+            .filter(|v| !(hit_sub && v.target == MoveTarget::Opponent))
+        {
             get_instructions_from_volatile_statuses(
                 state,
                 &choice,
