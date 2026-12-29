@@ -32,6 +32,7 @@ engine's approximated hit counts.
 - **Fake Out after a turn in which its user could not move is omitted.** See Unresolved.
 - **The damage check allows one more rounding step for 4x weaknesses.** Mach Punch from a Guts user into Bastiodon was 12 HP off, because Showdown rounds the boosted attack stat down.
 - **Supreme Overlord after Revival Blessing, and Power Herb without a target, are omitted.** See Unresolved. Critical hits also get one more rounding step.
+- **The rounding allowance is doubled when Fickle Beam deals double damage**, because the checker doubles the calculated damage and its rounding error with it.
 - **Hazard order, berries after Unnerve leaves, and Soul-Heart at -5 are omitted.** See Unresolved. The damage check also uses the real effectiveness of Freeze-Dry against Water.
 
 ## Result

@@ -323,7 +323,7 @@ fn check_damage(oracles: &[SideOracle; 2]) -> Vec<String> {
                 } else {
                     c.effectiveness
                 };
-                (e - damage).abs() <= damage * 0.02 + 1.0 + rounding_steps * effectiveness
+                (e - damage).abs() <= damage * 0.02 + 1.0 + rounding_steps * effectiveness * m
             })
         }) {
             problems.push(format!(
