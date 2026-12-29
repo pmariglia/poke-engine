@@ -1766,6 +1766,7 @@ fn can_be_traced(ability: Abilities) -> bool {
             | Abilities::EMBODYASPECTWELLSPRING
             | Abilities::FLOWERGIFT
             | Abilities::FORECAST
+            | Abilities::GULPMISSILE
             | Abilities::HUNGERSWITCH
             | Abilities::ICEFACE
             | Abilities::ILLUSION

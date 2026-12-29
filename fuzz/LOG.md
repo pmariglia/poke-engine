@@ -248,6 +248,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Moves with a charging turn start charging even if the target has fainted.**
 - **Gulp Missile activates when Surf hits a substitute.**
 - **Psychic Terrain does not block entry hazards from a Prankster user**, because they target the side and not the Pokemon.
+- **Trace does not copy Gulp Missile**, which cannot be suppressed.
 
 ## Existing tests that were changed
 
