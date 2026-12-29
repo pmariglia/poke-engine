@@ -1,11 +1,14 @@
 use super::abilities::{
-    ignores_target_ability, restore_ice_face, target_item_can_be_removed, Abilities,
+    ability_after_damage_hit, ignores_target_ability, restore_ice_face, target_item_can_be_removed,
+    Abilities,
 };
 use super::damage_calc::move_type_effectiveness;
 use super::generate_instructions::{
     add_remove_status_instructions, apply_boost_from_opponent, apply_boost_instruction,
 };
-use super::items::{eat_stolen_berry, is_berry, is_choice_item, Items};
+use super::items::{
+    eat_stolen_berry, is_berry, is_choice_item, rocky_helmet_after_damage_hit, Items,
+};
 use super::state::{PokemonVolatileStatus, Terrain, Weather};
 use crate::choices::{
     Boost, Choice, Choices, Effect, Heal, MoveCategory, MoveTarget, Secondary, StatBoosts,
@@ -1594,6 +1597,42 @@ pub fn choice_hazard_clear(
     }
 }
 
+fn return_damage(
+    state: &mut State,
+    choice: &mut Choice,
+    attacking_side_ref: &SideReference,
+    damage: i16,
+    instructions: &mut StateInstructions,
+) {
+    let target_side_ref = attacking_side_ref.get_other_side();
+    let target = state.get_side(&target_side_ref).get_active();
+    let damage_amount = cmp::min(damage, target.hp);
+    if damage_amount <= 0 {
+        return;
+    }
+    target.hp -= damage_amount;
+    instructions
+        .instruction_list
+        .push(Instruction::Damage(DamageInstruction {
+            side_ref: target_side_ref,
+            damage_amount,
+        }));
+    ability_after_damage_hit(
+        state,
+        choice,
+        attacking_side_ref,
+        damage_amount,
+        instructions,
+    );
+    rocky_helmet_after_damage_hit(
+        state,
+        attacking_side_ref,
+        choice,
+        damage_amount,
+        instructions,
+    );
+}
+
 pub fn choice_special_effect(
     state: &mut State,
     choice: &mut Choice,
@@ -1642,19 +1681,8 @@ pub fn choice_special_effect(
                     .get_active_immutable()
                     .has_type(&PokemonType::GHOST)
             {
-                let damage_amount = cmp::min(
-                    defending_side.damage_dealt.damage * 2,
-                    defending_side.get_active_immutable().hp,
-                );
-                if damage_amount > 0 {
-                    instructions
-                        .instruction_list
-                        .push(Instruction::Damage(DamageInstruction {
-                            side_ref: attacking_side_ref.get_other_side(),
-                            damage_amount: damage_amount,
-                        }));
-                    defending_side.get_active().hp -= damage_amount;
-                }
+                let damage = defending_side.damage_dealt.damage * 2;
+                return_damage(state, choice, attacking_side_ref, damage, instructions);
             }
         }
         Choices::MIRRORCOAT => {
@@ -1663,19 +1691,8 @@ pub fn choice_special_effect(
                     .get_active_immutable()
                     .has_type(&PokemonType::DARK)
             {
-                let damage_amount = cmp::min(
-                    defending_side.damage_dealt.damage * 2,
-                    defending_side.get_active_immutable().hp,
-                );
-                if damage_amount > 0 {
-                    instructions
-                        .instruction_list
-                        .push(Instruction::Damage(DamageInstruction {
-                            side_ref: attacking_side_ref.get_other_side(),
-                            damage_amount: damage_amount,
-                        }));
-                    defending_side.get_active().hp -= damage_amount;
-                }
+                let damage = defending_side.damage_dealt.damage * 2;
+                return_damage(state, choice, attacking_side_ref, damage, instructions);
             }
         }
         Choices::METALBURST | Choices::COMEUPPANCE => {
@@ -1683,19 +1700,8 @@ pub fn choice_special_effect(
                 && !defending_side.damage_dealt.hit_substitute
                 && !choice.first_move
             {
-                let damage_amount = cmp::min(
-                    (defending_side.damage_dealt.damage * 3) / 2,
-                    defending_side.get_active_immutable().hp,
-                );
-                if damage_amount > 0 {
-                    instructions
-                        .instruction_list
-                        .push(Instruction::Damage(DamageInstruction {
-                            side_ref: attacking_side_ref.get_other_side(),
-                            damage_amount: damage_amount,
-                        }));
-                    defending_side.get_active().hp -= damage_amount;
-                }
+                let damage = (defending_side.damage_dealt.damage * 3) / 2;
+                return_damage(state, choice, attacking_side_ref, damage, instructions);
             }
         }
         Choices::WISH => {

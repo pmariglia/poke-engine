@@ -22876,6 +22876,29 @@ fn test_dancer_does_not_copy_a_dance_that_failed() {
 }
 
 #[test]
+fn test_mirrorcoat_activates_the_ability_of_its_target() {
+    let mut state = State::default();
+    state.use_damage_dealt = true;
+    state.side_one.get_active().hp = 200;
+    state.side_one.get_active().maxhp = 200;
+    state.side_two.get_active().hp = 200;
+    state.side_two.get_active().maxhp = 200;
+    state.side_two.get_active().ability = Abilities::STAMINA;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::MIRRORCOAT,
+        Choices::WATERGUN,
+    );
+
+    assert_eq!(1, vec_of_instructions.len());
+    state.apply_instructions(&vec_of_instructions[0].instruction_list);
+    assert_eq!(168, state.side_one.get_active().hp);
+    assert_eq!(136, state.side_two.get_active().hp);
+    assert_eq!(1, state.side_two.defense_boost);
+}
+
+#[test]
 fn test_technician() {
     let mut state = State::default();
     state.side_one.get_active().ability = Abilities::TECHNICIAN;
