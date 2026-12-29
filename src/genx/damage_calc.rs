@@ -293,6 +293,10 @@ pub fn terrain_modifier(
     }
 }
 
+fn truncate(damage: f32) -> f32 {
+    damage as i32 as f32
+}
+
 fn volatile_status_modifier(choice: &Choice, attacking_side: &Side, defending_side: &Side) -> f32 {
     let mut modifier = 1.0;
     let atk = &attacking_side.volatile_statuses;
@@ -574,8 +578,8 @@ fn common_pkmn_damage_calc(
     let mut damage: f32;
     let mut crit_damage: f32;
     let mut common_damage = 2.0 * attacker.level as f32;
-    common_damage = common_damage.floor() / 5.0;
-    common_damage = common_damage.floor() + 2.0;
+    common_damage = truncate(common_damage) / 5.0;
+    common_damage = truncate(common_damage) + 2.0;
     let is_charged = choice.move_type == PokemonType::ELECTRIC
         && attacking_side
             .volatile_statuses
@@ -585,15 +589,15 @@ fn common_pkmn_damage_calc(
     } else {
         choice.base_power
     };
-    common_damage = common_damage.floor() * base_power;
+    common_damage = truncate(common_damage) * base_power;
 
     damage = common_damage * attacking_stat as f32 / defending_stat as f32;
-    damage = damage.floor() / 50.0;
-    damage = damage.floor() + 2.0;
+    damage = truncate(damage) / 50.0;
+    damage = truncate(damage) + 2.0;
 
     crit_damage = common_damage * crit_attacking_stat as f32 / crit_defending_stat as f32;
-    crit_damage = crit_damage.floor() / 50.0;
-    crit_damage = crit_damage.floor() + 2.0;
+    crit_damage = truncate(crit_damage) / 50.0;
+    crit_damage = truncate(crit_damage) + 2.0;
 
     let mut damage_modifier = 1.0;
     if defender.terastallized && choice.move_type == PokemonType::STELLAR {
@@ -696,16 +700,16 @@ pub fn calculate_damage(
 
     match _damage_rolls {
         DamageRolls::Average => {
-            damage = damage.floor() * 0.925;
-            crit_damage = crit_damage.floor() * 0.925;
+            damage = truncate(damage) * 0.925;
+            crit_damage = truncate(crit_damage) * 0.925;
         }
         DamageRolls::Min => {
-            damage = damage.floor() * 0.85;
-            crit_damage = crit_damage.floor() * 0.85;
+            damage = truncate(damage) * 0.85;
+            crit_damage = truncate(crit_damage) * 0.85;
         }
         DamageRolls::Max => {
-            damage = damage.floor();
-            crit_damage = crit_damage.floor();
+            damage = truncate(damage);
+            crit_damage = truncate(crit_damage);
         }
     }
 
