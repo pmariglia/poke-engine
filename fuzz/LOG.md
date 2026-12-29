@@ -147,6 +147,7 @@ engine's approximated hit counts.
 - **Substitute frees its user from Magma Storm, Whirlpool and similar moves.**
 - **Shed Tail fails if its user is the last Pokemon.**
 - **Defog does not remove Reflect, Light Screen or Aurora Veil from the user's own side.**
+- **Unnerve and As One stop the opponent from eating Sitrus, Lum and status berries.**
 
 ## Existing tests that were changed
 

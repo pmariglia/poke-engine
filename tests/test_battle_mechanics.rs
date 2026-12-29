@@ -29765,3 +29765,24 @@ fn test_defog_does_not_remove_the_users_screens() {
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[cfg(not(feature = "gen4"))]
+#[test]
+fn test_sitrusberry_is_not_eaten_against_unnerve() {
+    let mut state = State::default();
+    state.side_one.get_active().hp = 20;
+    state.side_one.get_active().item = Items::SITRUSBERRY;
+    state.side_two.get_active().ability = Abilities::UNNERVE;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SPLASH,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}

@@ -517,6 +517,14 @@ fn boost_berry(
     attacker.item = Items::NONE;
 }
 
+fn prevents_eating_berries(pokemon: &Pokemon) -> bool {
+    pokemon.hp > 0
+        && matches!(
+            pokemon.ability,
+            Abilities::UNNERVE | Abilities::ASONEGLASTRIER | Abilities::ASONESPECTRIER
+        )
+}
+
 pub fn item_before_move(
     state: &mut State,
     choice: &mut Choice,
@@ -529,6 +537,7 @@ pub fn item_before_move(
     // taken before borrowing the defender mutably: the resist berries need roost's effect on its types
     let defending_types =
         effective_defending_types(defending_side, defending_side.get_active_immutable());
+    let berries_are_blocked = prevents_eating_berries(defending_side.get_active_immutable());
     let defending_pkmn = defending_side.get_active();
     match defending_pkmn.item {
         Items::CHOPLEBERRY => damage_reduction_berry(
@@ -827,6 +836,17 @@ pub fn item_before_move(
             PokemonType::FAIRY,
             instructions,
         ),
+        Items::LUMBERRY
+        | Items::SITRUSBERRY
+        | Items::ASPEARBERRY
+        | Items::CHERIBERRY
+        | Items::CHESTOBERRY
+        | Items::PECHABERRY
+        | Items::RAWSTBERRY
+        | Items::PETAYABERRY
+        | Items::LIECHIBERRY
+        | Items::SALACBERRY
+            if berries_are_blocked => {}
         Items::LUMBERRY if active_pkmn.status != PokemonStatus::NONE => {
             lum_berry(side_ref, attacking_side, instructions)
         }
@@ -979,6 +999,13 @@ pub fn berry_end_of_turn(
     side_ref: &SideReference,
     instructions: &mut StateInstructions,
 ) {
+    if prevents_eating_berries(
+        state
+            .get_side_immutable(&side_ref.get_other_side())
+            .get_active_immutable(),
+    ) {
+        return;
+    }
     let attacking_side = state.get_side(side_ref);
     let healing_is_blocked = attacking_side.item_and_ability_healing_is_blocked();
     let is_confused = attacking_side
