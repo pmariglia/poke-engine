@@ -2380,6 +2380,32 @@ fn use_up_charge(
     }
 }
 
+#[cfg(not(feature = "gen4"))]
+fn explode_without_target(
+    state: &mut State,
+    choice: &Choice,
+    attacking_side: &SideReference,
+    incoming_instructions: &mut StateInstructions,
+) {
+    if !matches!(
+        choice.move_id,
+        Choices::EXPLOSION | Choices::MISTYEXPLOSION | Choices::SELFDESTRUCT
+    ) {
+        return;
+    }
+    let attacker = state.get_side(attacking_side).get_active();
+    if attacker.status == PokemonStatus::SLEEP && !choice.sleep_talk_move {
+        return;
+    }
+    incoming_instructions
+        .instruction_list
+        .push(Instruction::Damage(DamageInstruction {
+            side_ref: *attacking_side,
+            damage_amount: attacker.hp,
+        }));
+    attacker.hp = 0;
+}
+
 fn move_has_no_effect(state: &State, choice: &Choice, attacking_side_ref: &SideReference) -> bool {
     let (attacking_side, defending_side) = state.get_both_sides_immutable(attacking_side_ref);
     let defender = defending_side.get_active_immutable();
@@ -3505,6 +3531,8 @@ fn generate_instructions_from_move_with_applied_prefix(
     {
         #[cfg(any(feature = "gen9", feature = "champions"))]
         use_up_charge(state, choice, &attacking_side, &mut incoming_instructions);
+        #[cfg(not(feature = "gen4"))]
+        explode_without_target(state, choice, &attacking_side, &mut incoming_instructions);
         let applied_len = incoming_instructions.instruction_list.len();
         start_truant(state, &attacking_side, choice, &mut incoming_instructions);
         end_interrupted_locked_move(state, &attacking_side, &mut incoming_instructions);

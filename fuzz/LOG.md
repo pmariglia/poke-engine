@@ -237,6 +237,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Sitrus, Lum and status berries are eaten before their holder is dragged out** by Dragon Tail or Circle Throw.
 - **Unburden remembers that its item was swapped by Trick**, so it activates when the new item is lost. It still has no effect while the Pokemon holds an item.
 - **Fur Coat halves the damage of Psyshock, Psystrike and Secret Sword**, because they target Defense.
+- **Explosion, Self-Destruct and Misty Explosion make their user faint even if the target has already fainted** (gen 5+).
 
 ## Existing tests that were changed
 
