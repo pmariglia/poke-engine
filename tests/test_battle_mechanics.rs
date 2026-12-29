@@ -15578,6 +15578,33 @@ fn test_gulpmissile_activates_when_surf_hits_a_substitute() {
 }
 
 #[test]
+fn test_prankster_spikes_is_not_blocked_by_psychicterrain() {
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::PRANKSTER;
+    state.terrain.terrain_type = Terrain::PSYCHICTERRAIN;
+    state.terrain.turns_remaining = 5;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SPIKES,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::ChangeSideCondition(ChangeSideConditionInstruction {
+                side_ref: SideReference::SideTwo,
+                side_condition: PokemonSideCondition::Spikes,
+                amount: 1,
+            }),
+            Instruction::DecrementTerrainTurnsRemaining,
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[test]
 fn test_iceface_eiscue_taking_physical_hit() {
     let mut state = State::default();
     state.side_one.get_active().id = PokemonName::EISCUE;
