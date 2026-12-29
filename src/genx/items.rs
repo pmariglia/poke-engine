@@ -5,7 +5,9 @@ use super::damage_calc::{
 };
 use super::generate_instructions::{apply_boost_instruction, immune_to_status};
 use super::state::Terrain;
-use crate::choices::{Choice, Choices, Effect, MoveCategory, MoveTarget, Secondary, StatBoosts};
+use crate::choices::{
+    Choice, Choices, Effect, MoveCategory, MoveTarget, Secondary, StatBoosts, MOVES,
+};
 use crate::define_enum_with_from_str;
 use crate::engine::generate_instructions::add_remove_status_instructions;
 use crate::instruction::{
@@ -1167,6 +1169,44 @@ fn eat_residual_berry(
             status_cure_berry(Items::RAWSTBERRY, side_ref, attacking_side, instructions)
         }
         _ => {}
+    }
+}
+
+pub fn item_after_future_sight(
+    state: &mut State,
+    side_ref: &SideReference,
+    hit_substitute: bool,
+    instructions: &mut StateInstructions,
+) {
+    let side = state.get_side(side_ref);
+    let active = side.get_active_immutable();
+    if active.hp == 0 {
+        return;
+    }
+    let item = active.item;
+    match item {
+        Items::AIRBALLOON => {}
+        Items::WEAKNESSPOLICY
+            if !hit_substitute
+                && move_type_effectiveness(MOVES.get(&Choices::FUTURESIGHT).unwrap(), side)
+                    > 1.0 => {}
+        _ => return,
+    }
+    side.get_active().item = Items::NONE;
+    instructions
+        .instruction_list
+        .push(Instruction::ChangeItem(ChangeItemInstruction {
+            side_ref: *side_ref,
+            current_item: item,
+            new_item: Items::NONE,
+        }));
+    if item == Items::WEAKNESSPOLICY {
+        for stat in [
+            PokemonBoostableStat::Attack,
+            PokemonBoostableStat::SpecialAttack,
+        ] {
+            apply_boost_instruction(side, &stat, &2, side_ref, side_ref, instructions);
+        }
     }
 }
 

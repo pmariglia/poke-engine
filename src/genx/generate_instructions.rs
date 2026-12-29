@@ -45,9 +45,9 @@ use super::damage_calc::terrain_modifier;
 use super::damage_calc::{calculate_damage, type_effectiveness_modifier, DamageRolls};
 use super::items::{
     berry_end_of_turn, is_choice_item, is_end_of_turn_item, is_residual_heal_item,
-    item_before_move, item_end_of_turn, item_modify_attack_against, item_modify_attack_being_used,
-    item_on_residual_heal, item_on_switch_in, prevents_eating_berries,
-    rocky_helmet_after_damage_hit, Items,
+    item_after_future_sight, item_before_move, item_end_of_turn, item_modify_attack_against,
+    item_modify_attack_being_used, item_on_residual_heal, item_on_switch_in,
+    prevents_eating_berries, rocky_helmet_after_damage_hit, Items,
 };
 use super::state::{MoveChoice, PokemonVolatileStatus, Terrain, Weather};
 use crate::choices::{Choice, MoveCategory};
@@ -4986,6 +4986,7 @@ fn end_of_turn_future_sight(
         let (attacking_side, defending_side) = state.get_both_sides(side_ref);
         if attacking_side.future_sight.0 > 0 {
             let mut damage_dealt = 0;
+            let mut hit_substitute = false;
             let decrement_future_sight_instruction =
                 Instruction::DecrementFutureSight(DecrementFutureSightInstruction {
                     side_ref: *side_ref,
@@ -5004,6 +5005,7 @@ fn end_of_turn_future_sight(
                     .volatile_statuses
                     .contains(&PokemonVolatileStatus::SUBSTITUTE)
                 {
+                    hit_substitute = damage > 0;
                     damage = cmp::min(damage, defending_side.substitute_health);
                     defending_side.substitute_health -= damage;
                     incoming_instructions
@@ -5043,6 +5045,14 @@ fn end_of_turn_future_sight(
                 .push(decrement_future_sight_instruction);
             if damage_dealt > 0 {
                 ability_after_future_sight(state, side_ref, damage_dealt, incoming_instructions);
+            }
+            if damage_dealt > 0 || hit_substitute {
+                item_after_future_sight(
+                    state,
+                    &side_ref.get_other_side(),
+                    hit_substitute,
+                    incoming_instructions,
+                );
             }
         }
     }

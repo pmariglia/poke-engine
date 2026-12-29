@@ -24382,6 +24382,69 @@ fn test_sitrusberry_is_eaten_between_the_hits_of_a_multi_hit_move() {
     assert!(hits[0] < berry && berry < hits[1]);
 }
 
+#[cfg(not(feature = "gen4"))]
+#[test]
+fn test_futuresight_pops_airballoon() {
+    for (pkmn_type, substitute_health, item) in [
+        (PokemonType::NORMAL, 0, Items::NONE),
+        (PokemonType::NORMAL, 200, Items::NONE),
+        (PokemonType::DARK, 200, Items::AIRBALLOON),
+    ] {
+        let mut state = State::default();
+        state.side_one.future_sight = (1, PokemonIndex::P0);
+        state.side_two.get_active().types.0 = pkmn_type;
+        state.side_two.get_active().hp = 1000;
+        state.side_two.get_active().maxhp = 1000;
+        state.side_two.get_active().item = Items::AIRBALLOON;
+        if substitute_health > 0 {
+            state
+                .side_two
+                .volatile_statuses
+                .insert(PokemonVolatileStatus::SUBSTITUTE);
+            state.side_two.substitute_health = substitute_health;
+        }
+
+        let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+            &mut state,
+            Choices::SPLASH,
+            Choices::SPLASH,
+        );
+
+        assert_eq!(1, vec_of_instructions.len());
+        state.apply_instructions(&vec_of_instructions[0].instruction_list);
+        assert_eq!(item, state.side_two.get_active().item);
+    }
+}
+
+#[cfg(any(feature = "gen6", feature = "gen7", feature = "gen8", feature = "gen9"))]
+#[test]
+fn test_futuresight_activates_weaknesspolicy_when_super_effective() {
+    for (pkmn_type, item, boost) in [
+        (PokemonType::FIGHTING, Items::NONE, 2),
+        (PokemonType::NORMAL, Items::WEAKNESSPOLICY, 0),
+        (PokemonType::DARK, Items::WEAKNESSPOLICY, 0),
+    ] {
+        let mut state = State::default();
+        state.side_one.future_sight = (1, PokemonIndex::P0);
+        state.side_two.get_active().hp = 1000;
+        state.side_two.get_active().maxhp = 1000;
+        state.side_two.get_active().types.0 = pkmn_type;
+        state.side_two.get_active().item = Items::WEAKNESSPOLICY;
+
+        let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+            &mut state,
+            Choices::SPLASH,
+            Choices::SPLASH,
+        );
+
+        assert_eq!(1, vec_of_instructions.len());
+        state.apply_instructions(&vec_of_instructions[0].instruction_list);
+        assert_eq!(item, state.side_two.get_active().item);
+        assert_eq!(boost, state.side_two.attack_boost);
+        assert_eq!(boost, state.side_two.special_attack_boost);
+    }
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();

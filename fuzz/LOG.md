@@ -322,6 +322,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Soul-Heart activates when the opponent knocks itself out in confusion or with Curse.**
 - **Magic Bounce does not reflect entry hazards after its Pokemon fainted.**
 - **Sitrus, Lum and status berries are eaten between the hits of a multi-hit move.**
+- **Air Balloon and Weakness Policy activate when their holder is hit by Future Sight.**
 
 ## Existing tests that were changed
 
