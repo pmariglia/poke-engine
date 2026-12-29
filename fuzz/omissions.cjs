@@ -20,6 +20,9 @@ module.exports = [
 	{ id: 'magnet rise', why: 'Magnet Rise has no duration', test: logged('|Magnet Rise') },
 	{ id: 'outrage and lum berry', why: 'the confusion from Outrage starts at the end of the turn', test: c => logged('[fatigue]')(c) && logged('|Lum Berry|')(c) },
 	{ id: 'multi hit move that breaks a disguise', why: 'the later hits do no damage', test: c => logged('-hitcount|')(c) && (logged('|ability: Ice Face')(c) || logged('|ability: Disguise')(c)) },
+	{ id: 'cute charm', why: 'Attract is not implemented', test: c => /Attract/.test(c.log.join('')) },
+	{ id: 'alluring voice', why: 'stat raises this turn are not tracked', test: c => /\|(Alluring Voice|Burning Jealousy)\|/.test(c.log.join('')) && only(/volatiles|status/)(c) },
+	{ id: 'confusion on waking up', why: 'confusion cannot end on the turn its Pokemon wakes up', test: c => /-curestatus\|[^|]*\|slp/.test(c.log.join('\n')) && logged('|confusion')(c) },
 	{ id: 'terapagos', why: 'needs an instruction that changes max HP, and the Stellar type', test: active(p => p.species.baseSpecies === 'Terapagos') },
 	{ id: 'disguise on a miss', why: 'formes change before the accuracy check', test: c => logged('|-miss|')(c) && active(p => ['disguise', 'iceface'].includes(p.ability))(c) },
 ];

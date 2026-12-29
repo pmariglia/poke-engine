@@ -34,6 +34,7 @@ engine's approximated hit counts.
 - **Truant is ignored while its user has to recharge**, because the recharge turn ends both.
 - **Lash Out, Magnet Rise ending, and Lum Berry curing Outrage's confusion are omitted.** See Unresolved.
 - **Multi-hit moves into Disguise or Ice Face are omitted.** See Unresolved.
+- **Cute Charm, Alluring Voice's confusion, and confusion ending on wake-up are omitted.** See Unresolved.
 
 ## Fixed
 
@@ -185,6 +186,7 @@ engine's approximated hit counts.
 - `test_defog_clears_terrain_and_side_conditions`: Defog no longer removes the user's own Reflect.
 - `test_partingshot_into_substitute_causes_switchout`: Parting Shot now lowers stats through the Substitute (gen 6+).
 - `test_contact_multi_hit_move_versus_rockyhelmet`, `test_triple_multihit_move_versus_substitute_and_rockyhelmet`: Rocky Helmet now activates for every hit.
+- `test_move_that_goes_through_protect`, `test_bypassing_protect_does_not_inflict_burn_against_burning_bulwark`: Hyperspace moves now remove the protecting effect.
 
 ## Reverted for slowdown
 
@@ -202,6 +204,9 @@ Each of these needs a design decision or new state, so I left the engine as it i
 - **Magnet Rise** never ends, because it has no duration.
 - **Outrage's confusion** starts at the end of the turn. In Showdown it starts right after the last use, so a Lum Berry is gone before the opponent moves.
 - **Multi-hit moves that break Disguise or Ice Face** do no damage with their later hits.
+- **Cute Charm** does nothing, because Attract is not implemented.
+- **Alluring Voice and Burning Jealousy** do not confuse or burn a target whose stats rose this turn.
+- **Confusion** cannot end on the turn its Pokemon wakes up.
 - **Terapagos**: Tera Shift and Terastallizing raise max HP, and there is no instruction for that. Tera Shell, Teraform Zero and the Stellar type are missing too.
 - **Disguise and Ice Face** break even when the move misses (existing comment in the code).
 - **Fickle Beam** always deals normal damage. Showdown doubles it 30% of the time.
