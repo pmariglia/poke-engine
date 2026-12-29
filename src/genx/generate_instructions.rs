@@ -2176,6 +2176,11 @@ fn move_has_no_effect(state: &State, choice: &Choice, attacking_side_ref: &SideR
     if choice.move_type == PokemonType::ELECTRIC
         && choice.target == MoveTarget::Opponent
         && defender.has_type(&PokemonType::GROUND)
+        && !(choice.category == MoveCategory::Status
+            && matches!(
+                defender.ability,
+                Abilities::LIGHTNINGROD | Abilities::MOTORDRIVE | Abilities::VOLTABSORB
+            ))
     {
         return true;
     } else if choice.move_id == Choices::ENCORE {

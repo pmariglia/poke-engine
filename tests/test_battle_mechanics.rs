@@ -28952,3 +28952,27 @@ fn test_switching_out_resets_the_protect_counter() {
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[cfg(not(feature = "gen4"))]
+#[test]
+fn test_lightningrod_activates_on_a_ground_type() {
+    let mut state = State::default();
+    state.side_two.get_active().ability = Abilities::LIGHTNINGROD;
+    state.side_two.get_active().types.0 = PokemonType::GROUND;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::THUNDERBOLT,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![Instruction::Boost(BoostInstruction {
+            side_ref: SideReference::SideTwo,
+            stat: PokemonBoostableStat::SpecialAttack,
+            amount: 1,
+        })],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
