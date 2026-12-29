@@ -3329,6 +3329,11 @@ fn generate_instructions_from_move_with_applied_prefix(
         state.apply_one_instruction(instruction);
     }
 
+    if !choice.first_move && state.get_side_immutable(&attacking_side).force_switch {
+        final_instructions.push_and_unwind(state, incoming_instructions);
+        return;
+    }
+
     if !choice.first_move
         && state
             .get_side(&attacking_side.get_other_side())
