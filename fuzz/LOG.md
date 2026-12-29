@@ -25,7 +25,7 @@ engine's approximated hit counts.
 - **Lash Out, Magnet Rise ending, and Lum Berry curing Outrage's confusion are omitted.** See Unresolved.
 - **Multi-hit moves into Disguise or Ice Face are omitted.** See Unresolved.
 - **Cute Charm, Alluring Voice's confusion, and confusion ending on wake-up are omitted.** See Unresolved.
-- **Differences that only last until the end of the turn are omitted**: the Protect counter, Outrage's confusion, and trapping after the trapper left.
+- **Differences that only last until the end of the turn are omitted**: the Protect counter, the end of Outrage's lock and its confusion, and trapping after the trapper left.
 - **The Speed of both active Pokemon is compared before every step**, after abilities, items, weather and boosts.
 - **Dancer with damaging dances, a reflected Whirlwind, and Anger Shell with a Sitrus Berry are omitted.** See Unresolved.
 - **A Sitrus Berry eaten between two hits is omitted.** See Unresolved.
@@ -313,7 +313,7 @@ Each of these needs a design decision or new state, so I left the engine as it i
 - **Eviolite** boosts every holder, because the engine does not know which Pokemon can still evolve. It only matters when Trick gives it to a fully evolved Pokemon.
 - **Lash Out** doubles when the user's stats were lowered this turn, which is not tracked.
 - **Magnet Rise** never ends, because it has no duration.
-- **Outrage's confusion** starts at the end of the turn. In Showdown it starts right after the last use, so a Lum Berry is gone before the opponent moves.
+- **Outrage's lock and confusion** change at the end of the turn. In Showdown the lock ends and the confusion starts right after the last use, so a Lum Berry is gone before the opponent moves, and the user is already free if the opponent then uses a move like U-turn.
 - **Multi-hit moves that break Disguise or Ice Face** do no damage with their later hits.
 - **Cute Charm** does nothing, because Attract is not implemented.
 - **Alluring Voice and Burning Jealousy** do not confuse or burn a target whose stats rose this turn.
