@@ -45,6 +45,7 @@ engine's approximated hit counts.
 - **Moves disabled by Outrage and similar are re-enabled when the lock ends**, unless a Choice item keeps them locked.
 - **A pivot move that knocks out the target no longer saves the target's move** for after the switch.
 - **Taunt lasts one turn less on a Pokemon that switched in the same turn**, like Showdown's `activeTurns` rule.
+- **Clear Body, Full Metal Body and similar only block stat drops.** They used to block Weakness Policy boosts caused by the opponent's move.
 
 ## Existing tests that were changed
 
