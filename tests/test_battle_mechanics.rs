@@ -22935,6 +22935,57 @@ fn test_sleeptalk_uses_one_pp_when_the_pokemon_with_pressure_switches_out() {
 }
 
 #[test]
+fn test_confusion_ends_when_a_sleeping_pokemon_uses_sleeptalk() {
+    let mut state = State::default();
+    for index in [PokemonMoveIndex::M2, PokemonMoveIndex::M3] {
+        state
+            .side_one
+            .get_active()
+            .replace_move(index, Choices::NONE);
+    }
+    state
+        .side_one
+        .get_active()
+        .replace_move(PokemonMoveIndex::M1, Choices::TACKLE);
+    state.side_one.get_active().status = PokemonStatus::SLEEP;
+    state.side_one.get_active().rest_turns = 3;
+    state
+        .side_one
+        .volatile_statuses
+        .insert(PokemonVolatileStatus::CONFUSION);
+    state.side_one.volatile_status_durations.confusion = 4;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SLEEPTALK,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::ChangeVolatileStatusDuration(ChangeVolatileStatusDurationInstruction {
+                side_ref: SideReference::SideOne,
+                volatile_status: PokemonVolatileStatus::CONFUSION,
+                amount: -4,
+            }),
+            Instruction::RemoveVolatileStatus(RemoveVolatileStatusInstruction {
+                side_ref: SideReference::SideOne,
+                volatile_status: PokemonVolatileStatus::CONFUSION,
+            }),
+            Instruction::DecrementRestTurns(DecrementRestTurnsInstruction {
+                side_ref: SideReference::SideOne,
+            }),
+            Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideTwo,
+                damage_amount: 48,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[test]
 fn test_technician() {
     let mut state = State::default();
     state.side_one.get_active().ability = Abilities::TECHNICIAN;

@@ -284,6 +284,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Dancer does not copy a dance that failed**, such as Swords Dance at +6.
 - **Counter, Mirror Coat, Metal Burst and Comeuppance activate abilities and Rocky Helmet** of the Pokemon they hit, such as Electromorphosis.
 - **Sleep Talk checks the Pressure of the Pokemon that just switched in**, not of the one that left.
+- **Confusion can end when a sleeping Pokemon uses Sleep Talk.**
 
 ## Existing tests that were changed
 

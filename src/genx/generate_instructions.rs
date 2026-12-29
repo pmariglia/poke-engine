@@ -6112,7 +6112,10 @@ fn chance_to_snap_out_of_confusion(
         return 0.0;
     }
     let active = attacking_side.get_active_immutable();
-    if active.hp <= 0 || matches!(active.status, PokemonStatus::SLEEP | PokemonStatus::FREEZE) {
+    if active.hp <= 0
+        || active.status == PokemonStatus::FREEZE
+        || (active.status == PokemonStatus::SLEEP && choice.move_id != Choices::SLEEPTALK)
+    {
         return 0.0;
     }
     match attacking_side.volatile_status_durations.confusion {
