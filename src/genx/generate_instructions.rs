@@ -2640,7 +2640,11 @@ fn before_move(
                 choice.move_id,
                 Choices::HYPERSPACEFURY | Choices::HYPERSPACEHOLE
             )
-            && attacker.ability != Abilities::INFILTRATOR;
+            && attacker.ability != Abilities::INFILTRATOR
+            && matches!(
+                defending_side.get_active_immutable().ability,
+                Abilities::ICEFACE | Abilities::DISGUISE
+            );
         let is_immune = type_effectiveness_modifier(
             &modified_choice.move_type,
             defending_side.get_active_immutable(),

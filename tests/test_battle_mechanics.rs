@@ -15552,6 +15552,32 @@ fn test_solarbeam_charges_without_a_target() {
 }
 
 #[test]
+fn test_gulpmissile_activates_when_surf_hits_a_substitute() {
+    let mut state = State::default();
+    state.side_one.get_active().id = PokemonName::CRAMORANT;
+    state.side_one.get_active().ability = Abilities::GULPMISSILE;
+    state
+        .side_two
+        .volatile_statuses
+        .insert(PokemonVolatileStatus::SUBSTITUTE);
+    state.side_two.substitute_health = 100;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SURF,
+        Choices::SPLASH,
+    );
+
+    assert_eq!(
+        vec_of_instructions[0].instruction_list[0],
+        Instruction::FormeChange(FormeChangeInstruction {
+            side_ref: SideReference::SideOne,
+            name_change: PokemonName::CRAMORANTGULPING as i16 - PokemonName::CRAMORANT as i16,
+        })
+    );
+}
+
+#[test]
 fn test_iceface_eiscue_taking_physical_hit() {
     let mut state = State::default();
     state.side_one.get_active().id = PokemonName::EISCUE;
