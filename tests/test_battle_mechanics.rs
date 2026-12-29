@@ -23599,6 +23599,31 @@ fn test_substitute_blocks_moves_reflected_by_magicbounce() {
     }
 }
 
+#[cfg(feature = "gen9")]
+#[test]
+fn test_myceliummight_poisons_through_purifyingsalt() {
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::MYCELIUMMIGHT;
+    state.side_two.get_active().ability = Abilities::PURIFYINGSALT;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::GLARE,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![Instruction::ChangeStatus(ChangeStatusInstruction {
+            side_ref: SideReference::SideTwo,
+            pokemon_index: PokemonIndex::P0,
+            old_status: PokemonStatus::NONE,
+            new_status: PokemonStatus::PARALYZE,
+        })],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();

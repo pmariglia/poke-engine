@@ -1217,6 +1217,40 @@ fn immune_to_status_ignoring_sleep_clause(
     }
 }
 
+fn get_instructions_from_status_of_move(
+    state: &mut State,
+    choice: &Choice,
+    status: &Status,
+    attacking_side_reference: &SideReference,
+    incoming_instructions: &mut StateInstructions,
+    hit_sub: bool,
+) {
+    let (attacking_side, defending_side) = state.get_both_sides(attacking_side_reference);
+    let ability = defending_side.get_active_immutable().ability;
+    let suppresses_ability = status.target == MoveTarget::Opponent
+        && matches!(
+            ability,
+            Abilities::PURIFYINGSALT | Abilities::SWEETVEIL | Abilities::LEAFGUARD
+        )
+        && ignores_target_ability(attacking_side.get_active_immutable(), choice, &ability);
+    if suppresses_ability {
+        defending_side.get_active().ability = Abilities::NONE;
+    }
+    get_instructions_from_status_effects(
+        state,
+        status,
+        attacking_side_reference,
+        incoming_instructions,
+        hit_sub,
+    );
+    if suppresses_ability {
+        state
+            .get_side(&attacking_side_reference.get_other_side())
+            .get_active()
+            .ability = ability;
+    }
+}
+
 fn get_instructions_from_status_effects(
     state: &mut State,
     status: &Status,
@@ -1650,8 +1684,9 @@ fn get_instructions_from_secondaries(
                 );
             }
             Effect::Status(status) => {
-                get_instructions_from_status_effects(
+                get_instructions_from_status_of_move(
                     state,
+                    attacker_choice,
                     &Status {
                         target: secondary.target.clone(),
                         status: status.clone(),
@@ -6349,8 +6384,9 @@ fn run_move(
             );
         }
         if let Some(status) = &choice.status {
-            get_instructions_from_status_effects(
+            get_instructions_from_status_of_move(
                 state,
+                choice,
                 status,
                 &attacking_side,
                 &mut instructions,

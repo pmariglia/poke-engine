@@ -299,6 +299,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Destiny Bond ends when its user attacks after the target has fainted.**
 - **Minior and Palafin have the weight of their current forme**, which matters for moves like Grass Knot.
 - **A Substitute blocks status moves that Magic Bounce reflects**, also if its user has Infiltrator.
+- **Mold Breaker, Mycelium Might and similar abilities inflict status through Purifying Salt, Sweet Veil and Leaf Guard.**
 
 ## Existing tests that were changed
 
