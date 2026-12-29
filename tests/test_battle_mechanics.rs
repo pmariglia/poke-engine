@@ -23624,6 +23624,30 @@ fn test_myceliummight_poisons_through_purifyingsalt() {
     assert_eq!(expected_instructions, vec_of_instructions);
 }
 
+#[cfg(any(feature = "gen8", feature = "gen9"))]
+#[test]
+fn test_gulpmissile_does_not_activate_when_the_attacker_fainted() {
+    let mut state = State::default();
+    state.side_two.get_active().id = PokemonName::CRAMORANTGULPING;
+    state.side_two.get_active().ability = Abilities::GULPMISSILE;
+    state.side_two.get_active().hp = 1000;
+    state.side_two.get_active().maxhp = 1000;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::EXPLOSION,
+        Choices::SPLASH,
+    );
+
+    assert_eq!(1, vec_of_instructions.len());
+    state.apply_instructions(&vec_of_instructions[0].instruction_list);
+    assert_eq!(0, state.side_one.get_active().hp);
+    assert_eq!(
+        PokemonName::CRAMORANTGULPING,
+        state.side_two.get_active().id
+    );
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();

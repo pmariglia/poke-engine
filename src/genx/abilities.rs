@@ -944,6 +944,7 @@ fn defender_ability_after_damage_hit(
         }
         Abilities::GULPMISSILE => {
             if damage_dealt > 0
+                && attacking_pkmn.hp > 0
                 && [PokemonName::CRAMORANTGORGING, PokemonName::CRAMORANTGULPING]
                     .contains(&defending_pkmn.id)
             {
