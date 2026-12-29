@@ -769,7 +769,7 @@ pub fn modify_choice(
         Choices::ERUPTION | Choices::WATERSPOUT | Choices::DRAGONENERGY => {
             let attacker = attacking_side.get_active_immutable();
             let hp_ratio = attacker.hp as f32 / attacker.maxhp as f32;
-            attacker_choice.base_power *= hp_ratio;
+            attacker_choice.base_power = (attacker_choice.base_power * hp_ratio).floor().max(1.0);
         }
         Choices::SUCKERPUNCH | Choices::THUNDERCLAP => {
             if !attacker_choice.first_move || defender_choice.category == MoveCategory::Status {

@@ -200,6 +200,7 @@ engine's approximated hit counts.
 - **A powder move reflected by Magic Bounce does not affect a Grass type or a Pokemon with Overcoat.**
 - **Truant ends when its Pokemon would have moved, not while the opponent is still choosing a replacement** after Parting Shot or U-turn.
 - **Destiny Bond ends if its user is stopped by sleep, freeze, paralysis, confusion or flinching.**
+- **The power of Eruption, Water Spout and Dragon Energy is rounded down**, with a minimum of 1.
 
 ## Existing tests that were changed
 
