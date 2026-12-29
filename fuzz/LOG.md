@@ -91,6 +91,7 @@ engine's approximated hit counts.
 - **A Pokemon that faints to entry hazards no longer activates its ability or item**, and a grounded Poison type absorbs Toxic Spikes even with Heavy-Duty Boots.
 - **Knock Off does not remove the item when the user faints to Rough Skin or Iron Barbs.**
 - **Ice Face and Disguise stay intact when the move fails or is blocked by Protect.**
+- **Ogerpon changes forme and gets Embody Aspect's boost when it Terastallizes.**
 
 ## Existing tests that were changed
 

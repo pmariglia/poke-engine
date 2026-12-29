@@ -27305,3 +27305,53 @@ fn test_disguise_stays_intact_behind_protect() {
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[cfg(feature = "terastallization")]
+#[test]
+fn test_ogerpon_changes_forme_when_terastallizing() {
+    let mut state = State::default();
+    state.side_one.get_active().id = PokemonName::OGERPONHEARTHFLAME;
+    state.side_one.get_active().ability = Abilities::MOLDBREAKER;
+    state.side_one.get_active().base_ability = Abilities::MOLDBREAKER;
+    state.side_one.get_active().tera_type = PokemonType::FIRE;
+    state
+        .side_one
+        .get_active()
+        .replace_move(PokemonMoveIndex::M0, Choices::SPLASH);
+
+    let vec_of_instructions = generate_instructions_with_state_assertion(
+        &mut state,
+        &MoveChoice::MoveTera(PokemonMoveIndex::M0),
+        &MoveChoice::None,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::ToggleTerastallized(ToggleTerastallizedInstruction {
+                side_ref: SideReference::SideOne,
+            }),
+            Instruction::FormeChange(FormeChangeInstruction {
+                side_ref: SideReference::SideOne,
+                name_change: PokemonName::OGERPONHEARTHFLAMETERA as i16
+                    - PokemonName::OGERPONHEARTHFLAME as i16,
+            }),
+            Instruction::ChangeAbility(ChangeAbilityInstruction {
+                side_ref: SideReference::SideOne,
+                ability_change: Abilities::EMBODYASPECTHEARTHFLAME as i16
+                    - Abilities::MOLDBREAKER as i16,
+            }),
+            Instruction::ChangeBaseAbility(ChangeAbilityInstruction {
+                side_ref: SideReference::SideOne,
+                ability_change: Abilities::EMBODYASPECTHEARTHFLAME as i16
+                    - Abilities::MOLDBREAKER as i16,
+            }),
+            Instruction::Boost(BoostInstruction {
+                side_ref: SideReference::SideOne,
+                stat: PokemonBoostableStat::Attack,
+                amount: 1,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}

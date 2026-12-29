@@ -5253,6 +5253,49 @@ fn handle_both_moves(
     }
 }
 
+fn change_ogerpon_forme(
+    state: &mut State,
+    side_ref: SideReference,
+    instructions: &mut StateInstructions,
+) {
+    let active = state.get_side(&side_ref).get_active();
+    let (new_id, new_ability) = match active.id {
+        PokemonName::OGERPON => (PokemonName::OGERPONTEALTERA, Abilities::EMBODYASPECTTEAL),
+        PokemonName::OGERPONWELLSPRING => (
+            PokemonName::OGERPONWELLSPRINGTERA,
+            Abilities::EMBODYASPECTWELLSPRING,
+        ),
+        PokemonName::OGERPONHEARTHFLAME => (
+            PokemonName::OGERPONHEARTHFLAMETERA,
+            Abilities::EMBODYASPECTHEARTHFLAME,
+        ),
+        PokemonName::OGERPONCORNERSTONE => (
+            PokemonName::OGERPONCORNERSTONETERA,
+            Abilities::EMBODYASPECTCORNERSTONE,
+        ),
+        _ => return,
+    };
+    let forme_instructions = [
+        Instruction::FormeChange(FormeChangeInstruction {
+            side_ref,
+            name_change: new_id as i16 - active.id as i16,
+        }),
+        Instruction::ChangeAbility(ChangeAbilityInstruction {
+            side_ref,
+            ability_change: new_ability as i16 - active.ability as i16,
+        }),
+        Instruction::ChangeBaseAbility(ChangeAbilityInstruction {
+            side_ref,
+            ability_change: new_ability as i16 - active.base_ability as i16,
+        }),
+    ];
+    for instruction in forme_instructions {
+        state.apply_one_instruction(&instruction);
+        instructions.instruction_list.push(instruction);
+    }
+    ability_on_switch_in(state, &side_ref, instructions);
+}
+
 fn run_mega_evolutions(
     state: &mut State,
     s1_mega: bool,
@@ -5651,6 +5694,7 @@ pub fn generate_instructions_from_move_pair(
                     side_ref: SideReference::SideOne,
                 },
             ));
+        change_ogerpon_forme(state, SideReference::SideOne, &mut incoming_instructions);
     }
     if s2_tera {
         state.side_two.get_active().terastallized = true;
@@ -5661,6 +5705,7 @@ pub fn generate_instructions_from_move_pair(
                     side_ref: SideReference::SideTwo,
                 },
             ));
+        change_ogerpon_forme(state, SideReference::SideTwo, &mut incoming_instructions);
     }
 
     run_mega_evolutions(state, s1_mega, s2_mega, &mut incoming_instructions);
