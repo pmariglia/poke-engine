@@ -2462,7 +2462,7 @@ pub fn ability_modify_attack_against(
                 attacker_choice.category = MoveCategory::Status;
             }
         }
-        Abilities::STEAMENGINE => {
+        Abilities::STEAMENGINE if attacker_choice.category != MoveCategory::Status => {
             if attacker_choice.move_type == PokemonType::WATER
                 || attacker_choice.move_type == PokemonType::FIRE
             {
@@ -2480,7 +2480,7 @@ pub fn ability_modify_attack_against(
                 });
             }
         }
-        Abilities::THERMALEXCHANGE => {
+        Abilities::THERMALEXCHANGE if attacker_choice.category != MoveCategory::Status => {
             if attacker_choice.move_type == PokemonType::FIRE {
                 attacker_choice.add_or_create_secondaries(Secondary {
                     chance: 100.0,
@@ -2835,7 +2835,7 @@ pub fn ability_modify_attack_against(
                 attacker_choice.category = MoveCategory::Status;
             }
         }
-        Abilities::WATERCOMPACTION => {
+        Abilities::WATERCOMPACTION if attacker_choice.category != MoveCategory::Status => {
             if attacker_choice.move_type == PokemonType::WATER {
                 attacker_choice.add_or_create_secondaries(Secondary {
                     chance: 100.0,
@@ -2851,7 +2851,7 @@ pub fn ability_modify_attack_against(
                 });
             }
         }
-        Abilities::JUSTIFIED => {
+        Abilities::JUSTIFIED if attacker_choice.category != MoveCategory::Status => {
             if attacker_choice.move_type == PokemonType::DARK {
                 attacker_choice.add_or_create_secondaries(Secondary {
                     chance: 100.0,
@@ -2961,7 +2961,7 @@ pub fn ability_modify_attack_against(
                 attacker_choice.remove_all_effects();
             }
         }
-        Abilities::RATTLED => {
+        Abilities::RATTLED if attacker_choice.category != MoveCategory::Status => {
             if attacker_choice.move_type == PokemonType::BUG
                 || attacker_choice.move_type == PokemonType::DARK
                 || attacker_choice.move_type == PokemonType::GHOST

@@ -37,6 +37,7 @@ engine's approximated hit counts.
 - **Defog lowers the target's evasion**, unless it is behind a Substitute, and lowered evasion now makes moves more accurate. Raised evasion is still ignored, because the engine stores moves that never miss as 100% accurate.
 - **Rest fails at full HP** and when an ability (Insomnia, Vital Spirit, Sweet Veil, Purifying Salt, ...) or a terrain under a grounded user prevents sleep. Electric Terrain used to block it for ungrounded users too.
 - **Curse.** Non-Ghost users only get the boosts (they also received the CURSE volatile). Ghost users pay half their HP to curse the target, which then loses 1/4 of its HP every turn. Gens 1-3 are unchanged.
+- **Justified, Rattled, Water Compaction, Steam Engine and Thermal Exchange only trigger on damaging moves.** Taunt used to raise Justified's Attack.
 
 ## Existing tests that were changed
 
