@@ -45,5 +45,6 @@ module.exports = [
 	{ id: 'terapagos', why: 'needs an instruction that changes max HP, and the Stellar type', test: c => active(p => p.species.baseSpecies === 'Terapagos')(c) || logged('ability: Tera Shell')(c) },
 	{ id: 'shell side arm tie', why: 'Showdown picks a random category if both do the same damage', test: c => only(/damage SHELLSIDEARM/)(c) && c.battle.sides.some(s => { const stat = (p, id) => p.getStat(id, false, true); const [user, target] = [s.active[0], s.foe.active[0]]; return Math.abs(stat(user, 'atk') * stat(target, 'spd') / (stat(user, 'spa') * stat(target, 'def')) - 1) < 0.02; }) },
 	{ id: 'terrain from future sight', why: 'a terrain that starts at the end of the turn is already active that turn', test: c => logged('move: Future Sight')(c) && logged('ability: Seed Sower')(c) },
+	{ id: 'booster energy boost under sun', why: 'the state does not say whether a boost came from Booster Energy', test: c => onlyState(/volatiles:.*(PROTOSYNTHESIS|QUARKDRIVE)/)(c) && active(p => p.volatiles.protosynthesis?.fromBooster || p.volatiles.quarkdrive?.fromBooster)(c) },
 	{ id: 'disguise on a miss', why: 'formes change before the accuracy check', test: c => logged('|-miss|')(c) && active(p => ['disguise', 'iceface'].includes(p.ability))(c) },
 ];

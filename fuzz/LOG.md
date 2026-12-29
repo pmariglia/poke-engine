@@ -327,6 +327,7 @@ Each of these needs a design decision or new state, so I left the engine as it i
 - **Fickle Beam** always deals normal damage. Showdown doubles it 30% of the time.
 - **Shell Side Arm** is special if both categories would do the same damage. Showdown picks one at random.
 - **Seed Sower activated by Future Sight** starts Grassy Terrain at the end of the turn. The engine heals and counts down on that same turn, and Showdown waits for the next one.
+- **Protosynthesis and Quark Drive from a used Booster Energy** should stay when sun or Electric Terrain ends. The state does not say where the boost came from, so the engine removes it if the item is gone. This needs new state.
 - **Leppa Berry** does not exist, because the item enum is full.
 
 ## Omitted from the fuzzer
