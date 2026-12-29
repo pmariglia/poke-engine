@@ -4290,9 +4290,6 @@ fn moves_first(
     side_two_choice: &Choice,
     incoming_instructions: &mut StateInstructions,
 ) -> SideMovesFirst {
-    let side_one_effective_speed = get_effective_speed(&state, &SideReference::SideOne);
-    let side_two_effective_speed = get_effective_speed(&state, &SideReference::SideTwo);
-
     let side_one_eats_custap = eat_custap_berry(
         state,
         SideReference::SideOne,
@@ -4311,6 +4308,8 @@ fn moves_first(
     if side_one_choice.category == MoveCategory::Switch
         && side_two_choice.category == MoveCategory::Switch
     {
+        let side_one_effective_speed = get_effective_speed(state, &SideReference::SideOne);
+        let side_two_effective_speed = get_effective_speed(state, &SideReference::SideTwo);
         return if side_one_effective_speed > side_two_effective_speed {
             SideMovesFirst::SideOne
         } else if side_one_effective_speed == side_two_effective_speed {
@@ -4353,6 +4352,8 @@ fn moves_first(
             };
         }
 
+        let side_one_effective_speed = get_effective_speed(state, &SideReference::SideOne);
+        let side_two_effective_speed = get_effective_speed(state, &SideReference::SideTwo);
         if side_one_effective_speed == side_two_effective_speed {
             return SideMovesFirst::SpeedTie;
         }
