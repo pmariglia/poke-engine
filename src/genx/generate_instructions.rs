@@ -4389,6 +4389,21 @@ fn run_move(
         get_instructions_from_boosts(state, boost, &attacking_side, &mut instructions);
     }
 
+    if choice.blocked {
+        if let Some(crash_fraction) = choice.crash {
+            let attacker = state.get_side(&attacking_side).get_active();
+            let damage_amount =
+                cmp::min((attacker.maxhp as f32 * crash_fraction) as i16, attacker.hp);
+            attacker.hp -= damage_amount;
+            instructions
+                .instruction_list
+                .push(Instruction::Damage(DamageInstruction {
+                    side_ref: attacking_side,
+                    damage_amount,
+                }));
+        }
+    }
+
     if choice.flags.drag
         && state
             .get_side_immutable(&attacking_side.get_other_side())

@@ -20641,7 +20641,6 @@ impl Choice {
         self.heal = None;
         self.drain = None;
         self.recoil = None;
-        self.crash = None;
         self.heal = None;
         self.boost = None;
         self.status = None;
