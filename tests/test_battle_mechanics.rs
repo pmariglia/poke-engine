@@ -29804,6 +29804,35 @@ fn test_mustrecharge_remains_while_the_opponent_replaces_a_fainted_pokemon() {
     assert_eq!(expected_instructions, vec_of_instructions);
 }
 
+#[test]
+fn test_mustrecharge_remains_while_the_opponent_pivots() {
+    let mut state = State::default();
+    state
+        .side_one
+        .volatile_statuses
+        .insert(PokemonVolatileStatus::MUSTRECHARGE);
+    state.side_two.force_switch = true;
+
+    let vec_of_instructions = generate_instructions_with_state_assertion(
+        &mut state,
+        &MoveChoice::None,
+        &MoveChoice::Switch(PokemonIndex::P1),
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::ToggleSideTwoForceSwitch,
+            Instruction::Switch(SwitchInstruction {
+                side_ref: SideReference::SideTwo,
+                previous_index: PokemonIndex::P0,
+                next_index: PokemonIndex::P1,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
 #[cfg(any(feature = "gen9", feature = "champions"))]
 #[test]
 fn test_charge_is_used_up_by_an_electric_move_into_a_ground_type() {
