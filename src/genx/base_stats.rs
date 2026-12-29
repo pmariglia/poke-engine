@@ -29,6 +29,8 @@ impl PokemonName {
             PokemonName::WISHIWASHISCHOOL => (45, 140, 130, 140, 135, 30),
             PokemonName::PALAFIN => (100, 70, 72, 53, 62, 100),
             PokemonName::PALAFINHERO => (100, 160, 97, 106, 87, 100),
+            PokemonName::MELOETTA => (100, 77, 77, 128, 128, 90),
+            PokemonName::MELOETTAPIROUETTE => (100, 128, 90, 77, 77, 128),
             PokemonName::EISCUE => (75, 80, 110, 65, 90, 50),
             PokemonName::EISCUENOICE => (75, 80, 70, 65, 50, 130),
 

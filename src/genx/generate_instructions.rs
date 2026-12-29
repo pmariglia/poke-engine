@@ -25,6 +25,7 @@ use crate::instruction::{
 use crate::instruction::{ChangeAbilityInstruction, ToggleTerastallizedInstruction};
 use crate::instruction::{DecrementFutureSightInstruction, FormeChangeInstruction};
 use crate::instruction::{DecrementPPInstruction, SetLastUsedMoveInstruction};
+use crate::pokemon::PokemonName;
 
 use super::damage_calc::calculate_futuresight_damage;
 use super::damage_calc::{calculate_damage, type_effectiveness_modifier, DamageRolls};
@@ -4594,6 +4595,43 @@ fn crit_chance(choice: &Choice, attacker_item: Items) -> f32 {
     }
 }
 
+fn change_meloetta_forme(
+    state: &mut State,
+    side_ref: &SideReference,
+    instructions: &mut StateInstructions,
+) {
+    let active = state.get_side(side_ref).get_active();
+    let (new_id, new_types) = match active.id {
+        PokemonName::MELOETTA => (
+            PokemonName::MELOETTAPIROUETTE,
+            (PokemonType::NORMAL, PokemonType::FIGHTING),
+        ),
+        PokemonName::MELOETTAPIROUETTE => (
+            PokemonName::MELOETTA,
+            (PokemonType::NORMAL, PokemonType::PSYCHIC),
+        ),
+        _ => return,
+    };
+    if active.hp <= 0 {
+        return;
+    }
+    instructions
+        .instruction_list
+        .push(Instruction::FormeChange(FormeChangeInstruction {
+            side_ref: *side_ref,
+            name_change: new_id as i16 - active.id as i16,
+        }));
+    active.id = new_id;
+    active.recalculate_stats(side_ref, instructions);
+    let change_type = Instruction::ChangeType(ChangeType {
+        side_ref: *side_ref,
+        new_types,
+        old_types: active.types,
+    });
+    active.types = new_types;
+    instructions.instruction_list.push(change_type);
+}
+
 fn run_move(
     state: &mut State,
     attacking_side: SideReference,
@@ -4696,6 +4734,10 @@ fn run_move(
                 get_instructions_from_boosts(state, boost, &dancer_side_ref, &mut instructions);
             }
         }
+    }
+
+    if choice.move_id == Choices::RELICSONG && !choice.blocked && does_damage {
+        change_meloetta_forme(state, &attacking_side, &mut instructions);
     }
 
     if choice.blocked {

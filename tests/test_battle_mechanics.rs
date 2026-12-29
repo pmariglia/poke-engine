@@ -26669,3 +26669,37 @@ fn test_rockyhelmet_damages_the_user_of_a_drag_move() {
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[test]
+fn test_relicsong_changes_meloetta_forme() {
+    let mut state = State::default();
+    let active = state.side_one.get_active();
+    active.id = PokemonName::MELOETTA;
+    active.types = (PokemonType::NORMAL, PokemonType::PSYCHIC);
+    active.recalculate_stats(&SideReference::SideOne, &mut StateInstructions::default());
+    let original_stats = (active.attack, active.special_attack, active.speed);
+    state.side_two.get_active().ability = Abilities::INSOMNIA;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::RELICSONG,
+        Choices::SPLASH,
+    );
+    state.apply_instructions(&vec_of_instructions[0].instruction_list);
+
+    let active = state.side_one.get_active();
+    assert_eq!(PokemonName::MELOETTAPIROUETTE, active.id);
+    assert_eq!((PokemonType::NORMAL, PokemonType::FIGHTING), active.types);
+    assert!(active.attack > original_stats.0);
+    assert!(active.special_attack < original_stats.1);
+    assert!(active.speed > original_stats.2);
+
+    state.reverse_instructions(&vec_of_instructions[0].instruction_list);
+    let active = state.side_one.get_active();
+    assert_eq!(PokemonName::MELOETTA, active.id);
+    assert_eq!((PokemonType::NORMAL, PokemonType::PSYCHIC), active.types);
+    assert_eq!(
+        original_stats,
+        (active.attack, active.special_attack, active.speed)
+    );
+}

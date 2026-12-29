@@ -81,6 +81,7 @@ engine's approximated hit counts.
 - **Anger Shell exists**, and Berserk also activates when HP lands exactly on half.
 - **Sparkling Aria cures the target's burn** and no longer leaves a volatile status behind.
 - **Rocky Helmet, Gooey, Flame Body and other contact effects trigger against Dragon Tail and Circle Throw.**
+- **Relic Song switches Meloetta between its two formes.**
 
 ## Existing tests that were changed
 
