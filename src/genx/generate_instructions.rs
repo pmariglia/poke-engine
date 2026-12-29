@@ -254,6 +254,22 @@ fn set_last_used_move_as_move(
     side.last_used_move = LastUsedMove::Move(used_move);
 }
 
+fn eat_berries_before_hazards(state: &mut State, incoming_instructions: &mut StateInstructions) {
+    if cfg!(feature = "gen4") {
+        return;
+    }
+    for side_ref in [SideReference::SideOne, SideReference::SideTwo] {
+        if state
+            .get_side_immutable(&side_ref)
+            .get_active_immutable()
+            .hp
+            > 0
+        {
+            berry_end_of_turn(state, &side_ref, incoming_instructions);
+        }
+    }
+}
+
 fn generate_instructions_from_switch(
     state: &mut State,
     new_pokemon_index: PokemonIndex,
@@ -266,6 +282,7 @@ fn generate_instructions_from_switch(
         switching_side_ref,
         incoming_instructions,
     );
+    eat_berries_before_hazards(state, incoming_instructions);
     generate_instructions_from_switch_in_effects(
         state,
         switching_side_ref,
@@ -307,6 +324,7 @@ fn generate_instructions_from_double_switch(
         for side_ref in [SideReference::SideOne, SideReference::SideTwo] {
             replace_active_pokemon(state, index_for(side_ref), side_ref, incoming_instructions);
         }
+        eat_berries_before_hazards(state, incoming_instructions);
         let faster = faster_side(state);
         let first = faster.unwrap_or(tied_first_side);
         for side_ref in [first, first.get_other_side()] {

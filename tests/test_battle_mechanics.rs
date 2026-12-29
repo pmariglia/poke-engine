@@ -23963,6 +23963,48 @@ fn test_moves_without_a_target_have_no_effect_after_the_hit() {
     }
 }
 
+#[cfg(not(feature = "gen4"))]
+#[test]
+fn test_berries_are_eaten_before_hazards_on_a_switch() {
+    let mut state = State::default();
+    state.side_one.pokemon[PokemonIndex::P1].item = Items::SITRUSBERRY;
+    state.side_one.pokemon[PokemonIndex::P1].hp = 10;
+    state.side_one.side_conditions.stealth_rock = 1;
+
+    let vec_of_instructions = generate_instructions_with_state_assertion(
+        &mut state,
+        &MoveChoice::Switch(PokemonIndex::P1),
+        &MoveChoice::None,
+    );
+
+    assert_eq!(1, vec_of_instructions.len());
+    state.apply_instructions(&vec_of_instructions[0].instruction_list);
+    assert_eq!(Items::NONE, state.side_one.get_active().item);
+    assert_eq!(10 + 25 - 12, state.side_one.get_active().hp);
+}
+
+#[cfg(not(feature = "gen4"))]
+#[test]
+fn test_berry_is_eaten_when_a_pokemon_with_unnerve_switches_out() {
+    for (hp, item) in [(100, Items::NONE), (0, Items::CHESTOBERRY)] {
+        let mut state = State::default();
+        state.side_one.get_active().ability = Abilities::UNNERVE;
+        state.side_two.get_active().hp = hp;
+        state.side_two.get_active().status = PokemonStatus::SLEEP;
+        state.side_two.get_active().item = Items::CHESTOBERRY;
+
+        let vec_of_instructions = generate_instructions_with_state_assertion(
+            &mut state,
+            &MoveChoice::Switch(PokemonIndex::P1),
+            &MoveChoice::None,
+        );
+
+        assert_eq!(1, vec_of_instructions.len());
+        state.apply_instructions(&vec_of_instructions[0].instruction_list);
+        assert_eq!(item, state.side_two.get_active().item);
+    }
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();

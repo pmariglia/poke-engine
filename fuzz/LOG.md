@@ -310,6 +310,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Unnerve prevents Lum Berry and Chesto Berry from curing a status right when it is inflicted.**
 - **A traced Intimidate activates once when both sides replace a fainted Pokemon.**
 - **Double Shock, Burn Up, Thief, Bug Bite, Ice Spinner and Glaive Rush have their effect when they break Disguise or Ice Face.**
+- **Berries are eaten on a switch before entry hazards activate**, also by the opponent if a Pokemon with Unnerve or As One switched out (gen 5+).
 
 ## Existing tests that were changed
 
@@ -374,7 +375,7 @@ Each of these needs a design decision or new state, so I left the engine as it i
 - **Supreme Overlord** should still count a Pokemon that fainted and was revived by Revival Blessing.
 - **Power Herb** should be used up, with Meteor Beam's boost, when the target has already fainted.
 - **Hazards** activate in the order they were set in Showdown. A Poison type that faints from Spikes or Stealth Rock does not absorb Toxic Spikes that were set later.
-- **Unnerve and As One**: a berry should be eaten as soon as the Pokemon with the ability leaves.
+- **Unnerve and As One**: a berry should be eaten as soon as the Pokemon with the ability faints. If it switches out this works.
 - **Soul-Heart, Moxie** and similar abilities should activate after the stat drop of the move that knocked out the target. This only matters at -5, -6 and +6: Fleur Cannon at +6 should end at +5, and the engine ends at +4.
 - **Terapagos**: Tera Shift and Terastallizing raise max HP, and there is no instruction for that. Tera Shell, Teraform Zero and the Stellar type are missing too.
 - **Disguise and Ice Face** break even when the move misses (existing comment in the code).
