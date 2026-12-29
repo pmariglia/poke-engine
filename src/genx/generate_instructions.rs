@@ -5,8 +5,8 @@ use super::abilities::{
     Abilities,
 };
 use super::choice_effects::{
-    charge_choice_to_volatile, choice_after_damage_hit, choice_before_move, choice_hazard_clear,
-    choice_special_effect, modify_choice,
+    charge_choice_to_volatile, choice_after_damage_hit, choice_before_move,
+    choice_before_status_checks, choice_hazard_clear, choice_special_effect, modify_choice,
 };
 use crate::choices::{
     Boost, Choices, Effect, Heal, MoveTarget, MultiHitMove, Secondary, SideCondition, StatBoosts,
@@ -2784,17 +2784,7 @@ fn generate_instructions_from_move_with_applied_prefix(
         }
     }
 
-    before_move(
-        state,
-        choice,
-        defender_choice,
-        &attacking_side,
-        &mut incoming_instructions,
-    );
-    if incoming_instructions.percentage == 0.0 {
-        state.reverse_instructions(&incoming_instructions.instruction_list);
-        return;
-    }
+    choice_before_status_checks(state, choice, &attacking_side, &mut incoming_instructions);
 
     if state.use_last_used_move {
         set_last_used_move_as_move(
@@ -2926,6 +2916,18 @@ fn generate_instructions_from_move_with_applied_prefix(
         } else {
             state.reverse_instructions(&incoming_instructions.instruction_list);
         }
+        return;
+    }
+
+    before_move(
+        state,
+        choice,
+        defender_choice,
+        &attacking_side,
+        &mut incoming_instructions,
+    );
+    if incoming_instructions.percentage == 0.0 {
+        state.reverse_instructions(&incoming_instructions.instruction_list);
         return;
     }
 

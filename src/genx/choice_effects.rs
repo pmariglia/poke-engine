@@ -321,10 +321,6 @@ pub fn modify_choice(
                 });
             }
         }
-        Choices::FAKEOUT | Choices::FIRSTIMPRESSION => match attacking_side.last_used_move {
-            LastUsedMove::Move(_) => attacker_choice.remove_all_effects(),
-            _ => {}
-        },
         Choices::GROWTH => {
             // as of writing this, growth should fail in champions if mega-sol is active
             // not that the 2x boost fails to activate, it literally fails to do anything
@@ -1087,15 +1083,18 @@ fn destinybond_before_move(
     }
 }
 
-pub fn choice_before_move(
+pub fn choice_before_status_checks(
     state: &mut State,
     choice: &mut Choice,
     attacking_side_ref: &SideReference,
     instructions: &mut StateInstructions,
 ) {
-    let (attacking_side, defending_side) = state.get_both_sides(attacking_side_ref);
-
-    destinybond_before_move(attacking_side, attacking_side_ref, choice, instructions);
+    let attacking_side = state.get_side(attacking_side_ref);
+    if matches!(choice.move_id, Choices::FAKEOUT | Choices::FIRSTIMPRESSION)
+        && matches!(attacking_side.last_used_move, LastUsedMove::Move(_))
+    {
+        choice.remove_all_effects();
+    }
 
     if attacking_side.get_active_immutable().status == PokemonStatus::FREEZE
         && CHOICE_THAWS_USER.contains(&choice.move_id)
@@ -1107,6 +1106,17 @@ pub fn choice_before_move(
             attacking_side,
         );
     }
+}
+
+pub fn choice_before_move(
+    state: &mut State,
+    choice: &mut Choice,
+    attacking_side_ref: &SideReference,
+    instructions: &mut StateInstructions,
+) {
+    let (attacking_side, defending_side) = state.get_both_sides(attacking_side_ref);
+
+    destinybond_before_move(attacking_side, attacking_side_ref, choice, instructions);
 
     let attacker = attacking_side.get_active();
     let defender = defending_side.get_active_immutable();

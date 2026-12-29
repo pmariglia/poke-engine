@@ -27061,3 +27061,62 @@ fn test_switching_out_resets_the_confusion_counter() {
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[test]
+fn test_protean_does_not_change_type_when_target_already_fainted() {
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::PROTEAN;
+    state.side_two.get_active().hp = 0;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::WATERGUN,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[cfg(feature = "gen9")]
+#[test]
+fn test_protean_does_not_change_type_when_fully_paralyzed() {
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::PROTEAN;
+    state.side_one.get_active().status = PokemonStatus::PARALYZE;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::WATERGUN,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![
+        StateInstructions {
+            percentage: 25.0,
+            instruction_list: vec![],
+        },
+        StateInstructions {
+            percentage: 75.0,
+            instruction_list: vec![
+                Instruction::ChangeType(ChangeType {
+                    side_ref: SideReference::SideOne,
+                    new_types: (PokemonType::WATER, PokemonType::TYPELESS),
+                    old_types: (PokemonType::NORMAL, PokemonType::TYPELESS),
+                }),
+                Instruction::ApplyVolatileStatus(ApplyVolatileStatusInstruction {
+                    side_ref: SideReference::SideOne,
+                    volatile_status: PokemonVolatileStatus::TYPECHANGE,
+                }),
+                Instruction::Damage(DamageInstruction {
+                    side_ref: SideReference::SideTwo,
+                    damage_amount: 48,
+                }),
+            ],
+        },
+    ];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
