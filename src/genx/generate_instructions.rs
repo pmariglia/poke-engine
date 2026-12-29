@@ -1182,6 +1182,19 @@ fn get_instructions_from_status_effects(
     };
     let status_was_applied = matches!(instruction, Instruction::ChangeStatus(_));
     incoming_instructions.instruction_list.push(instruction);
+    let toxic_count = target_side.side_conditions.toxic_count;
+    if status_was_applied && status.status == PokemonStatus::TOXIC && toxic_count > 0 {
+        target_side.side_conditions.toxic_count = 0;
+        incoming_instructions
+            .instruction_list
+            .push(Instruction::ChangeSideCondition(
+                ChangeSideConditionInstruction {
+                    side_ref: target_side_ref,
+                    side_condition: PokemonSideCondition::ToxicCount,
+                    amount: -1 * toxic_count,
+                },
+            ));
+    }
 
     if status_was_applied
         && status.target == MoveTarget::Opponent
