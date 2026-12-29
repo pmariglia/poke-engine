@@ -120,6 +120,7 @@ engine's approximated hit counts.
 - **Truant makes the user loaf after any move**, including misses, blocked moves and status moves.
 - **Synchronize also copies a status from abilities such as Flame Body and Static.**
 - **Supercell Slam's user takes crash damage against a Ground type.**
+- **Soul-Heart activates when the opponent faints at the end of the turn or to entry hazards.**
 
 ## Existing tests that were changed
 

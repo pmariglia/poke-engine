@@ -1139,6 +1139,26 @@ fn shields_down_forme_change(
     active_pkmn.recalculate_stats(side_ref, instructions);
 }
 
+pub fn soulheart_after_indirect_faint(
+    state: &mut State,
+    fainted_side_ref: &SideReference,
+    instructions: &mut StateInstructions,
+) {
+    let side_ref = fainted_side_ref.get_other_side();
+    let side = state.get_side(&side_ref);
+    let active = side.get_active_immutable();
+    if active.ability == Abilities::SOULHEART && active.hp > 0 {
+        apply_boost_instruction(
+            side,
+            &PokemonBoostableStat::SpecialAttack,
+            &1,
+            &side_ref,
+            &side_ref,
+            instructions,
+        );
+    }
+}
+
 pub fn ability_on_switch_out(
     state: &mut State,
     side_ref: &SideReference,

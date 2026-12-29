@@ -2,7 +2,7 @@ use super::abilities::{
     ability_after_damage_hit, ability_before_move, ability_end_of_turn,
     ability_modify_attack_against, ability_modify_attack_being_used, ability_on_residual_cure,
     ability_on_switch_in, ability_on_switch_out, ability_on_weather, ability_poison_heal,
-    ignores_target_ability, Abilities,
+    ignores_target_ability, soulheart_after_indirect_faint, Abilities,
 };
 use super::choice_effects::{
     charge_choice_to_volatile, choice_after_damage_hit, choice_before_move,
@@ -670,6 +670,7 @@ fn generate_instructions_from_switch_in_effects(
         .hp
         <= 0
     {
+        soulheart_after_indirect_faint(state, &switching_side_ref, incoming_instructions);
         return;
     }
 
@@ -3466,12 +3467,26 @@ impl EndOfTurnOutput<'_> {
                     );
                 }
             }
+            let sides = [SideReference::SideOne, SideReference::SideTwo];
+            let was_alive =
+                sides.map(|s| state.get_side_immutable(&s).get_active_immutable().hp > 0);
             add_end_of_turn_instructions(
                 state,
                 instructions,
                 &self.first_move_side_ref,
                 switched_in,
             );
+            for side_ref in sides {
+                if was_alive[side_ref as usize]
+                    && state
+                        .get_side_immutable(&side_ref)
+                        .get_active_immutable()
+                        .hp
+                        <= 0
+                {
+                    soulheart_after_indirect_faint(state, &side_ref, instructions);
+                }
+            }
             activate_unburden(state, SideReference::SideOne, instructions);
             activate_unburden(state, SideReference::SideTwo, instructions);
         }
