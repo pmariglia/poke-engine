@@ -35,6 +35,8 @@ engine's approximated hit counts.
 - **The rounding allowance is doubled when Fickle Beam deals double damage**, because the checker doubles the calculated damage and its rounding error with it.
 - **A Pokemon that still has to recharge when its opponent pivots is converted as already recharged.** The engine ends `MUSTRECHARGE` before the replacement comes in, which gives the same state once the turn continues.
 - **A sleeping Pokemon that tries to dance is omitted with the other Dancer cases.** Showdown counts the failed dance as a turn asleep. See Unresolved.
+- **Whether an empty move slot is disabled is not compared.** A Choice item disables the empty slots of a Ditto that did not transform.
+- **Shell Side Arm ties and Seed Sower after Future Sight are omitted.** See Unresolved.
 - **Hazard order, berries after Unnerve leaves, and Soul-Heart at -5 are omitted.** See Unresolved. The damage check also uses the real effectiveness of Freeze-Dry against Water.
 
 ## Result
@@ -319,6 +321,8 @@ Each of these needs a design decision or new state, so I left the engine as it i
 - **Terapagos**: Tera Shift and Terastallizing raise max HP, and there is no instruction for that. Tera Shell, Teraform Zero and the Stellar type are missing too.
 - **Disguise and Ice Face** break even when the move misses (existing comment in the code).
 - **Fickle Beam** always deals normal damage. Showdown doubles it 30% of the time.
+- **Shell Side Arm** is special if both categories would do the same damage. Showdown picks one at random.
+- **Seed Sower activated by Future Sight** starts Grassy Terrain at the end of the turn. The engine heals and counts down on that same turn, and Showdown waits for the next one.
 - **Leppa Berry** does not exist, because the item enum is full.
 
 ## Omitted from the fuzzer

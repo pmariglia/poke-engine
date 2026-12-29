@@ -43,5 +43,7 @@ module.exports = [
 	{ id: 'alluring voice', why: 'stat raises this turn are not tracked', test: c => /\|(Alluring Voice|Burning Jealousy)\|/.test(c.log.join('')) && onlyState(/volatiles|status|confusion/)(c) },
 	{ id: 'confusion on waking up', why: 'confusion cannot end on the turn its Pokemon wakes up', test: c => /-curestatus\|[^|]*\|slp/.test(c.log.join('\n')) && logged('|confusion')(c) },
 	{ id: 'terapagos', why: 'needs an instruction that changes max HP, and the Stellar type', test: c => active(p => p.species.baseSpecies === 'Terapagos')(c) || logged('ability: Tera Shell')(c) },
+	{ id: 'shell side arm tie', why: 'Showdown picks a random category if both do the same damage', test: c => only(/damage SHELLSIDEARM/)(c) && c.battle.sides.some(s => { const stat = (p, id) => p.getStat(id, false, true); const [user, target] = [s.active[0], s.foe.active[0]]; return Math.abs(stat(user, 'atk') * stat(target, 'spd') / (stat(user, 'spa') * stat(target, 'def')) - 1) < 0.02; }) },
+	{ id: 'terrain from future sight', why: 'a terrain that starts at the end of the turn is already active that turn', test: c => logged('move: Future Sight')(c) && logged('ability: Seed Sower')(c) },
 	{ id: 'disguise on a miss', why: 'formes change before the accuracy check', test: c => logged('|-miss|')(c) && active(p => ['disguise', 'iceface'].includes(p.ability))(c) },
 ];

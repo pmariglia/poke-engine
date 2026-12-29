@@ -99,7 +99,9 @@ fn view_pokemon(view: &mut View, prefix: &str, p: &Pokemon, pre: &Pokemon) {
     );
     for (i, (after, before)) in p.moves.into_iter().zip(pre.moves.into_iter()).enumerate() {
         put(&format!("move{} id", i), format!("{:?}", after.id));
-        put(&format!("move{} disabled", i), after.disabled.to_string());
+        if after.id != Choices::NONE {
+            put(&format!("move{} disabled", i), after.disabled.to_string());
+        }
         if before.pp < 10 {
             put(&format!("move{} pp", i), after.pp.max(0).to_string());
         }
