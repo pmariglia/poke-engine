@@ -46,6 +46,7 @@ engine's approximated hit counts.
 - **A pivot move that knocks out the target no longer saves the target's move** for after the switch.
 - **Taunt lasts one turn less on a Pokemon that switched in the same turn**, like Showdown's `activeTurns` rule.
 - **Clear Body, Full Metal Body and similar only block stat drops.** They used to block Weakness Policy boosts caused by the opponent's move.
+- **Sticky Web counts as a drop caused by the opponent**: it triggers Defiant and Competitive and is blocked by Clear Body and Clear Amulet.
 
 ## Existing tests that were changed
 
