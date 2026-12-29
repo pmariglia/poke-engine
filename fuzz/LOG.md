@@ -44,6 +44,7 @@ engine's approximated hit counts.
 - **Losing or swapping a Choice item (Knock Off, Trick, Switcheroo) re-enables the locked moves.** They used to stay disabled until switching.
 - **Moves disabled by Outrage and similar are re-enabled when the lock ends**, unless a Choice item keeps them locked.
 - **A pivot move that knocks out the target no longer saves the target's move** for after the switch.
+- **Taunt lasts one turn less on a Pokemon that switched in the same turn**, like Showdown's `activeTurns` rule.
 
 ## Existing tests that were changed
 

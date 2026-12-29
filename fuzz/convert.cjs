@@ -106,13 +106,15 @@ function convertSide(battle, side, order) {
 	if (slowStart) names.push('SLOWSTART');
 
 	const elapsed = id => (volatiles[id] ? 3 - volatiles[id].duration : 0);
+	const actedBeforeResiduals = battle.requestState === 'switch' && active.hp > 0 && active.moveThisTurn !== '' &&
+		battle.queue.list.some(a => a.choice === 'residual');
 	const lock = volatiles.lockedmove;
 	const durations = [
 		0,
 		elapsed('encore'),
 		lock ? (lock.trueDuration <= 1 ? 2 : 0) : 0,
 		slowStart,
-		elapsed('taunt'),
+		volatiles.taunt ? Math.max(elapsed('taunt') + (actedBeforeResiduals ? 1 : 0), 0) : 0,
 		volatiles.yawn ? 2 - volatiles.yawn.duration : 0,
 		volatiles.healblock?.duration || 0,
 		volatiles.throatchop?.duration || 0,

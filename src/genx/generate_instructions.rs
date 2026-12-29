@@ -4284,6 +4284,31 @@ fn add_end_of_turn_instructions(
     }
 }
 
+#[cfg(not(feature = "gen4"))]
+fn start_taunt_on_switched_in_target(
+    state: &mut State,
+    target_side_ref: &SideReference,
+    instructions: &mut StateInstructions,
+) {
+    let side = state.get_side(target_side_ref);
+    if side
+        .volatile_statuses
+        .contains(&PokemonVolatileStatus::TAUNT)
+        && side.volatile_status_durations.taunt == 0
+    {
+        side.volatile_status_durations.taunt = 1;
+        instructions
+            .instruction_list
+            .push(Instruction::ChangeVolatileStatusDuration(
+                ChangeVolatileStatusDurationInstruction {
+                    side_ref: *target_side_ref,
+                    volatile_status: PokemonVolatileStatus::TAUNT,
+                    amount: 1,
+                },
+            ));
+    }
+}
+
 fn run_move(
     state: &mut State,
     attacking_side: SideReference,
@@ -4328,6 +4353,14 @@ fn run_move(
                 &choice,
                 volatile_status,
                 &attacking_side,
+                &mut instructions,
+            );
+        }
+        #[cfg(not(feature = "gen4"))]
+        if choice.move_id == Choices::TAUNT && defender_choice.category == MoveCategory::Switch {
+            start_taunt_on_switched_in_target(
+                state,
+                &attacking_side.get_other_side(),
                 &mut instructions,
             );
         }
