@@ -24445,6 +24445,25 @@ fn test_futuresight_activates_weaknesspolicy_when_super_effective() {
     }
 }
 
+#[cfg(any(feature = "gen8", feature = "gen9"))]
+#[test]
+fn test_watercompaction_activates_on_every_hit() {
+    let mut state = State::default();
+    state.side_two.get_active().ability = Abilities::WATERCOMPACTION;
+    state.side_two.get_active().hp = 1000;
+    state.side_two.get_active().maxhp = 1000;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SURGINGSTRIKES,
+        Choices::SPLASH,
+    );
+
+    assert_eq!(1, vec_of_instructions.len());
+    state.apply_instructions(&vec_of_instructions[0].instruction_list);
+    assert_eq!(6, state.side_two.defense_boost);
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();

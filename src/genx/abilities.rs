@@ -1096,6 +1096,20 @@ fn defender_ability_after_damage_hit(
                 }
             }
         }
+        Abilities::WATERCOMPACTION
+            if damage_dealt > 0
+                && defending_pkmn.hp > 0
+                && choice.move_type == PokemonType::WATER =>
+        {
+            apply_boost_instruction(
+                defending_side,
+                &PokemonBoostableStat::Defense,
+                &2,
+                &side_ref.get_other_side(),
+                &side_ref.get_other_side(),
+                instructions,
+            );
+        }
         Abilities::STAMINA => {
             if damage_dealt > 0 && defending_pkmn.hp != 0 {
                 apply_boost_instruction(
@@ -3358,22 +3372,6 @@ pub fn ability_modify_attack_against(
                     target: MoveTarget::Opponent,
                 });
                 attacker_choice.category = MoveCategory::Status;
-            }
-        }
-        Abilities::WATERCOMPACTION if attacker_choice.category != MoveCategory::Status => {
-            if attacker_choice.move_type == PokemonType::WATER {
-                attacker_choice.add_or_create_secondaries(Secondary {
-                    chance: 100.0,
-                    target: MoveTarget::Opponent,
-                    effect: Effect::Boost(StatBoosts {
-                        attack: 0,
-                        defense: 2,
-                        special_attack: 0,
-                        special_defense: 0,
-                        speed: 0,
-                        accuracy: 0,
-                    }),
-                });
             }
         }
         Abilities::ICESCALES => {
