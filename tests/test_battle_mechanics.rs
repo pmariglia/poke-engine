@@ -15048,6 +15048,47 @@ fn test_sapsipper_does_not_absorb_a_charging_solarbeam() {
     assert_eq!(expected_instructions, vec_of_instructions);
 }
 
+#[cfg(feature = "gen9")]
+#[test]
+fn test_seedsower_activates_when_hit_by_futuresight() {
+    let mut state = State::default();
+    state.side_one.future_sight = (1, PokemonIndex::P0);
+    state.side_two.get_active().ability = Abilities::SEEDSOWER;
+    state.side_two.get_active().hp = 200;
+    state.side_two.get_active().maxhp = 200;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SPLASH,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideTwo,
+                damage_amount: 94,
+            }),
+            Instruction::DecrementFutureSight(DecrementFutureSightInstruction {
+                side_ref: SideReference::SideOne,
+            }),
+            Instruction::ChangeTerrain(ChangeTerrain {
+                new_terrain: Terrain::GRASSYTERRAIN,
+                new_terrain_turns_remaining: 5,
+                previous_terrain: Terrain::NONE,
+                previous_terrain_turns_remaining: 0,
+            }),
+            Instruction::Heal(HealInstruction {
+                side_ref: SideReference::SideTwo,
+                heal_amount: 12,
+            }),
+            Instruction::DecrementTerrainTurnsRemaining,
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
 #[test]
 fn test_iceface_eiscue_taking_physical_hit() {
     let mut state = State::default();

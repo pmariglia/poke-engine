@@ -1,7 +1,7 @@
 #[cfg(any(feature = "gen9", feature = "champions"))]
 use super::abilities::protosynthesis_and_quarkdrive_after_field_change;
 use super::abilities::{
-    ability_after_damage_hit, ability_before_move, ability_end_of_turn,
+    ability_after_damage_hit, ability_after_future_sight, ability_before_move, ability_end_of_turn,
     ability_modify_attack_against, ability_modify_attack_being_used, ability_on_residual_cure,
     ability_on_switch_in, ability_on_switch_out, ability_on_weather, ability_poison_heal,
     ignores_target_ability, is_end_of_turn_ability, mold_breaker_ignores,
@@ -4585,6 +4585,7 @@ fn end_of_turn_future_sight(
     for side_ref in sides {
         let (attacking_side, defending_side) = state.get_both_sides(side_ref);
         if attacking_side.future_sight.0 > 0 {
+            let mut damage_dealt = 0;
             let decrement_future_sight_instruction =
                 Instruction::DecrementFutureSight(DecrementFutureSightInstruction {
                     side_ref: *side_ref,
@@ -4633,12 +4634,16 @@ fn end_of_turn_future_sight(
                         .instruction_list
                         .push(future_sight_damage_instruction);
                     defender.hp -= damage;
+                    damage_dealt = damage;
                 }
             }
             attacking_side.future_sight.0 -= 1;
             incoming_instructions
                 .instruction_list
                 .push(decrement_future_sight_instruction);
+            if damage_dealt > 0 {
+                ability_after_future_sight(state, side_ref, damage_dealt, incoming_instructions);
+            }
         }
     }
 }

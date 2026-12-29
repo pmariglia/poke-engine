@@ -233,6 +233,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Pain Split, Strength Sap and Trick from a Pokemon with Infiltrator go through Substitute** (gen 6+).
 - **A Pokemon that was dragged in by a Dragon Tail or Whirlwind called by Sleep Talk does not move that turn.**
 - **Abilities such as Sap Sipper do not activate on the charging turn of a move** like Solar Beam.
+- **Seed Sower, Sand Spit, Stamina, Cotton Down, Electromorphosis, Berserk and Anger Shell activate when Future Sight hits.**
 
 ## Existing tests that were changed
 

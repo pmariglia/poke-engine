@@ -8,7 +8,7 @@ use super::items::{is_choice_item, Items};
 use super::state::{PokemonVolatileStatus, Terrain, Weather};
 use crate::choices::{
     Boost, Choice, Choices, Effect, Heal, MoveCategory, MoveTarget, Secondary, StatBoosts,
-    VolatileStatus,
+    VolatileStatus, MOVES,
 };
 use crate::define_enum_with_from_str;
 use crate::instruction::{
@@ -885,6 +885,42 @@ pub fn ability_after_damage_hit(
         }
         _ => {}
     }
+    defender_ability_after_damage_hit(state, choice, side_ref, damage_dealt, instructions);
+}
+
+pub fn ability_after_future_sight(
+    state: &mut State,
+    side_ref: &SideReference,
+    damage_dealt: i16,
+    instructions: &mut StateInstructions,
+) {
+    let (attacking_side, defending_side) = state.get_both_sides_immutable(side_ref);
+    if attacking_side.get_active_immutable().ability == Abilities::NEUTRALIZINGGAS
+        || !matches!(
+            defending_side.get_active_immutable().ability,
+            Abilities::ANGERSHELL
+                | Abilities::BERSERK
+                | Abilities::COTTONDOWN
+                | Abilities::ELECTROMORPHOSIS
+                | Abilities::SANDSPIT
+                | Abilities::SEEDSOWER
+                | Abilities::STAMINA
+        )
+    {
+        return;
+    }
+    let mut choice = MOVES.get(&Choices::FUTURESIGHT).unwrap().clone();
+    defender_ability_after_damage_hit(state, &mut choice, side_ref, damage_dealt, instructions);
+}
+
+#[inline]
+fn defender_ability_after_damage_hit(
+    state: &mut State,
+    choice: &mut Choice,
+    side_ref: &SideReference,
+    damage_dealt: i16,
+    instructions: &mut StateInstructions,
+) {
     let (attacking_side, defending_side) = state.get_both_sides(side_ref);
     let attacking_pkmn = attacking_side.get_active();
     let defending_pkmn = defending_side.get_active();
