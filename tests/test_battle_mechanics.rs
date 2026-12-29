@@ -24356,6 +24356,33 @@ fn test_magicbounce_does_not_reflect_hazards_after_fainting() {
 }
 
 #[test]
+fn test_sitrusberry_is_eaten_between_the_hits_of_a_multi_hit_move() {
+    let mut state = State::default();
+    state.side_two.get_active().hp = 51;
+    state.side_two.get_active().item = Items::SITRUSBERRY;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::DOUBLEKICK,
+        Choices::SPLASH,
+    );
+
+    let instructions = &vec_of_instructions[0].instruction_list;
+    let berry = instructions
+        .iter()
+        .position(|i| matches!(i, Instruction::ChangeItem(_)))
+        .unwrap();
+    let hits: Vec<usize> = instructions
+        .iter()
+        .enumerate()
+        .filter(|(_, i)| matches!(i, Instruction::Damage(_)))
+        .map(|(index, _)| index)
+        .collect();
+    assert_eq!(2, hits.len());
+    assert!(hits[0] < berry && berry < hits[1]);
+}
+
+#[test]
 fn test_technician() {
     let mut state = State::default();
     state.side_one.get_active().ability = Abilities::TECHNICIAN;

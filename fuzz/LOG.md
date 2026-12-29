@@ -28,7 +28,6 @@ engine's approximated hit counts.
 - **Differences that only last until the end of the turn are omitted**: the Protect counter, the end of Outrage's lock and its confusion, and trapping after the trapper left.
 - **The Speed of both active Pokemon is compared before every step**, after abilities, items, weather and boosts.
 - **Dancer with damaging dances, a reflected Whirlwind, and Anger Shell with a Sitrus Berry are omitted.** See Unresolved.
-- **A Sitrus Berry eaten between two hits is omitted.** See Unresolved.
 - **Fake Out after a turn in which its user could not move is omitted.** See Unresolved.
 - **The damage check allows one more rounding step for 4x weaknesses.** Mach Punch from a Guts user into Bastiodon was 12 HP off, because Showdown rounds the boosted attack stat down.
 - **Supreme Overlord after Revival Blessing, and Power Herb without a target, are omitted.** See Unresolved. Critical hits also get one more rounding step.
@@ -322,6 +321,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **A Sitrus Berry is eaten between damage from Rocky Helmet or Rough Skin and recoil damage.**
 - **Soul-Heart activates when the opponent knocks itself out in confusion or with Curse.**
 - **Magic Bounce does not reflect entry hazards after its Pokemon fainted.**
+- **Sitrus, Lum and status berries are eaten between the hits of a multi-hit move.**
 
 ## Existing tests that were changed
 
@@ -381,7 +381,6 @@ Each of these needs a design decision or new state, so I left the engine as it i
 - **Dancer** does not copy dances that do damage, such as Revelation Dance. A copied dance also always works, while confusion or paralysis can stop it in Showdown. That needs a branch after the move of the opponent.
 - **Magic Bounce** does not reflect Whirlwind and Roar.
 - **Anger Shell** should not activate if a multi-hit move triggers a Sitrus Berry that heals above half HP.
-- **Sitrus Berry** is eaten after the last hit of a multi-hit move, not between hits.
 - **Fake Out and First Impression** should fail if the user was already active for a turn in which it could not move. The engine only stores the last move used.
 - **Supreme Overlord** should still count a Pokemon that fainted and was revived by Revival Blessing.
 - **Power Herb** should be used up, with Meteor Beam's boost, when the target has already fainted.

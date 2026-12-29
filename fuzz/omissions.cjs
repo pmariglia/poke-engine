@@ -36,7 +36,6 @@ module.exports = [
 	{ id: 'trapped by a fainted pokemon', why: 'trapping ends when the trapper is replaced', test: c => onlyState(/ volatiles:.*TRAPPED/)(c) && c.battle.sides.some(s => s.active[0].fainted) },
 	{ id: 'locked into a move without pp', why: 'Showdown updates disabled moves at the start of a turn', test: c => onlyState(/ disabled:/)(c) && !logged('|move|')(c) },
 	{ id: 'anger shell and sitrus berry', why: 'a Sitrus Berry can be eaten before Anger Shell activates', test: c => active(p => p.ability === 'angershell')(c) && logged('|Sitrus Berry|')(c) },
-	{ id: 'berry between two hits', why: 'berries are eaten after the last hit', test: c => logged('-hitcount|')(c) && logged('|Sitrus Berry|')(c) },
 	{ id: 'fake out after a turn without moving', why: 'the engine only knows which move was used last', test: logged('only works on your first turn out') },
 	{ id: 'toxic spikes under a fainted pokemon', why: 'hazards activate in the order they were set', test: c => onlyState(/toxic_spikes/)(c) && c.log.some(l => /\|0 fnt\|\[from\] (Spikes|Stealth Rock)/.test(l)) },
 	{ id: 'berry eaten when unnerve leaves', why: 'berries are only eaten around moves and at the end of the turn', test: c => c.active.some(p => ['unnerve', 'asoneglastrier', 'asonespectrier'].includes(p.ability)) && logged('|-enditem|')(c) && c.log.some(l => l.includes('Berry|[eat]')) && onlyState(/ (hp|item):/)(c) },

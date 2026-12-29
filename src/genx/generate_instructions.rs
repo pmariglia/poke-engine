@@ -6444,7 +6444,7 @@ fn run_move(
     let field_before_move =
         boosting_field_is_present(state).then(|| instructions.instruction_list.len());
     let halved_at_full_hp = hit_count > 1 && is_halved_at_full_hp(state, choice, &attacking_side);
-    for _hit in 0..hit_count {
+    for hit in 0..hit_count {
         let damage_amount =
             if halved_at_full_hp && !is_halved_at_full_hp(state, choice, &attacking_side) {
                 damage_amount.saturating_mul(2)
@@ -6453,7 +6453,7 @@ fn run_move(
             };
         #[cfg(feature = "fuzz")]
         let damage_amount =
-            fuzz_hooks::hit_damage(attacking_side, choice.move_id, _hit, damage_amount);
+            fuzz_hooks::hit_damage(attacking_side, choice.move_id, hit, damage_amount);
 
         if does_damage {
             hit_sub = generate_instructions_from_damage(
@@ -6533,6 +6533,13 @@ fn run_move(
         }
         if let Some(heal) = &choice.heal {
             get_instructions_from_heal(state, heal, &attacking_side, &mut instructions);
+        }
+        if hit + 1 < hit_count {
+            for side_ref in [SideReference::SideOne, SideReference::SideTwo] {
+                if state.get_side(&side_ref).get_active().hp > 0 {
+                    berry_end_of_turn(state, &side_ref, &mut instructions);
+                }
+            }
         }
     } // end multi-hit
     #[cfg(any(feature = "gen9", feature = "champions"))]
