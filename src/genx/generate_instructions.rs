@@ -2404,7 +2404,9 @@ fn terastallized_base_power_floor(
         && choice.move_type == attacker.tera_type
         && choice.base_power > 0.0
         && choice.base_power < 120.0
-        && choice.priority <= 0
+        && MOVES
+            .get(&choice.move_id)
+            .map_or(true, |base_choice| base_choice.priority <= 0)
         && choice.multi_hit() == MultiHitMove::None
         && choice.multi_accuracy() == MultiAccuracyMove::None
     {

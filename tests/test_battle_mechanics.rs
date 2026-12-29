@@ -31248,3 +31248,36 @@ fn test_superfang_is_blocked_by_protect() {
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[cfg(all(feature = "gen9", feature = "terastallization"))]
+#[test]
+fn test_tera_power_floor_applies_with_triage() {
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::TRIAGE;
+    state.side_one.get_active().terastallized = true;
+    state.side_one.get_active().tera_type = PokemonType::FAIRY;
+    state.side_one.get_active().hp = 50;
+    state.side_two.get_active().hp = 400;
+    state.side_two.get_active().maxhp = 400;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::DRAININGKISS,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideTwo,
+                damage_amount: 72,
+            }),
+            Instruction::Heal(HealInstruction {
+                side_ref: SideReference::SideOne,
+                heal_amount: 50,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
