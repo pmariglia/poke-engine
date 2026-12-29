@@ -321,6 +321,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Bad Dreams hurts a Pokemon that falls asleep to Yawn before its Chesto Berry or Lum Berry wakes it up.**
 - **A Sitrus Berry is eaten between damage from Rocky Helmet or Rough Skin and recoil damage.**
 - **Soul-Heart activates when the opponent knocks itself out in confusion or with Curse.**
+- **Magic Bounce does not reflect entry hazards after its Pokemon fainted.**
 
 ## Existing tests that were changed
 

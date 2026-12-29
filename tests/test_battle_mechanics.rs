@@ -24331,6 +24331,31 @@ fn test_soulheart_activates_once_when_the_opponent_faints_to_its_own_move() {
 }
 
 #[test]
+fn test_magicbounce_does_not_reflect_hazards_after_fainting() {
+    for (hp, layers) in [(100, (1, 0)), (0, (0, 1))] {
+        let mut state = State::default();
+        state.side_two.get_active().ability = Abilities::MAGICBOUNCE;
+        state.side_two.get_active().hp = hp;
+
+        let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+            &mut state,
+            Choices::SPIKES,
+            Choices::SPLASH,
+        );
+
+        assert_eq!(1, vec_of_instructions.len());
+        state.apply_instructions(&vec_of_instructions[0].instruction_list);
+        assert_eq!(
+            layers,
+            (
+                state.side_one.side_conditions.spikes,
+                state.side_two.side_conditions.spikes,
+            )
+        );
+    }
+}
+
+#[test]
 fn test_technician() {
     let mut state = State::default();
     state.side_one.get_active().ability = Abilities::TECHNICIAN;

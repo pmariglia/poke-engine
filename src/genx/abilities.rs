@@ -3280,7 +3280,7 @@ pub fn ability_modify_attack_against(
                 attacker_choice.base_power *= 0.5;
             }
         }
-        Abilities::MAGICBOUNCE => {
+        Abilities::MAGICBOUNCE if defending_side.get_active_immutable().hp > 0 => {
             let attacker = attacking_side.get_active_immutable();
             let powder_immune = !cfg!(any(feature = "gen4", feature = "gen5"))
                 && attacker_choice.flags.powder
