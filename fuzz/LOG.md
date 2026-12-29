@@ -35,6 +35,7 @@ engine's approximated hit counts.
 - **Moves blocked by Protect or an ability no longer run their special effects.** Defog and Rapid Spin cleared hazards through Protect, absorbing abilities (Sap Sipper, Water Absorb, ...) triggered through Protect, and a failed Sucker Punch or Thunderclap could still trigger Lightning Rod. Prankster moves that target the user were blocked by Dark types. `Choice` gained a `blocked` flag. Benchmark: +0.3%.
 - **Sheer Force boosted moves no longer take Life Orb recoil** (gen 5+). Moves without a secondary effect still do.
 - **Defog lowers the target's evasion**, unless it is behind a Substitute, and lowered evasion now makes moves more accurate. Raised evasion is still ignored, because the engine stores moves that never miss as 100% accurate.
+- **Rest fails at full HP** and when an ability (Insomnia, Vital Spirit, Sweet Veil, Purifying Salt, ...) or a terrain under a grounded user prevents sleep. Electric Terrain used to block it for ungrounded users too.
 
 ## Existing tests that were changed
 

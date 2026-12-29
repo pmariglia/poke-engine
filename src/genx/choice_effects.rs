@@ -1458,11 +1458,27 @@ pub fn choice_special_effect(
             state.reset_boosts(&SideReference::SideTwo, &mut instructions.instruction_list);
         }
         Choices::REST => {
-            let electric_terrain_active = state.terrain_is_active(&Terrain::ELECTRICTERRAIN);
+            let terrain_prevents_sleep = state.terrain_is_active(&Terrain::ELECTRICTERRAIN)
+                || state.terrain_is_active(&Terrain::MISTYTERRAIN);
+            let sun_active = state.weather_is_active(&Weather::SUN);
             let attacking_side = state.get_side(attacking_side_ref);
             let active_index = attacking_side.active_index;
             let active_pkmn = attacking_side.get_active();
-            if active_pkmn.status != PokemonStatus::SLEEP && !electric_terrain_active {
+            let ability_prevents_sleep = match active_pkmn.ability {
+                Abilities::INSOMNIA
+                | Abilities::VITALSPIRIT
+                | Abilities::SWEETVEIL
+                | Abilities::COMATOSE
+                | Abilities::PURIFYINGSALT => true,
+                Abilities::LEAFGUARD => sun_active,
+                Abilities::SHIELDSDOWN => active_pkmn.hp > active_pkmn.maxhp / 2,
+                _ => false,
+            };
+            if active_pkmn.status != PokemonStatus::SLEEP
+                && active_pkmn.hp < active_pkmn.maxhp
+                && !ability_prevents_sleep
+                && !(terrain_prevents_sleep && active_pkmn.is_grounded())
+            {
                 let heal_amount = active_pkmn.maxhp - active_pkmn.hp;
                 instructions
                     .instruction_list
