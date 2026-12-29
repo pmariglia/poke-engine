@@ -1115,7 +1115,35 @@ pub fn item_on_switch_in(
     }
 }
 
+fn is_residual_berry(item: Items) -> bool {
+    matches!(
+        item,
+        Items::LUMBERRY
+            | Items::SITRUSBERRY
+            | Items::ASPEARBERRY
+            | Items::CHERIBERRY
+            | Items::CHESTOBERRY
+            | Items::PECHABERRY
+            | Items::RAWSTBERRY
+    )
+}
+
+#[inline]
 pub fn berry_end_of_turn(
+    state: &mut State,
+    side_ref: &SideReference,
+    instructions: &mut StateInstructions,
+) {
+    let item = state
+        .get_side_immutable(side_ref)
+        .get_active_immutable()
+        .item;
+    if is_residual_berry(item) {
+        eat_residual_berry(state, side_ref, instructions);
+    }
+}
+
+fn eat_residual_berry(
     state: &mut State,
     side_ref: &SideReference,
     instructions: &mut StateInstructions,
@@ -1162,6 +1190,11 @@ pub fn berry_end_of_turn(
     }
 }
 
+pub fn is_residual_heal_item(item: Items) -> bool {
+    matches!(item, Items::LEFTOVERS | Items::BLACKSLUDGE)
+}
+
+#[inline(never)]
 pub fn item_on_residual_heal(
     state: &mut State,
     side_ref: &SideReference,
@@ -1208,6 +1241,11 @@ pub fn item_on_residual_heal(
     }
 }
 
+pub fn is_end_of_turn_item(item: Items) -> bool {
+    matches!(item, Items::FLAMEORB | Items::TOXICORB)
+}
+
+#[inline(never)]
 pub fn item_end_of_turn(
     state: &mut State,
     side_ref: &SideReference,
@@ -1797,5 +1835,84 @@ pub fn item_modify_attack_being_used(
             }
         }
         _ => {}
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const STATUSES: [PokemonStatus; 7] = [
+        PokemonStatus::NONE,
+        PokemonStatus::BURN,
+        PokemonStatus::SLEEP,
+        PokemonStatus::FREEZE,
+        PokemonStatus::PARALYZE,
+        PokemonStatus::POISON,
+        PokemonStatus::TOXIC,
+    ];
+
+    fn items_that_do_something(
+        effect: fn(&mut State, &SideReference, &mut StateInstructions),
+    ) -> Vec<Items> {
+        let mut items = vec![];
+        for item in (0..=u8::MAX).map(Items::from) {
+            for status in STATUSES {
+                for confused in [false, true] {
+                    let mut state = State::default();
+                    if confused {
+                        state
+                            .side_one
+                            .volatile_statuses
+                            .insert(PokemonVolatileStatus::CONFUSION);
+                    }
+                    let active = state.side_one.get_active();
+                    active.item = item;
+                    active.status = status;
+                    active.hp = 1;
+
+                    let mut instructions = StateInstructions::default();
+                    effect(&mut state, &SideReference::SideOne, &mut instructions);
+                    if !instructions.instruction_list.is_empty() && !items.contains(&item) {
+                        items.push(item);
+                    }
+                }
+            }
+        }
+        items
+    }
+
+    fn items_where(guard: fn(Items) -> bool) -> Vec<Items> {
+        let mut items = vec![];
+        for item in (0..=u8::MAX).map(Items::from) {
+            if guard(item) && !items.contains(&item) {
+                items.push(item);
+            }
+        }
+        items
+    }
+
+    #[test]
+    fn test_is_residual_berry_has_every_residual_berry() {
+        assert_eq!(
+            items_that_do_something(eat_residual_berry),
+            items_where(is_residual_berry)
+        );
+    }
+
+    #[test]
+    fn test_is_residual_heal_item_has_every_residual_heal_item() {
+        assert_eq!(
+            items_that_do_something(item_on_residual_heal),
+            items_where(is_residual_heal_item)
+        );
+    }
+
+    #[test]
+    fn test_is_end_of_turn_item_has_every_end_of_turn_item() {
+        assert_eq!(
+            items_that_do_something(item_end_of_turn),
+            items_where(is_end_of_turn_item)
+        );
     }
 }

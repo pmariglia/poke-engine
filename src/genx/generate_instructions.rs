@@ -4,8 +4,8 @@ use super::abilities::{
     ability_after_damage_hit, ability_before_move, ability_end_of_turn,
     ability_modify_attack_against, ability_modify_attack_being_used, ability_on_residual_cure,
     ability_on_switch_in, ability_on_switch_out, ability_on_weather, ability_poison_heal,
-    ignores_target_ability, protosynthesis_volatile_from_side, quarkdrive_volatile_from_side,
-    soulheart_after_indirect_faint, Abilities,
+    ignores_target_ability, is_end_of_turn_ability, protosynthesis_volatile_from_side,
+    quarkdrive_volatile_from_side, soulheart_after_indirect_faint, Abilities,
 };
 use super::choice_effects::{
     charge_choice_to_volatile, choice_after_damage_hit, choice_before_move,
@@ -37,9 +37,10 @@ use super::damage_calc::calculate_futuresight_damage;
 use super::damage_calc::terrain_modifier;
 use super::damage_calc::{calculate_damage, type_effectiveness_modifier, DamageRolls};
 use super::items::{
-    berry_end_of_turn, get_choice_move_disable_instructions, is_choice_item, item_before_move,
-    item_end_of_turn, item_modify_attack_against, item_modify_attack_being_used,
-    item_on_residual_heal, item_on_switch_in, rocky_helmet_after_damage_hit, Items,
+    berry_end_of_turn, get_choice_move_disable_instructions, is_choice_item, is_end_of_turn_item,
+    is_residual_heal_item, item_before_move, item_end_of_turn, item_modify_attack_against,
+    item_modify_attack_being_used, item_on_residual_heal, item_on_switch_in,
+    rocky_helmet_after_damage_hit, Items,
 };
 use super::state::{MoveChoice, PokemonVolatileStatus, Terrain, Weather};
 use crate::choices::{Choice, MoveCategory};
@@ -4382,18 +4383,37 @@ const PARTIALLYTRAPPED_TURNS: i8 = 4;
 #[cfg(not(feature = "gen4"))]
 const PARTIALLYTRAPPED_TURNS: i8 = 5;
 
-fn add_end_of_turn_instructions(
+const RESIDUAL_DAMAGE_VOLATILES: u128 = PokemonVolatileStatus::LEECHSEED.bit()
+    | PokemonVolatileStatus::CURSE.bit()
+    | PokemonVolatileStatus::PARTIALLYTRAPPED.bit()
+    | PokemonVolatileStatus::SALTCURE.bit();
+
+const END_OF_TURN_VOLATILES: u128 = PokemonVolatileStatus::TAUNT.bit()
+    | PokemonVolatileStatus::ENCORE.bit()
+    | PokemonVolatileStatus::HEALBLOCK.bit()
+    | PokemonVolatileStatus::THROATCHOP.bit()
+    | PokemonVolatileStatus::SLOWSTART.bit()
+    | PokemonVolatileStatus::LOCKEDMOVE.bit()
+    | PokemonVolatileStatus::YAWN.bit()
+    | PokemonVolatileStatus::PERISH1.bit()
+    | PokemonVolatileStatus::PERISH2.bit()
+    | PokemonVolatileStatus::PERISH3.bit()
+    | PokemonVolatileStatus::PERISH4.bit()
+    | PokemonVolatileStatus::FLINCH.bit()
+    | PokemonVolatileStatus::ROOST.bit()
+    | PokemonVolatileStatus::PROTECT.bit()
+    | PokemonVolatileStatus::BANEFULBUNKER.bit()
+    | PokemonVolatileStatus::BURNINGBULWARK.bit()
+    | PokemonVolatileStatus::SPIKYSHIELD.bit()
+    | PokemonVolatileStatus::SILKTRAP.bit()
+    | PokemonVolatileStatus::ENDURE.bit();
+
+#[inline(never)]
+fn end_of_turn_weather(
     state: &mut State,
+    sides: [&SideReference; 2],
     mut incoming_instructions: &mut StateInstructions,
-    first_move_side: &SideReference,
-    switched_in: [bool; 2],
 ) {
-    if state.side_one.force_switch || state.side_two.force_switch {
-        return;
-    }
-
-    let sides = [first_move_side, &first_move_side.get_other_side()];
-
     // Weather decrement / dissipation
     if state.weather.turns_remaining > 0 && state.weather.weather_type != Weather::NONE {
         let weather_dissipate_instruction = Instruction::DecrementWeatherTurnsRemaining;
@@ -4472,14 +4492,14 @@ fn add_end_of_turn_instructions(
             ability_on_weather(state, side_ref, &mut incoming_instructions);
         }
     }
+}
 
-    for side_ref in sides {
-        if state.get_side(side_ref).get_active().hp == 0 {
-            continue;
-        }
-        berry_end_of_turn(state, side_ref, &mut incoming_instructions);
-    }
-
+#[inline(never)]
+fn end_of_turn_future_sight(
+    state: &mut State,
+    sides: [&SideReference; 2],
+    incoming_instructions: &mut StateInstructions,
+) {
     // future sight
     for side_ref in sides {
         let (attacking_side, defending_side) = state.get_both_sides(side_ref);
@@ -4540,7 +4560,14 @@ fn add_end_of_turn_instructions(
                 .push(decrement_future_sight_instruction);
         }
     }
+}
 
+#[inline(never)]
+fn end_of_turn_wish(
+    state: &mut State,
+    sides: [&SideReference; 2],
+    incoming_instructions: &mut StateInstructions,
+) {
     // wish
     for side_ref in sides {
         let side = state.get_side(side_ref);
@@ -4579,7 +4606,14 @@ fn add_end_of_turn_instructions(
                 .push(decrement_wish_instruction);
         }
     }
+}
 
+#[inline(never)]
+fn end_of_turn_grassy_terrain(
+    state: &mut State,
+    sides: [&SideReference; 2],
+    incoming_instructions: &mut StateInstructions,
+) {
     if state.terrain.terrain_type == Terrain::GRASSYTERRAIN && state.terrain.turns_remaining > 0 {
         for side_ref in sides {
             let side = state.get_side(side_ref);
@@ -4614,7 +4648,14 @@ fn add_end_of_turn_instructions(
             }
         }
     }
+}
 
+#[inline(never)]
+fn end_of_turn_status_cure(
+    state: &mut State,
+    sides: [&SideReference; 2],
+    mut incoming_instructions: &mut StateInstructions,
+) {
     for side_ref in sides {
         let active_pkmn = state.get_side(side_ref).get_active();
         if active_pkmn.status == PokemonStatus::NONE || active_pkmn.hp == 0 {
@@ -4622,20 +4663,14 @@ fn add_end_of_turn_instructions(
         }
         ability_on_residual_cure(state, side_ref, &mut incoming_instructions);
     }
+}
 
-    for side_ref in sides {
-        if state.get_side(side_ref).get_active().hp == 0 {
-            continue;
-        }
-        if state
-            .get_side(side_ref)
-            .item_and_ability_healing_is_blocked()
-        {
-            continue;
-        }
-        item_on_residual_heal(state, side_ref, &mut incoming_instructions);
-    }
-
+#[inline(never)]
+fn end_of_turn_leech_seed(
+    state: &mut State,
+    sides: [&SideReference; 2],
+    incoming_instructions: &mut StateInstructions,
+) {
     // leechseed sap
     let both_seeded = [&state.side_one, &state.side_two].iter().all(|side| {
         side.volatile_statuses
@@ -4706,7 +4741,14 @@ fn add_end_of_turn_instructions(
             }
         }
     }
+}
 
+#[inline(never)]
+fn end_of_turn_status_damage(
+    state: &mut State,
+    sides: [&SideReference; 2],
+    mut incoming_instructions: &mut StateInstructions,
+) {
     // status damage
     for side_ref in sides {
         let (side, other_side) = state.get_both_sides(side_ref);
@@ -4810,7 +4852,14 @@ fn add_end_of_turn_instructions(
         }
         ability_poison_heal(state, side_ref, &mut incoming_instructions);
     }
+}
 
+#[inline(never)]
+fn end_of_turn_residual_volatiles(
+    state: &mut State,
+    sides: [&SideReference; 2],
+    incoming_instructions: &mut StateInstructions,
+) {
     for side_ref in sides {
         let side = state.get_side(side_ref);
         if side
@@ -4902,15 +4951,15 @@ fn add_end_of_turn_instructions(
             active_pkmn.hp -= damage_amount;
         }
     }
+}
 
-    for side_ref in sides {
-        if state.get_side(side_ref).get_active().hp == 0 {
-            continue;
-        }
-        berry_end_of_turn(state, side_ref, &mut incoming_instructions);
-    }
-
-    // volatile statuses
+#[inline(never)]
+fn end_of_turn_volatiles(
+    state: &mut State,
+    sides: [&SideReference; 2],
+    switched_in: [bool; 2],
+    mut incoming_instructions: &mut StateInstructions,
+) {
     for side_ref in sides {
         let side = state.get_side(side_ref);
         if side.get_active().hp == 0 {
@@ -5351,8 +5400,19 @@ fn add_end_of_turn_instructions(
                 ));
             side.side_conditions.protect -= side.side_conditions.protect;
         }
-    } // end volatile statuses
+    }
+}
 
+fn has_end_of_turn_volatiles(side: &Side) -> bool {
+    side.side_conditions.protect != 0 || side.volatile_statuses.0 & END_OF_TURN_VOLATILES != 0
+}
+
+#[inline(never)]
+fn end_of_turn_side_conditions(
+    state: &mut State,
+    sides: [&SideReference; 2],
+    incoming_instructions: &mut StateInstructions,
+) {
     // Side Condition decrement
     for side_ref in sides {
         let side = state.get_side(side_ref);
@@ -5429,25 +5489,25 @@ fn add_end_of_turn_instructions(
             side.side_conditions.tailwind -= 1;
         }
     }
+}
 
-    // Trick Room decrement / dissipation
-    if state.trick_room.turns_remaining > 0 && state.trick_room.active {
-        incoming_instructions
-            .instruction_list
-            .push(Instruction::DecrementTrickRoomTurnsRemaining);
-        state.trick_room.turns_remaining -= 1;
-        if state.trick_room.turns_remaining == 0 {
-            incoming_instructions
-                .instruction_list
-                .push(Instruction::ToggleTrickRoom(ToggleTrickRoomInstruction {
-                    currently_active: true,
-                    new_trickroom_turns_remaining: 0,
-                    previous_trickroom_turns_remaining: 0,
-                }));
-            state.trick_room.active = false;
-        }
-    }
+fn has_timed_side_conditions(side: &Side) -> bool {
+    let conditions = &side.side_conditions;
+    (conditions.reflect
+        | conditions.light_screen
+        | conditions.aurora_veil
+        | conditions.safeguard
+        | conditions.mist
+        | conditions.tailwind)
+        != 0
+}
 
+#[inline(never)]
+fn end_of_turn_terrain(
+    state: &mut State,
+    sides: [&SideReference; 2],
+    mut incoming_instructions: &mut StateInstructions,
+) {
     // Terrain decrement / dissipation
     if state.terrain.turns_remaining > 0 && state.terrain.terrain_type != Terrain::NONE {
         let terrain_dissipate_instruction = Instruction::DecrementTerrainTurnsRemaining;
@@ -5469,10 +5529,118 @@ fn add_end_of_turn_instructions(
             state.terrain.terrain_type = Terrain::NONE;
         }
     }
+}
+
+fn add_end_of_turn_instructions(
+    state: &mut State,
+    mut incoming_instructions: &mut StateInstructions,
+    first_move_side: &SideReference,
+    switched_in: [bool; 2],
+) {
+    if state.side_one.force_switch || state.side_two.force_switch {
+        return;
+    }
+
+    let sides = [first_move_side, &first_move_side.get_other_side()];
+
+    if state.weather.weather_type != Weather::NONE {
+        end_of_turn_weather(state, sides, incoming_instructions);
+    }
+
+    for side_ref in sides {
+        if state.get_side(side_ref).get_active().hp == 0 {
+            continue;
+        }
+        berry_end_of_turn(state, side_ref, &mut incoming_instructions);
+    }
+
+    if state.side_one.future_sight.0 > 0 || state.side_two.future_sight.0 > 0 {
+        end_of_turn_future_sight(state, sides, incoming_instructions);
+    }
+
+    if state.side_one.wish.0 > 0 || state.side_two.wish.0 > 0 {
+        end_of_turn_wish(state, sides, incoming_instructions);
+    }
+
+    if state.terrain.terrain_type == Terrain::GRASSYTERRAIN {
+        end_of_turn_grassy_terrain(state, sides, incoming_instructions);
+    }
+
+    let any_status = state.side_one.get_active_immutable().status != PokemonStatus::NONE
+        || state.side_two.get_active_immutable().status != PokemonStatus::NONE;
+    if any_status {
+        end_of_turn_status_cure(state, sides, incoming_instructions);
+    }
+
+    for side_ref in sides {
+        let side = state.get_side_immutable(side_ref);
+        let active_pkmn = side.get_active_immutable();
+        if !is_residual_heal_item(active_pkmn.item)
+            || active_pkmn.hp == 0
+            || side.item_and_ability_healing_is_blocked()
+        {
+            continue;
+        }
+        item_on_residual_heal(state, side_ref, &mut incoming_instructions);
+    }
+
+    let any_residual_volatile = (state.side_one.volatile_statuses.0
+        | state.side_two.volatile_statuses.0)
+        & RESIDUAL_DAMAGE_VOLATILES
+        != 0;
+    if any_residual_volatile {
+        end_of_turn_leech_seed(state, sides, incoming_instructions);
+    }
+
+    if any_status {
+        end_of_turn_status_damage(state, sides, incoming_instructions);
+    }
+
+    if any_residual_volatile {
+        end_of_turn_residual_volatiles(state, sides, incoming_instructions);
+    }
+
+    for side_ref in sides {
+        if state.get_side(side_ref).get_active().hp == 0 {
+            continue;
+        }
+        berry_end_of_turn(state, side_ref, &mut incoming_instructions);
+    }
+
+    if has_end_of_turn_volatiles(&state.side_one) || has_end_of_turn_volatiles(&state.side_two) {
+        end_of_turn_volatiles(state, sides, switched_in, incoming_instructions);
+    }
+
+    if has_timed_side_conditions(&state.side_one) || has_timed_side_conditions(&state.side_two) {
+        end_of_turn_side_conditions(state, sides, incoming_instructions);
+    }
+
+    // Trick Room decrement / dissipation
+    if state.trick_room.turns_remaining > 0 && state.trick_room.active {
+        incoming_instructions
+            .instruction_list
+            .push(Instruction::DecrementTrickRoomTurnsRemaining);
+        state.trick_room.turns_remaining -= 1;
+        if state.trick_room.turns_remaining == 0 {
+            incoming_instructions
+                .instruction_list
+                .push(Instruction::ToggleTrickRoom(ToggleTrickRoomInstruction {
+                    currently_active: true,
+                    new_trickroom_turns_remaining: 0,
+                    previous_trickroom_turns_remaining: 0,
+                }));
+            state.trick_room.active = false;
+        }
+    }
+
+    if state.terrain.terrain_type != Terrain::NONE {
+        end_of_turn_terrain(state, sides, incoming_instructions);
+    }
 
     // ability/item end-of-turn effects
     for side_ref in sides {
-        if state.get_side(side_ref).get_active().hp == 0 {
+        let active_pkmn = state.get_side_immutable(side_ref).get_active_immutable();
+        if !is_end_of_turn_ability(active_pkmn.ability) || active_pkmn.hp == 0 {
             continue;
         }
         ability_end_of_turn(
@@ -5484,7 +5652,8 @@ fn add_end_of_turn_instructions(
     }
 
     for side_ref in sides {
-        if state.get_side(side_ref).get_active().hp == 0 {
+        let active_pkmn = state.get_side_immutable(side_ref).get_active_immutable();
+        if !is_end_of_turn_item(active_pkmn.item) || active_pkmn.hp == 0 {
             continue;
         }
         item_end_of_turn(state, side_ref, &mut incoming_instructions);
@@ -6128,9 +6297,15 @@ fn after_move_finish_applied(state: &mut State, state_instructions: &mut StateIn
     // check if anybody has negative boosts and a whiteherb
     // if so, consume the item and set the boosts to 0
     for side_ref in [SideReference::SideOne, SideReference::SideTwo] {
-        use_white_herb(state, side_ref, state_instructions);
-        if state.get_side(&side_ref).get_active().hp > 0 {
-            berry_end_of_turn(state, &side_ref, state_instructions);
+        let active = state.get_side_immutable(&side_ref).get_active_immutable();
+        match active.item {
+            Items::NONE => {}
+            Items::WHITEHERB => use_white_herb(state, side_ref, state_instructions),
+            _ => {
+                if active.hp > 0 {
+                    berry_end_of_turn(state, &side_ref, state_instructions);
+                }
+            }
         }
         activate_unburden(state, side_ref, state_instructions);
     }
@@ -13421,6 +13596,50 @@ mod tests {
         };
 
         assert_eq!(expected_instructions, incoming_instructions)
+    }
+
+    #[test]
+    fn test_volatile_masks_have_every_volatile_with_an_end_of_turn_effect() {
+        let sides = [&SideReference::SideOne, &SideReference::SideTwo];
+        for volatile_status in (0..128u8).map(PokemonVolatileStatus::from) {
+            let mut residual_damage = false;
+            let mut end_of_turn = false;
+            for duration in 0..=2 {
+                let mut state = State::default();
+                state.side_one.volatile_statuses.insert(volatile_status);
+                state.side_one.volatile_status_durations = crate::state::VolatileStatusDurations {
+                    confusion: duration,
+                    encore: duration,
+                    lockedmove: duration,
+                    slowstart: duration,
+                    taunt: duration,
+                    yawn: duration.min(1),
+                    healblock: duration,
+                    throatchop: duration,
+                    partiallytrapped: duration,
+                };
+
+                let mut instructions = StateInstructions::default();
+                end_of_turn_leech_seed(&mut state.clone(), sides, &mut instructions);
+                end_of_turn_residual_volatiles(&mut state.clone(), sides, &mut instructions);
+                residual_damage |= !instructions.instruction_list.is_empty();
+
+                let mut instructions = StateInstructions::default();
+                end_of_turn_volatiles(&mut state, sides, [false, false], &mut instructions);
+                end_of_turn |= !instructions.instruction_list.is_empty();
+            }
+
+            assert!(
+                !residual_damage || RESIDUAL_DAMAGE_VOLATILES & volatile_status.bit() != 0,
+                "{}",
+                volatile_status
+            );
+            assert!(
+                !end_of_turn || END_OF_TURN_VOLATILES & volatile_status.bit() != 0,
+                "{}",
+                volatile_status
+            );
+        }
     }
 
     #[test]

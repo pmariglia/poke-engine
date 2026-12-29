@@ -1594,6 +1594,18 @@ pub fn ability_poison_heal(
 
 const SLOW_START_TURNS: i8 = 5;
 
+pub fn is_end_of_turn_ability(ability: Abilities) -> bool {
+    matches!(
+        ability,
+        Abilities::HUNGERSWITCH
+            | Abilities::SHIELDSDOWN
+            | Abilities::SCHOOLING
+            | Abilities::BADDREAMS
+            | Abilities::SPEEDBOOST
+    )
+}
+
+#[inline(never)]
 pub fn ability_end_of_turn(
     state: &mut State,
     side_ref: &SideReference,
@@ -3318,5 +3330,47 @@ pub fn ability_modify_attack_against(
             }
         }
         _ => {}
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_is_end_of_turn_ability_has_every_end_of_turn_ability() {
+        for ability in (0..512).map(Abilities::from) {
+            let mut does_something = false;
+            for id in [
+                PokemonName::PIKACHU,
+                PokemonName::MORPEKO,
+                PokemonName::MINIORMETEOR,
+                PokemonName::WISHIWASHI,
+            ] {
+                for hp in [1, 100] {
+                    let mut state = State::default();
+                    let active = state.side_one.get_active();
+                    active.ability = ability;
+                    active.id = id;
+                    active.hp = hp;
+                    state.side_two.get_active().status = PokemonStatus::SLEEP;
+
+                    let mut instructions = StateInstructions::default();
+                    ability_end_of_turn(
+                        &mut state,
+                        &SideReference::SideOne,
+                        false,
+                        &mut instructions,
+                    );
+                    does_something |= !instructions.instruction_list.is_empty();
+                }
+            }
+            assert_eq!(
+                does_something,
+                is_end_of_turn_ability(ability),
+                "{}",
+                ability
+            );
+        }
     }
 }

@@ -177,7 +177,7 @@ define_enum_with_from_str! {
 
 impl PokemonVolatileStatus {
     #[inline(always)]
-    pub fn bit(self) -> u128 {
+    pub const fn bit(self) -> u128 {
         debug_assert!(
             (self as u8) < 128,
             "PokemonVolatileStatus variant index exceeds u128 bit width"
