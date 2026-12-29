@@ -23798,3 +23798,112 @@ fn test_icebody_heals_in_snow() {
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[test]
+fn test_sturdy_and_focussash_do_not_reduce_nonlethal_damage() {
+    for (ability, item) in [
+        (Abilities::STURDY, Items::NONE),
+        (Abilities::NONE, Items::FOCUSSASH),
+    ] {
+        let mut state = State::default();
+        state.side_two.get_active().ability = ability;
+        state.side_two.get_active().item = item;
+
+        let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+            &mut state,
+            Choices::TACKLE,
+            Choices::SPLASH,
+        );
+
+        let expected_instructions = vec![StateInstructions {
+            percentage: 100.0,
+            instruction_list: vec![Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideTwo,
+                damage_amount: 48,
+            })],
+        }];
+        assert_eq!(expected_instructions, vec_of_instructions);
+    }
+}
+
+#[test]
+fn test_focussash_is_consumed_when_surviving() {
+    let mut state = State::default();
+    state.side_two.get_active().hp = 10;
+    state.side_two.get_active().maxhp = 10;
+    state.side_two.get_active().item = Items::FOCUSSASH;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::TACKLE,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::ChangeItem(ChangeItemInstruction {
+                side_ref: SideReference::SideTwo,
+                current_item: Items::FOCUSSASH,
+                new_item: Items::NONE,
+            }),
+            Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideTwo,
+                damage_amount: 9,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[test]
+fn test_sturdy_survives_lethal_hit_after_gen4() {
+    let mut state = State::default();
+    state.side_two.get_active().hp = 10;
+    state.side_two.get_active().maxhp = 10;
+    state.side_two.get_active().ability = Abilities::STURDY;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::TACKLE,
+        Choices::SPLASH,
+    );
+
+    #[cfg(feature = "gen4")]
+    let damage_amount = 10;
+    #[cfg(not(feature = "gen4"))]
+    let damage_amount = 9;
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![Instruction::Damage(DamageInstruction {
+            side_ref: SideReference::SideTwo,
+            damage_amount,
+        })],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[test]
+fn test_moldbreaker_ignores_sturdy() {
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::MOLDBREAKER;
+    state.side_two.get_active().hp = 10;
+    state.side_two.get_active().maxhp = 10;
+    state.side_two.get_active().ability = Abilities::STURDY;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::TACKLE,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![Instruction::Damage(DamageInstruction {
+            side_ref: SideReference::SideTwo,
+            damage_amount: 10,
+        })],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}

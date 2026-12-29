@@ -1419,6 +1419,25 @@ fn set_damage_dealt(
     }
 }
 
+#[cfg(feature = "gen4")]
+fn survives_lethal_hit_with_sturdy(
+    _attacker: &crate::state::Pokemon,
+    _choice: &Choice,
+    _defender: &crate::state::Pokemon,
+) -> bool {
+    false
+}
+
+#[cfg(not(feature = "gen4"))]
+fn survives_lethal_hit_with_sturdy(
+    attacker: &crate::state::Pokemon,
+    choice: &Choice,
+    defender: &crate::state::Pokemon,
+) -> bool {
+    defender.ability == Abilities::STURDY
+        && !super::abilities::ignores_target_ability(attacker, choice, &defender.ability)
+}
+
 fn generate_instructions_from_damage(
     mut state: &mut State,
     choice: &mut Choice,
@@ -1514,12 +1533,28 @@ fn generate_instructions_from_damage(
             let mut knocked_out = false;
             damage_dealt = cmp::min(calculated_damage, defending_pokemon.hp);
             if damage_dealt != 0 {
-                if has_endure
-                    || ((defending_pokemon.ability == Abilities::STURDY
-                        || defending_pokemon.item == Items::FOCUSSASH)
-                        && defending_pokemon.maxhp == defending_pokemon.hp)
-                {
-                    damage_dealt -= 1;
+                if damage_dealt >= defending_pokemon.hp {
+                    let at_full_hp = defending_pokemon.maxhp == defending_pokemon.hp;
+                    if has_endure
+                        || (at_full_hp
+                            && survives_lethal_hit_with_sturdy(
+                                attacking_pokemon,
+                                choice,
+                                defending_pokemon,
+                            ))
+                    {
+                        damage_dealt -= 1;
+                    } else if at_full_hp && defending_pokemon.item == Items::FOCUSSASH {
+                        damage_dealt -= 1;
+                        defending_pokemon.item = Items::NONE;
+                        incoming_instructions
+                            .instruction_list
+                            .push(Instruction::ChangeItem(ChangeItemInstruction {
+                                side_ref: attacking_side_ref.get_other_side(),
+                                current_item: Items::FOCUSSASH,
+                                new_item: Items::NONE,
+                            }));
+                    }
                 }
 
                 if damage_dealt >= defending_pokemon.hp {
@@ -7395,6 +7430,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(not(feature = "gen4"))]
     fn test_cannot_ohko_versus_study() {
         let mut state: State = State::default();
         let mut choice = MOVES.get(&Choices::EARTHQUAKE).unwrap().to_owned();
@@ -7445,10 +7481,17 @@ mod tests {
 
         let expected_instructions: StateInstructions = StateInstructions {
             percentage: 100.0,
-            instruction_list: vec![Instruction::Damage(DamageInstruction {
-                side_ref: SideReference::SideTwo,
-                damage_amount: 49,
-            })],
+            instruction_list: vec![
+                Instruction::ChangeItem(ChangeItemInstruction {
+                    side_ref: SideReference::SideTwo,
+                    current_item: Items::FOCUSSASH,
+                    new_item: Items::NONE,
+                }),
+                Instruction::Damage(DamageInstruction {
+                    side_ref: SideReference::SideTwo,
+                    damage_amount: 49,
+                }),
+            ],
         };
 
         assert_eq!(instructions, vec![expected_instructions])

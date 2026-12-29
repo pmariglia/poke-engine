@@ -30,6 +30,7 @@ engine's approximated hit counts.
 
 - **HP rounding.** Recover-style moves, drain and recoil round to nearest (recoil and drain at least 1); Morning Sun, Moonlight, Synthesis and Shore Up use Showdown's 4096-based modifier; Steel Beam, Chloroblast and Mind Blown round up; Rocky Helmet is exactly 1/6; Strength Sap heals exactly the Attack stat. Gen 4 floors everything.
 - **End-of-turn order.** Weather, Future Sight, Wish, Grassy Terrain, Hydration/Shed Skin, Leftovers, Leech Seed, poison/burn, trapping, field counters, then other abilities and orbs. Previously Leftovers healed after poison damage and a fresh Flame Orb burn was cured or dealt damage at the wrong time. Also: toxic damage is a multiple of `floor(maxhp / 16)` and stops growing at 15; Solar Power works at full HP; Black Sludge deals 1/8; Dry Skin is hurt by sun; Ice Body heals in snow. Benchmark: +1.6%.
+- **Sturdy / Focus Sash** took 1 HP off every hit at full HP. They now only trigger on a lethal hit, the sash is consumed, Mold Breaker ignores Sturdy, and gen 4 Sturdy does not prevent KOs.
 
 ## Existing tests that were changed
 
@@ -38,6 +39,8 @@ engine's approximated hit counts.
 - `test_switching_into_neutralizinggas_pokemon_when_other_side_has_toxic_count_and_poison_heal`: 56 to 54 damage (`floor(maxhp / 16) * stage`).
 - `test_shedskin_end_of_turn`, `test_hydration_end_of_turn`: a status cured at the end of the turn deals no damage that turn.
 - `test_protect_in_psychicterrain`, `test_icespinner_does_not_remove_terrain_if_protected`: the terrain counter now ticks last.
+- `test_cannot_ohko_versus_sash`: the sash is consumed.
+- `test_cannot_ohko_versus_study`: skipped in gen 4, where Sturdy only blocks OHKO moves.
 
 ## Reverted for slowdown
 
