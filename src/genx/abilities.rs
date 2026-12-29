@@ -1937,6 +1937,7 @@ pub fn ability_modify_attack_being_used(
         ))]
         Abilities::PRANKSTER => {
             if attacker_choice.category == MoveCategory::Status
+                && attacker_choice.target == MoveTarget::Opponent
                 && defending_side
                     .get_active_immutable()
                     .has_type(&PokemonType::DARK)
@@ -2377,6 +2378,7 @@ pub fn ability_modify_attack_against(
     let target_pkmn = defending_side.get_active_immutable();
     if target_pkmn.ability == Abilities::NEUTRALIZINGGAS
         || attacker_choice.target == MoveTarget::User
+        || attacker_choice.blocked
     {
         return;
     }
@@ -2405,7 +2407,7 @@ pub fn ability_modify_attack_against(
             }
         }
         Abilities::SOUNDPROOF => {
-            if attacker_choice.flags.sound {
+            if attacker_choice.flags.sound && attacker_choice.move_id != Choices::PERISHSONG {
                 attacker_choice.remove_all_effects();
                 attacker_choice.accuracy = 0.0;
             }

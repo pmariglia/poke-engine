@@ -20545,6 +20545,7 @@ pub struct Choice {
 
     pub first_move: bool,
     pub sleep_talk_move: bool,
+    pub blocked: bool,
 }
 
 impl fmt::Debug for Choice {
@@ -20616,6 +20617,7 @@ impl Choice {
     pub fn remove_effects_for_protect(&mut self) {
         // Crash is not removed
 
+        self.blocked = true;
         self.base_power = 0.0;
         self.category = MoveCategory::Status;
         self.accuracy = 100.0;
@@ -20631,6 +20633,7 @@ impl Choice {
         self.secondaries = None;
     }
     pub fn remove_all_effects(&mut self) {
+        self.blocked = true;
         self.category = MoveCategory::Status;
         self.flags.clear_all();
         self.base_power = 0.0;
@@ -20674,6 +20677,7 @@ impl Default for Choice {
             target: MoveTarget::Opponent,
             first_move: true,
             sleep_talk_move: false,
+            blocked: false,
         }
     }
 }

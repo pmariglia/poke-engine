@@ -1855,6 +1855,7 @@ fn before_move(
     modify_choice(state, choice, defender_choice, attacking_side);
 
     ability_modify_attack_being_used(state, choice, defender_choice, attacking_side);
+    let blocked_by_protect = choice.flags.protect;
     ability_modify_attack_against(state, choice, defender_choice, attacking_side);
 
     item_modify_attack_being_used(state, choice, attacking_side);
@@ -1904,7 +1905,7 @@ fn before_move(
         || defending_side
             .volatile_statuses
             .contains(&PokemonVolatileStatus::SILKTRAP))
-        && choice.flags.protect
+        && blocked_by_protect
     {
         choice.remove_effects_for_protect();
         if choice.crash.is_some() {
@@ -2584,7 +2585,9 @@ fn generate_instructions_from_move_with_applied_prefix(
         final_instructions.push_and_unwind(state, incoming_instructions);
         return;
     }
-    choice_special_effect(state, choice, &attacking_side, &mut incoming_instructions);
+    if !choice.blocked {
+        choice_special_effect(state, choice, &attacking_side, &mut incoming_instructions);
+    }
     let (attacker_side, defender_side) = state.get_both_sides_immutable(&attacking_side);
     let attacker = attacker_side.get_active_immutable();
     let defender = defender_side.get_active_immutable();
@@ -4197,7 +4200,9 @@ fn run_move(
                 &mut instructions,
             );
         }
-        choice_hazard_clear(state, &choice, &attacking_side, &mut instructions);
+        if !choice.blocked {
+            choice_hazard_clear(state, &choice, &attacking_side, &mut instructions);
+        }
         if let Some(volatile_status) = &choice.volatile_status {
             get_instructions_from_volatile_statuses(
                 state,

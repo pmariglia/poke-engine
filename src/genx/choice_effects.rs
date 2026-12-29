@@ -646,7 +646,7 @@ pub fn modify_choice(
         }
         Choices::SUCKERPUNCH | Choices::THUNDERCLAP => {
             if !attacker_choice.first_move || defender_choice.category == MoveCategory::Status {
-                attacker_choice.base_power = 0.0;
+                attacker_choice.remove_all_effects();
             }
         }
         Choices::UPPERHAND => {
