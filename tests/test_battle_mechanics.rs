@@ -22552,6 +22552,32 @@ fn test_technician() {
     assert_eq!(expected_instructions, vec_of_instructions);
 }
 
+#[cfg(not(feature = "gen4"))]
+#[test]
+fn test_technician_rounds_the_base_power() {
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::TECHNICIAN;
+    state.side_one.get_active().attack = 200;
+    state.side_two.get_active().hp = 400;
+    state.side_two.get_active().maxhp = 400;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::BULLETSEED,
+        Choices::SPLASH,
+    );
+
+    let hit = Instruction::Damage(DamageInstruction {
+        side_ref: SideReference::SideTwo,
+        damage_amount: 59,
+    });
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![hit.clone(), hit.clone(), hit],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
 #[test]
 fn test_hadronengine_boost() {
     let mut state = State::default();

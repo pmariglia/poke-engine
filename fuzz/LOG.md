@@ -49,9 +49,8 @@ about 1% faster if 66c6096 is also built with LTO. The same 1000 games still hav
 the same counts.
 
 Seeds 211 and 212 also finished 1000 games each with no divergence, after the fixes for Future Sight
-without a target and Queenly Majesty. Seed 213 has one divergence in 1000 games that is not explained
-yet: Bullet Seed did 104 damage and the engine expected 111.6 (`213:806:42`). That is just outside the
-rounding allowance of the checker.
+without a target and Queenly Majesty. Seed 213 had one divergence in 1000 games, the rounding of
+Technician, which is fixed.
 
 Before that, `fuzz/run.sh --seed 27 --games 100` finished with no divergence, on a seed that was not used before.
 It had 5159 steps: 5038 matched, 69 were skipped and 52 were omitted (see Omitted from the fuzzer).
@@ -271,6 +270,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **A Pokemon that switches out because it reflected Parting Shot does not use its own move.**
 - **Future Sight can be used when the target has already fainted.**
 - **Queenly Majesty, Dazzling and Armor Tail block the same moves**: every priority move that targets the Pokemon, but not entry hazards from a Prankster user. Armor Tail let status moves through, and the other two blocked hazards.
+- **Technician rounds the base power**, so Bullet Seed has 37 and not 37.5. It did up to 7% too much damage.
 
 ## Existing tests that were changed
 

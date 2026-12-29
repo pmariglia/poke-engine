@@ -2490,7 +2490,7 @@ pub fn ability_modify_attack_being_used(
         }
         Abilities::TECHNICIAN => {
             if attacker_choice.base_power <= 60.0 {
-                attacker_choice.base_power *= 1.5;
+                attacker_choice.base_power = (attacker_choice.base_power * 1.5 - 0.5).ceil();
             }
         }
         #[cfg(any(
