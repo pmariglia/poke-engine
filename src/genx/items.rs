@@ -11,8 +11,9 @@ use crate::choices::{
 use crate::define_enum_with_from_str;
 use crate::engine::generate_instructions::add_remove_status_instructions;
 use crate::instruction::{
-    ChangeItemInstruction, ChangeStatusInstruction, DamageInstruction, DisableMoveInstruction,
-    HealInstruction, Instruction, StateInstructions,
+    ChangeItemInstruction, ChangeStatusInstruction, ChangeVolatileStatusDurationInstruction,
+    DamageInstruction, DisableMoveInstruction, HealInstruction, Instruction,
+    RemoveVolatileStatusInstruction, StateInstructions,
 };
 use crate::pokemon::PokemonName;
 use crate::state::{
@@ -20,7 +21,6 @@ use crate::state::{
 };
 use std::cmp;
 
-#[cfg(feature = "gen4")]
 use super::state::PokemonVolatileStatus;
 
 define_enum_with_from_str! {
@@ -382,16 +382,39 @@ fn lum_berry(
     instructions: &mut StateInstructions,
 ) {
     let active_index = attacking_side.active_index;
+    if attacking_side.get_active_immutable().status != PokemonStatus::NONE {
+        add_remove_status_instructions(instructions, active_index, *side_ref, attacking_side);
+    }
+    if attacking_side
+        .volatile_statuses
+        .contains(&PokemonVolatileStatus::CONFUSION)
+    {
+        let duration = attacking_side.volatile_status_durations.confusion;
+        if duration != 0 {
+            attacking_side.volatile_status_durations.confusion = 0;
+            instructions
+                .instruction_list
+                .push(Instruction::ChangeVolatileStatusDuration(
+                    ChangeVolatileStatusDurationInstruction {
+                        side_ref: *side_ref,
+                        volatile_status: PokemonVolatileStatus::CONFUSION,
+                        amount: -1 * duration,
+                    },
+                ));
+        }
+        attacking_side
+            .volatile_statuses
+            .remove(&PokemonVolatileStatus::CONFUSION);
+        instructions
+            .instruction_list
+            .push(Instruction::RemoveVolatileStatus(
+                RemoveVolatileStatusInstruction {
+                    side_ref: *side_ref,
+                    volatile_status: PokemonVolatileStatus::CONFUSION,
+                },
+            ));
+    }
     let active_pkmn = attacking_side.get_active();
-    instructions
-        .instruction_list
-        .push(Instruction::ChangeStatus(ChangeStatusInstruction {
-            side_ref: *side_ref,
-            pokemon_index: active_index,
-            new_status: PokemonStatus::NONE,
-            old_status: active_pkmn.status,
-        }));
-    active_pkmn.status = PokemonStatus::NONE;
     instructions
         .instruction_list
         .push(Instruction::ChangeItem(ChangeItemInstruction {
@@ -958,9 +981,12 @@ pub fn berry_end_of_turn(
 ) {
     let attacking_side = state.get_side(side_ref);
     let healing_is_blocked = attacking_side.item_and_ability_healing_is_blocked();
+    let is_confused = attacking_side
+        .volatile_statuses
+        .contains(&PokemonVolatileStatus::CONFUSION);
     let active_pkmn = attacking_side.get_active();
     match active_pkmn.item {
-        Items::LUMBERRY if active_pkmn.status != PokemonStatus::NONE => {
+        Items::LUMBERRY if active_pkmn.status != PokemonStatus::NONE || is_confused => {
             lum_berry(side_ref, attacking_side, instructions)
         }
         Items::SITRUSBERRY if !healing_is_blocked && active_pkmn.hp <= active_pkmn.maxhp / 2 => {

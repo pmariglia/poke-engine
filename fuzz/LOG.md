@@ -99,6 +99,7 @@ engine's approximated hit counts.
 - **Encore and Taunt no longer count down twice** in a turn where the opponent pivots out first.
 - **Taunt and Encore count down at the end of the turn** instead of when the target moves (gen 5+). The stored counter is the same between turns; while a turn is in progress it can be -1, when the target had already moved. Encore also ends when the move has no PP left, and a Choice lock survives the end of Taunt.
 - **Belly Drum fails when Attack is already at +6.**
+- **Lum Berry cures confusion**, also the confusion at the end of Outrage, and resets the Rest and Toxic counters.
 
 ## Existing tests that were changed
 

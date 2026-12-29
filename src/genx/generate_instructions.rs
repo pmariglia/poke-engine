@@ -4257,6 +4257,7 @@ fn add_end_of_turn_instructions(
                         &mut incoming_instructions.instruction_list,
                     );
                 }
+                berry_end_of_turn(state, side_ref, &mut incoming_instructions);
             } else {
                 side.volatile_status_durations.lockedmove += 1;
                 incoming_instructions.instruction_list.push(
