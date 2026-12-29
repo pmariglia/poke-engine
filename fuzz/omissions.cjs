@@ -31,6 +31,7 @@ module.exports = [
 	{ id: 'locked into a move without pp', why: 'Showdown updates disabled moves at the start of a turn', test: c => onlyState(/ disabled:/)(c) && !logged('|move|')(c) },
 	{ id: 'anger shell and sitrus berry', why: 'a Sitrus Berry can be eaten before Anger Shell activates', test: c => active(p => p.ability === 'angershell')(c) && logged('|Sitrus Berry|')(c) },
 	{ id: 'berry between two hits', why: 'berries are eaten after the last hit', test: c => logged('-hitcount|')(c) && logged('|Sitrus Berry|')(c) },
+	{ id: 'fake out after a turn without moving', why: 'the engine only knows which move was used last', test: logged('only works on your first turn out') },
 	{ id: 'knock off into pickpocket', why: 'Pickpocket acts before Knock Off removes the item', test: c => logged('|Knock Off|')(c) && logged('ability: Pickpocket')(c) },
 	{ id: 'multi hit move that breaks a disguise', why: 'the later hits do no damage', test: c => logged('-hitcount|')(c) && (logged('|ability: Ice Face')(c) || logged('|ability: Disguise')(c)) },
 	{ id: 'cute charm', why: 'Attract is not implemented', test: c => /Attract/.test(c.log.join('')) },
