@@ -26,6 +26,7 @@ required-features = ["fuzz", "terastallization"]
 
 [profile.release]
 debug = 1
+lto = "fat"
 
 [dependencies]
 dashmap = "6.1.0"
