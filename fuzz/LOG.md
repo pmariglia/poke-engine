@@ -181,6 +181,7 @@ engine's approximated hit counts.
 - **Slush Rush doubles Speed in Snow.** It only worked in Hail, so the turn order was wrong in gen 9.
 - **Taunt reflected by Magic Bounce does not count the turn it was used**, because its user has already moved.
 - **Status moves aimed at the opponent, such as Strength Sap, fail if it has already fainted.**
+- **Protect blocks Seismic Toss, Night Shade, Super Fang, Ruination and other fixed damage moves.** They used to do full damage.
 
 ## Existing tests that were changed
 

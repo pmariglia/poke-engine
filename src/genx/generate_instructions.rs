@@ -3418,7 +3418,11 @@ fn generate_instructions_from_move_with_applied_prefix(
     let (attacker_side, defender_side) = state.get_both_sides_immutable(&attacking_side);
     let attacker = attacker_side.get_active_immutable();
     let defender = defender_side.get_active_immutable();
-    let fixed_damage = choice.move_id.fixed_damage(attacker, defender);
+    let fixed_damage = if choice.blocked {
+        None
+    } else {
+        choice.move_id.fixed_damage(attacker, defender)
+    };
     let broke_disguise = matches!(
         defender.id,
         PokemonName::MIMIKYUBUSTED | PokemonName::EISCUENOICE
