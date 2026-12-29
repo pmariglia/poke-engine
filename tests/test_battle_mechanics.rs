@@ -15627,6 +15627,39 @@ fn test_trace_does_not_copy_gulpmissile() {
     assert_eq!(expected_instructions, vec_of_instructions);
 }
 
+#[cfg(feature = "terastallization")]
+#[test]
+fn test_embodyaspect_speed_boost_applies_to_the_turn_order() {
+    let mut state = State::default();
+    state.side_one.get_active().id = PokemonName::OGERPON;
+    state.side_one.get_active().tera_type = PokemonType::GRASS;
+    state.side_one.get_active().speed = 100;
+    state.side_two.get_active().speed = 120;
+    state
+        .side_one
+        .get_active()
+        .replace_move(PokemonMoveIndex::M0, Choices::TACKLE);
+    state
+        .side_two
+        .get_active()
+        .replace_move(PokemonMoveIndex::M0, Choices::TACKLE);
+
+    let vec_of_instructions = generate_instructions_with_state_assertion(
+        &mut state,
+        &MoveChoice::MoveTera(PokemonMoveIndex::M0),
+        &MoveChoice::Move(PokemonMoveIndex::M0),
+    );
+
+    let first_damage = vec_of_instructions[0]
+        .instruction_list
+        .iter()
+        .find_map(|i| match i {
+            Instruction::Damage(damage) => Some(damage.side_ref),
+            _ => None,
+        });
+    assert_eq!(Some(SideReference::SideTwo), first_damage);
+}
+
 #[test]
 fn test_iceface_eiscue_taking_physical_hit() {
     let mut state = State::default();

@@ -249,6 +249,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Gulp Missile activates when Surf hits a substitute.**
 - **Psychic Terrain does not block entry hazards from a Prankster user**, because they target the side and not the Pokemon.
 - **Trace does not copy Gulp Missile**, which cannot be suppressed.
+- **The turn order uses the speed after terastallizing or mega evolving** (gen 7+), such as the boost from Embody Aspect.
 
 ## Existing tests that were changed
 
