@@ -4,7 +4,7 @@ use super::generate_instructions::{
     add_remove_status_instructions, apply_boost_from_opponent, apply_boost_instruction,
     apply_boost_through_substitute,
 };
-use super::items::Items;
+use super::items::{is_choice_item, Items};
 use super::state::{PokemonVolatileStatus, Terrain, Weather};
 use crate::choices::{
     Boost, Choice, Choices, Effect, Heal, MoveCategory, MoveTarget, Secondary, StatBoosts,
@@ -790,7 +790,7 @@ pub fn ability_after_damage_hit(
                 );
             }
         }
-        Abilities::MAGICIAN | Abilities::PICKPOCKET => {
+        Abilities::MAGICIAN => {
             let defending_pkmn = defending_side.get_active();
             if damage_dealt > 0
                 && defending_pkmn.item_can_be_removed()
@@ -921,6 +921,36 @@ pub fn ability_after_damage_hit(
                 });
                 defending_pkmn.types = (choice.move_type, PokemonType::TYPELESS);
                 instructions.instruction_list.push(change_type_instruction);
+            }
+        }
+        Abilities::PICKPOCKET => {
+            if damage_dealt > 0
+                && choice.flags.contact
+                && defending_pkmn.hp > 0
+                && defending_pkmn.item == Items::NONE
+                && attacking_pkmn.item != Items::NONE
+                && attacking_pkmn.item_can_be_removed()
+            {
+                let stolen_item = attacking_pkmn.item;
+                instructions.instruction_list.push(Instruction::ChangeItem(
+                    ChangeItemInstruction {
+                        side_ref: side_ref.get_other_side(),
+                        current_item: Items::NONE,
+                        new_item: stolen_item,
+                    },
+                ));
+                instructions.instruction_list.push(Instruction::ChangeItem(
+                    ChangeItemInstruction {
+                        side_ref: *side_ref,
+                        current_item: stolen_item,
+                        new_item: Items::NONE,
+                    },
+                ));
+                defending_pkmn.item = stolen_item;
+                attacking_pkmn.item = Items::NONE;
+                if is_choice_item(stolen_item) {
+                    state.re_enable_disabled_moves(side_ref, &mut instructions.instruction_list);
+                }
             }
         }
         Abilities::GOOEY | Abilities::TANGLINGHAIR => {

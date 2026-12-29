@@ -153,6 +153,7 @@ engine's approximated hit counts.
 - **Gooey's Speed drop counts as coming from the opponent**, so Clear Body blocks it and Defiant reacts. Weak Armor activates for every hit.
 - **A frozen Pokemon gets its chance to thaw even if it flinches.**
 - **Sleeping and frozen Pokemon do not use up their Truant turn**, and their sleep counter keeps going.
+- **Pickpocket steals the item of a Pokemon that hits it with a contact move.** It used to steal from the target of its own moves, like Magician.
 
 ## Existing tests that were changed
 
