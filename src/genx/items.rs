@@ -68,6 +68,8 @@ define_enum_with_from_str! {
         KASIBBERRY,
         KEBIABERRY,
         LEFTOVERS,
+        LIGHTCLAY,
+        SCOPELENS,
         LIFEORB,
         LUSTROUSORB,
         LUSTROUSGLOBE,

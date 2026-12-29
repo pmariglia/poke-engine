@@ -150,6 +150,7 @@ pub const SALT_CURE_DAMAGE_DIVISOR: f32 = 8.0;
 pub const SALT_CURE_DAMAGE_DIVISOR: f32 = 16.0;
 
 pub const SIDE_CONDITION_DURATION: i8 = 5;
+const LIGHT_CLAY_DURATION: i8 = 8;
 pub const TAILWIND_DURATION: i8 = 4;
 
 const PROTECT_VOLATILES: [PokemonVolatileStatus; 6] = [
@@ -722,12 +723,26 @@ fn generate_instructions_from_side_conditions(
         | PokemonSideCondition::Reflect
         | PokemonSideCondition::Safeguard
         | PokemonSideCondition::Mist => {
+            let extended_by_light_clay = matches!(
+                side_condition.condition,
+                PokemonSideCondition::AuroraVeil
+                    | PokemonSideCondition::LightScreen
+                    | PokemonSideCondition::Reflect
+            ) && state
+                .get_side_immutable(attacking_side_reference)
+                .get_active_immutable()
+                .item
+                == Items::LIGHTCLAY;
             generate_instructions_from_duration_side_conditions(
                 state,
                 side_condition,
                 attacking_side_reference,
                 incoming_instructions,
-                SIDE_CONDITION_DURATION,
+                if extended_by_light_clay {
+                    LIGHT_CLAY_DURATION
+                } else {
+                    SIDE_CONDITION_DURATION
+                },
             );
         }
         PokemonSideCondition::Tailwind => {
@@ -2894,7 +2909,8 @@ fn generate_instructions_from_move_with_applied_prefix(
         }
     }
 
-    let (_attacker_side, defender_side) = state.get_both_sides(&attacking_side);
+    let (attacker_side, defender_side) = state.get_both_sides(&attacking_side);
+    let attacker_item = attacker_side.get_active_immutable().item;
     let defender_active = defender_side.get_active();
     let mut does_damage = false;
     let (mut branch_damage, mut regular_damage) = (0, 0);
@@ -2918,10 +2934,8 @@ fn generate_instructions_from_move_with_applied_prefix(
                 0.0
             } else if choice.move_id.guaranteed_crit() {
                 1.0
-            } else if choice.move_id.increased_crit_ratio() {
-                1.0 / 8.0
             } else {
-                BASE_CRIT_CHANCE
+                crit_chance(choice, attacker_item)
             };
 
             // the chance of a branch is the chance of the roll killing + the chance of a crit
@@ -2941,10 +2955,8 @@ fn generate_instructions_from_move_with_applied_prefix(
                 0.0
             } else if choice.move_id.guaranteed_crit() {
                 1.0
-            } else if choice.move_id.increased_crit_ratio() {
-                1.0 / 8.0
             } else {
-                BASE_CRIT_CHANCE
+                crit_chance(choice, attacker_item)
             };
             let mut branch_ins = incoming_instructions.clone();
             branch_ins.update_percentage(crit_rate);
@@ -4541,6 +4553,20 @@ fn disable_other_moves(
     for instruction in get_choice_move_disable_instructions(active, side_ref, move_id) {
         state.apply_one_instruction(&instruction);
         instructions.instruction_list.push(instruction);
+    }
+}
+
+#[cfg(any(feature = "gen4", feature = "gen5"))]
+const CRIT_CHANCE_STAGE_TWO: f32 = 1.0 / 4.0;
+#[cfg(not(any(feature = "gen4", feature = "gen5")))]
+const CRIT_CHANCE_STAGE_TWO: f32 = 1.0 / 2.0;
+
+fn crit_chance(choice: &Choice, attacker_item: Items) -> f32 {
+    let has_crit_item = attacker_item == Items::SCOPELENS;
+    match (choice.move_id.increased_crit_ratio(), has_crit_item) {
+        (true, true) => CRIT_CHANCE_STAGE_TWO,
+        (true, false) | (false, true) => 1.0 / 8.0,
+        (false, false) => BASE_CRIT_CHANCE,
     }
 }
 
