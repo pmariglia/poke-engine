@@ -13678,6 +13678,44 @@ fn test_futuresight_decrementing_on_its_own() {
 }
 
 #[test]
+fn test_futuresight_without_a_target() {
+    let mut state = State::default();
+    state.side_one.get_active().speed = 50;
+    state.side_one.get_active().hp = 200;
+    state.side_one.get_active().maxhp = 200;
+    state.side_two.get_active().hp = 1;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::FUTURESIGHT,
+        Choices::DOUBLEEDGE,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideOne,
+                damage_amount: 141,
+            }),
+            Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideTwo,
+                damage_amount: 1,
+            }),
+            Instruction::SetFutureSight(SetFutureSightInstruction {
+                side_ref: SideReference::SideOne,
+                pokemon_index: PokemonIndex::P0,
+                previous_pokemon_index: PokemonIndex::P0,
+            }),
+            Instruction::DecrementFutureSight(DecrementFutureSightInstruction {
+                side_ref: SideReference::SideOne,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[test]
 fn test_cannot_use_futuresight_when_it_is_already_active() {
     let mut state = State::default();
     state.side_one.future_sight.0 = 2;

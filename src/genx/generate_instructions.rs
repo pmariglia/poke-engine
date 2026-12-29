@@ -3587,6 +3587,7 @@ fn generate_instructions_from_move_with_applied_prefix(
             .get_active_immutable()
             .hp
             == 0
+        && choice.move_id != Choices::FUTURESIGHT
         && !starts_charging(state, choice, &attacking_side)
     {
         #[cfg(any(feature = "gen9", feature = "champions"))]
