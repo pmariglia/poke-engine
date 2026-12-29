@@ -1141,7 +1141,7 @@ fn immune_to_status_ignoring_sleep_clause(
 
     // General Status Immunity
     match target_pkmn.ability {
-        Abilities::SHIELDSDOWN if target_pkmn.hp > target_pkmn.maxhp / 2 => return true,
+        Abilities::SHIELDSDOWN if target_pkmn.id == PokemonName::MINIORMETEOR => return true,
         Abilities::PURIFYINGSALT => return true,
         Abilities::COMATOSE => return true,
         Abilities::LEAFGUARD if state.weather_is_active(&Weather::SUN) => return true,

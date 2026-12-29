@@ -1853,7 +1853,7 @@ pub fn choice_special_effect(
                 | Abilities::COMATOSE
                 | Abilities::PURIFYINGSALT => true,
                 Abilities::LEAFGUARD => sun_active,
-                Abilities::SHIELDSDOWN => active_pkmn.hp > active_pkmn.maxhp / 2,
+                Abilities::SHIELDSDOWN => active_pkmn.id == PokemonName::MINIORMETEOR,
                 _ => false,
             };
             if active_pkmn.status != PokemonStatus::SLEEP

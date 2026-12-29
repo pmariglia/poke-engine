@@ -23712,6 +23712,30 @@ fn test_fusionbolt_is_doubled_after_fusionflare() {
     assert_eq!(vec![157, 79], damage);
 }
 
+#[cfg(any(feature = "gen7", feature = "gen8", feature = "gen9"))]
+#[test]
+fn test_shieldsdown_prevents_status_until_the_forme_changes() {
+    for (id, status) in [
+        (PokemonName::MINIORMETEOR, PokemonStatus::NONE),
+        (PokemonName::MINIOR, PokemonStatus::PARALYZE),
+    ] {
+        let mut state = State::default();
+        state.side_two.get_active().id = id;
+        state.side_two.get_active().ability = Abilities::SHIELDSDOWN;
+        state.side_two.get_active().hp = 40;
+
+        let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+            &mut state,
+            Choices::GLARE,
+            Choices::SPLASH,
+        );
+
+        assert_eq!(1, vec_of_instructions.len());
+        state.apply_instructions(&vec_of_instructions[0].instruction_list);
+        assert_eq!(status, state.side_two.get_active().status);
+    }
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();

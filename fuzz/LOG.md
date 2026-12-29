@@ -303,6 +303,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Gulp Missile does not activate if the attacker has fainted**, for example after Explosion.
 - **A status move forced by Encore works on a Dark type if a Pokemon with Prankster had chosen an attack.**
 - **Fusion Bolt does double damage after the opponent hits with Fusion Flare in the same turn**, and the reverse.
+- **Shields Down prevents status as long as Minior is in its Meteor forme**, also after it drops below half HP during the turn.
 
 ## Existing tests that were changed
 
