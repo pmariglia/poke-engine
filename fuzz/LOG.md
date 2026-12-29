@@ -317,6 +317,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Soul-Heart activates when the attacker faints to crash damage**, such as from High Jump Kick.
 - **Knock Off's boosted power is rounded down** from 97.5 to 97.
 - **Air Balloon pops when its holder's Substitute is hit.**
+- **Eiscue and Mimikyu take damage when they switch in without Ice Face or Disguise and the Pokemon they replace changed its forme**, such as Meloetta or Cramorant.
 
 ## Existing tests that were changed
 

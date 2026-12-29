@@ -1644,6 +1644,8 @@ pub fn disguise_was_broken(
     ) && instructions
         .instruction_list
         .iter()
+        .rev()
+        .take_while(|i| !matches!(i, Instruction::Switch(s) if s.side_ref == *side_ref))
         .any(|i| matches!(i, Instruction::FormeChange(f) if f.side_ref == *side_ref))
 }
 

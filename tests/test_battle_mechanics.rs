@@ -24183,6 +24183,35 @@ fn test_airballoon_pops_when_the_substitute_is_hit() {
     assert_eq!(expected_instructions, vec_of_instructions);
 }
 
+#[cfg(any(feature = "gen8", feature = "gen9"))]
+#[test]
+fn test_eiscuenoice_takes_damage_after_a_pokemon_changed_forme_while_switching_out() {
+    let mut state = State::default();
+    state.side_two.get_active().id = PokemonName::CRAMORANTGULPING;
+    state.side_two.get_active().ability = Abilities::GULPMISSILE;
+    state.side_two.get_active().base_ability = Abilities::GULPMISSILE;
+    state.side_two.pokemon[PokemonIndex::P1].id = PokemonName::EISCUENOICE;
+    state.side_two.pokemon[PokemonIndex::P1].ability = Abilities::ICEFACE;
+    state
+        .side_one
+        .get_active()
+        .replace_move(PokemonMoveIndex::M0, Choices::TACKLE);
+
+    let vec_of_instructions = generate_instructions_with_state_assertion(
+        &mut state,
+        &MoveChoice::Move(PokemonMoveIndex::M0),
+        &MoveChoice::Switch(PokemonIndex::P1),
+    );
+
+    assert_eq!(1, vec_of_instructions.len());
+    state.apply_instructions(&vec_of_instructions[0].instruction_list);
+    assert_eq!(
+        PokemonName::CRAMORANT,
+        state.side_two.pokemon[PokemonIndex::P0].id
+    );
+    assert!(state.side_two.get_active().hp < 100);
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();
