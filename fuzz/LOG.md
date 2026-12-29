@@ -36,6 +36,7 @@ engine's approximated hit counts.
 - **Multi-hit moves into Disguise or Ice Face are omitted.** See Unresolved.
 - **Cute Charm, Alluring Voice's confusion, and confusion ending on wake-up are omitted.** See Unresolved.
 - **Differences that only last until the end of the turn are omitted**: the Protect counter, Outrage's confusion, and trapping after the trapper left.
+- **The Speed of both active Pokemon is compared before every step**, after abilities, items, weather and boosts.
 
 ## Fixed
 

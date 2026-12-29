@@ -1,5 +1,6 @@
 use crate::choices::Choices;
-use crate::state::SideReference;
+use crate::engine::generate_instructions::get_effective_speed;
+use crate::state::{SideReference, State};
 use std::cell::RefCell;
 
 #[derive(Debug, Clone)]
@@ -38,6 +39,10 @@ pub fn set_oracle(side_one: SideOracle, side_two: SideOracle) {
 
 pub fn take_calculated() -> Vec<CalculatedDamage> {
     CALCULATED.with(|c| std::mem::take(&mut *c.borrow_mut()))
+}
+
+pub fn effective_speed(state: &State, side_ref: SideReference) -> i16 {
+    get_effective_speed(state, &side_ref)
 }
 
 fn with_side<T>(side_ref: SideReference, f: impl Fn(&SideOracle) -> T) -> T {

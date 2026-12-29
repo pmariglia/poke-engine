@@ -85,6 +85,7 @@ async function play(game) {
 	for (let step = 0; !battle.ended; step++) {
 		if (step > 2000) throw new Error(`game ${game} does not end`);
 		const pre = attempt(() => convert(battle, orders));
+		const speeds = battle.sides.map(s => (s.active[0].hp > 0 ? s.active[0].getStat('spe', false, false) : '')).join();
 		const choices = battle.sides.map((s, i) => choose(s, orders[i], rng));
 		if (pre.value) {
 			choices.forEach((c, i) => {
@@ -117,7 +118,7 @@ async function play(game) {
 		if (args.corrupt) expected = corrupt(expected, rng);
 		const fields = [
 			pre.value.serialized, choices[0].encoded, choices[1].encoded,
-			encodeOracle(recording.sides[0]), encodeOracle(recording.sides[1]), expected,
+			encodeOracle(recording.sides[0]), encodeOracle(recording.sides[1]), expected, speeds,
 		];
 		const [verdict, ...details] = await check(fields);
 		const log = battle.log.slice(logStart).filter((l, i, all) => l && !/^\|(t:|upkeep|split|$)/.test(l) && !(all[i - 2] || '').startsWith('|split'));

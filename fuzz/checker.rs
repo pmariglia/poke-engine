@@ -1,7 +1,7 @@
 use poke_engine::choices::Choices;
 use poke_engine::engine::generate_instructions::generate_instructions_from_move_pair;
 use poke_engine::engine::state::{MoveChoice, PokemonVolatileStatus, Weather};
-use poke_engine::fuzz_hooks::{set_oracle, take_calculated, Hit, SideOracle};
+use poke_engine::fuzz_hooks::{effective_speed, set_oracle, take_calculated, Hit, SideOracle};
 use poke_engine::state::{
     Pokemon, PokemonIndex, PokemonMoveIndex, PokemonStatus, Side, SideReference, State,
 };
@@ -341,6 +341,23 @@ fn check(line: &str) -> Vec<String> {
         lost.sort();
         lost.dedup();
         return vec![format!("unknown {}", lost.join(" "))];
+    }
+
+    let speeds: Vec<String> = [SideReference::SideOne, SideReference::SideTwo]
+        .into_iter()
+        .zip(f[6].split(','))
+        .enumerate()
+        .filter_map(|(i, (side_ref, showdown))| {
+            let showdown = showdown.parse::<i16>().ok()?;
+            let engine = effective_speed(&state, *side_ref);
+            ((showdown - engine).abs() > 1)
+                .then(|| format!("s{} speed: ps={} pe={}", i + 1, showdown, engine))
+        })
+        .collect();
+    if !speeds.is_empty() {
+        out.push("divergence speed".to_string());
+        out.extend(speeds);
+        return out;
     }
 
     let oracles = [parse_oracle(f[3]), parse_oracle(f[4])];
