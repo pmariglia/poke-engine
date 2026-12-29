@@ -3114,7 +3114,10 @@ fn generate_instructions_from_move_with_applied_prefix(
     let attacker = attacker_side.get_active_immutable();
     let defender = defender_side.get_active_immutable();
     let fixed_damage = choice.move_id.fixed_damage(attacker, defender);
-    let broke_disguise = defender.id == PokemonName::MIMIKYUBUSTED
+    let broke_disguise = matches!(
+        defender.id,
+        PokemonName::MIMIKYUBUSTED | PokemonName::EISCUENOICE
+    )
         && choice.base_power == 0.0
         && incoming_instructions.instruction_list.iter().any(|i| {
             matches!(i, Instruction::FormeChange(f) if f.side_ref == attacking_side.get_other_side())

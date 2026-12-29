@@ -28672,3 +28672,47 @@ fn test_grassyterrain_heals_a_roosting_flying_type() {
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[cfg(any(feature = "gen8", feature = "gen9"))]
+#[test]
+fn test_iceface_breaking_still_triggers_lifeorb() {
+    let mut state = State::default();
+    state.side_two.get_active().id = PokemonName::EISCUE;
+    state.side_two.get_active().ability = Abilities::ICEFACE;
+    state.side_two.get_active().attack = 217;
+    state.side_two.get_active().special_attack = 187;
+    state.side_one.get_active().item = Items::LIFEORB;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::TACKLE,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::FormeChange(FormeChangeInstruction {
+                side_ref: SideReference::SideTwo,
+                name_change: PokemonName::EISCUENOICE as i16 - PokemonName::EISCUE as i16,
+            }),
+            Instruction::ChangeDefense(ChangeStatInstruction {
+                side_ref: SideReference::SideTwo,
+                amount: 97,
+            }),
+            Instruction::ChangeSpecialDefense(ChangeStatInstruction {
+                side_ref: SideReference::SideTwo,
+                amount: 57,
+            }),
+            Instruction::ChangeSpeed(ChangeStatInstruction {
+                side_ref: SideReference::SideTwo,
+                amount: 216,
+            }),
+            Instruction::Heal(HealInstruction {
+                side_ref: SideReference::SideOne,
+                heal_amount: -10,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}

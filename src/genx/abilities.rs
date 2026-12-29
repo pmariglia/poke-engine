@@ -551,18 +551,13 @@ pub fn ability_before_move(
         Abilities::NEUTRALIZINGGAS => {
             return;
         }
-        // Incomplete: IceFace should not stop secondaries, but setting base_power to 0 makes
-        // secondaries not apply in this engine
         Abilities::ICEFACE => {
             if hits_target
                 && defending_pkmn.id == PokemonName::EISCUE
                 && choice.category == MoveCategory::Physical
                 && !ignores_target_ability(active_pkmn, choice, &defending_pkmn.ability)
             {
-                // hacky - changing the move to a status move makes it do no
-                // damage but preserve secondary effects
-                // due to some bad choices I made I cannot just set base_power to 0
-                choice.category = MoveCategory::Status;
+                choice.base_power = 0.0;
                 instructions.instruction_list.push(Instruction::FormeChange(
                     FormeChangeInstruction {
                         side_ref: side_ref.get_other_side(),

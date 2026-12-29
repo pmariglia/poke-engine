@@ -116,6 +116,7 @@ engine's approximated hit counts.
 - **Encore fails if the target's last move was Encore, Struggle, Transform or a similar move, or has no PP left.**
 - **Slow Start's counter and Speed Boost do not advance on the turn a Pokemon is dragged in.**
 - **Grassy Terrain heals a Flying type that used Roost that turn.**
+- **Life Orb damages the user when its move breaks Ice Face**, and Knock Off removes the item.
 
 ## Existing tests that were changed
 
