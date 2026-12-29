@@ -23760,6 +23760,29 @@ fn test_double_switch_speed_tie_with_intimidate_into_boosted_attack() {
 }
 
 #[test]
+fn test_dancer_does_not_dance_when_locked_into_another_move() {
+    for (item, opponent_attack_boost) in [(Items::CHOICESCARF, 0), (Items::NONE, 2)] {
+        let mut state = State::default();
+        state.side_one.get_active().speed = 50;
+        state.side_two.get_active().ability = Abilities::DANCER;
+        state.side_two.get_active().item = item;
+
+        let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+            &mut state,
+            Choices::SWORDSDANCE,
+            Choices::EMBER,
+        );
+
+        for instructions in &vec_of_instructions {
+            state.apply_instructions(&instructions.instruction_list);
+            assert_eq!(2, state.side_one.attack_boost);
+            assert_eq!(opponent_attack_boost, state.side_two.attack_boost);
+            state.reverse_instructions(&instructions.instruction_list);
+        }
+    }
+}
+
+#[test]
 fn test_technician() {
     let mut state = State::default();
     state.side_one.get_active().ability = Abilities::TECHNICIAN;

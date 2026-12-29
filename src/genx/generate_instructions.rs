@@ -6131,6 +6131,15 @@ fn extend_taunt_or_encore_if_target_has_moved(
     instructions.instruction_list.push(instruction);
 }
 
+fn is_choice_locked_into_other_move(pokemon: &Pokemon, move_id: Choices) -> bool {
+    is_choice_item(pokemon.item)
+        && pokemon.moves.into_iter().any(|m| m.disabled)
+        && !pokemon
+            .moves
+            .into_iter()
+            .any(|m| m.id == move_id && !m.disabled)
+}
+
 fn lock_moves_from_choice_item_or_ability(
     state: &mut State,
     side_ref: &SideReference,
@@ -6445,6 +6454,7 @@ fn run_move(
         if dancer.ability == Abilities::DANCER
             && dancer.hp > 0
             && !matches!(dancer.status, PokemonStatus::SLEEP | PokemonStatus::FREEZE)
+            && !is_choice_locked_into_other_move(dancer, choice.move_id)
         {
             if let Some(boost) = &choice.boost {
                 get_instructions_from_boosts(state, boost, &dancer_side_ref, &mut instructions);
