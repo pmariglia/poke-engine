@@ -105,6 +105,7 @@ engine's approximated hit counts.
 - **The 60 power minimum for Terastallized STAB moves is applied after Sheer Force, Technician and similar abilities, after terrain, and after doubling moves such as Acrobatics.** Grassy Terrain also halves Bulldoze and Magnitude.
 - **Rapid Spin and Mortal Spin remove Leech Seed and partial trapping from the user.**
 - **Poison Puppeteer confuses a target that its user poisons.**
+- **Yawn does not put a second Pokemon to sleep.**
 
 ## Existing tests that were changed
 

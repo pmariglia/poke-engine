@@ -4405,7 +4405,9 @@ fn add_end_of_turn_instructions(
                         &MoveTarget::User,
                         side_ref,
                         &PokemonStatus::SLEEP,
-                    );
+                    ) && !state
+                        .get_side_immutable(side_ref)
+                        .has_alive_non_rested_sleeping_pkmn();
                     let side = state.get_side(side_ref);
                     let active = side.get_active();
                     if falls_asleep {
