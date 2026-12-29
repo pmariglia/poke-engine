@@ -175,20 +175,21 @@ const PROTECT_VOLATILES: [PokemonVolatileStatus; 6] = [
 ];
 
 #[cfg(not(feature = "champions"))]
-fn chance_to_wake_up(turns_asleep: i8) -> f32 {
-    if turns_asleep == 0 {
-        0.0
-    } else {
-        1.0 / (1 + MAX_SLEEP_TURNS - turns_asleep) as f32
-    }
+fn chance_to_wake_up(turns_asleep: i8, has_early_bird: bool) -> f32 {
+    let counter_speed = if has_early_bird { 2 } else { 1 };
+    let elapsed = turns_asleep * counter_speed;
+    let ruled_out = elapsed.clamp(1, MAX_SLEEP_TURNS);
+    let last_wake_up = MAX_SLEEP_TURNS + 1;
+    ((elapsed + counter_speed).min(last_wake_up) - ruled_out) as f32
+        / (last_wake_up - ruled_out) as f32
 }
 
 #[cfg(feature = "champions")]
-fn chance_to_wake_up(turns_asleep: i8) -> f32 {
-    match turns_asleep {
-        0 => 0.0,
-        1 => 0.333,
-        2 => 1.0,
+fn chance_to_wake_up(turns_asleep: i8, has_early_bird: bool) -> f32 {
+    match (turns_asleep, has_early_bird) {
+        (0, false) => 0.0,
+        (0, true) | (1, false) => 0.333,
+        (1, true) | (2, _) => 1.0,
         _ => panic!("turns_asleep should never be above 2 when calculating wake up chance"),
     }
 }
@@ -2798,10 +2799,11 @@ fn generate_instructions_from_existing_status_conditions(
                 }));
         }
         PokemonStatus::SLEEP => {
-            let attacker_rest_turns = state
+            let attacker = state
                 .get_side_immutable(attacking_side_ref)
-                .get_active_immutable()
-                .rest_turns;
+                .get_active_immutable();
+            let attacker_rest_turns = attacker.rest_turns;
+            let has_early_bird = attacker.ability == Abilities::EARLYBIRD;
             match attacker_rest_turns {
                 // Pokemon is not asleep because of Rest.
                 0 => {
@@ -2809,7 +2811,7 @@ fn generate_instructions_from_existing_status_conditions(
                         .get_side_immutable(attacking_side_ref)
                         .get_active_immutable()
                         .sleep_turns;
-                    let chance_to_wake = chance_to_wake_up(current_sleep_turns);
+                    let chance_to_wake = chance_to_wake_up(current_sleep_turns, has_early_bird);
                     if chance_to_wake == 1.0 {
                         let attacker_active = state.get_side(attacking_side_ref).get_active();
                         attacker_active.status = PokemonStatus::NONE;
@@ -2969,10 +2971,10 @@ fn generate_instructions_from_existing_status_conditions(
                     }
                 }
                 // Pokemon is asleep because of Rest, and will wake up this turn
-                1 => {
+                1 | 2 if attacker_rest_turns == 1 || has_early_bird => {
                     let attacker_active = state.get_side(attacking_side_ref).get_active();
                     attacker_active.status = PokemonStatus::NONE;
-                    attacker_active.rest_turns -= 1;
+                    attacker_active.rest_turns = 0;
                     incoming_instructions
                         .instruction_list
                         .push(Instruction::ChangeStatus(ChangeStatusInstruction {
@@ -2981,13 +2983,13 @@ fn generate_instructions_from_existing_status_conditions(
                             old_status: PokemonStatus::SLEEP,
                             new_status: PokemonStatus::NONE,
                         }));
-                    incoming_instructions
-                        .instruction_list
-                        .push(Instruction::DecrementRestTurns(
-                            DecrementRestTurnsInstruction {
+                    for _ in 0..attacker_rest_turns {
+                        incoming_instructions.instruction_list.push(
+                            Instruction::DecrementRestTurns(DecrementRestTurnsInstruction {
                                 side_ref: *attacking_side_ref,
-                            },
-                        ));
+                            }),
+                        );
+                    }
                 }
                 // Pokemon is asleep because of Rest, and will stay asleep this turn
                 2 | 3 => {
@@ -13755,18 +13757,18 @@ mod tests {
 
     #[test]
     fn test_chance_to_wake_up_with_no_turns_asleep_is_0() {
-        assert_eq!(0.0, chance_to_wake_up(0));
+        assert_eq!(0.0, chance_to_wake_up(0, false));
     }
 
     #[test]
     #[cfg(any(feature = "gen4"))]
     fn test_gen4_25_percent_to_wake_after_1_sleep_turn() {
-        assert_eq!(0.25, chance_to_wake_up(1));
+        assert_eq!(0.25, chance_to_wake_up(1, false));
     }
 
     #[test]
     #[cfg(any(feature = "gen4"))]
     fn test_gen4_100_percent_to_wake_after_4_sleep_turn() {
-        assert_eq!(1.0, chance_to_wake_up(4));
+        assert_eq!(1.0, chance_to_wake_up(4, false));
     }
 }

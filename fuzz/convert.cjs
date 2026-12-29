@@ -50,6 +50,8 @@ function convertPokemon(pokemon) {
 	const evs = pokemon.set.evs || {};
 	const sleeping = pokemon.status === 'slp';
 	const resting = sleeping && pokemon.statusState.source === pokemon;
+	const elapsed = sleeping ? (resting ? 3 : pokemon.statusState.startTime) - pokemon.statusState.time : 0;
+	const turnsAsleep = Math.ceil(elapsed / (pokemon.ability === 'earlybird' ? 2 : 1));
 	const lock = lockedMove(pokemon);
 	const moves = [0, 1, 2, 3].map(i => {
 		const slot = pokemon.moveSlots[i];
@@ -70,8 +72,8 @@ function convertPokemon(pokemon) {
 		['hp', 'atk', 'def', 'spa', 'spd', 'spe'].map(s => evs[s] ?? 0).join(';'),
 		stats.atk, stats.def, stats.spa, stats.spd, stats.spe,
 		STATUS[pokemon.status],
-		resting ? pokemon.statusState.time : 0,
-		sleeping && !resting ? pokemon.statusState.startTime - pokemon.statusState.time : 0,
+		resting ? 3 - turnsAsleep : 0,
+		sleeping && !resting ? turnsAsleep : 0,
 		pokemon.weighthg / 10,
 		...moves,
 		false,
