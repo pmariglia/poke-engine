@@ -77,6 +77,7 @@ engine's approximated hit counts.
 - **Trace does not copy abilities that cannot be traced**, and activates later when a Pokemon with a traceable ability switches in.
 - **Safeguard and Mist expire after 5 turns.** They used to last forever.
 - **Light Clay and Scope Lens exist.** They were silently turned into no item. Light Clay makes Reflect, Light Screen and Aurora Veil last 8 turns and Scope Lens raises the crit chance used by damage branches. The item enum is now exactly full at 256 entries: one more needs a wider type, which would grow `Instruction` past its 6 bytes. Leppa Berry is still missing for that reason (gen 9 random battles only give it to Pawmot with Nuzzle).
+- **Yawn can make a Pokemon drowsy while a teammate is asleep.** The sleep clause is only checked when it would fall asleep.
 
 ## Existing tests that were changed
 

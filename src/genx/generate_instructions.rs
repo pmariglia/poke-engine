@@ -782,7 +782,7 @@ fn get_instructions_from_volatile_statuses(
             .get_active_immutable()
             .ability
             != Abilities::COMATOSE
-        && immune_to_status(
+        && immune_to_status_ignoring_sleep_clause(
             state,
             &MoveTarget::Opponent,
             &target_side,
@@ -971,6 +971,20 @@ pub fn immune_to_status(
     target_side_ref: &SideReference,
     status: &PokemonStatus,
 ) -> bool {
+    immune_to_status_ignoring_sleep_clause(state, status_target, target_side_ref, status)
+        || (status == &PokemonStatus::SLEEP
+            && status_target == &MoveTarget::Opponent
+            && state
+                .get_side_immutable(target_side_ref)
+                .has_alive_non_rested_sleeping_pkmn())
+}
+
+fn immune_to_status_ignoring_sleep_clause(
+    state: &State,
+    status_target: &MoveTarget,
+    target_side_ref: &SideReference,
+    status: &PokemonStatus,
+) -> bool {
     let (target_side, attacking_side) = state.get_both_sides_immutable(target_side_ref);
     let target_pkmn = target_side.get_active_immutable();
     let attacking_pkmn = attacking_side.get_active_immutable();
@@ -1023,9 +1037,6 @@ pub fn immune_to_status(
                         Abilities::VITALSPIRIT,
                     ]
                     .contains(&target_pkmn.ability)
-                    || (status_target == &MoveTarget::Opponent
-                        && target_side.has_alive_non_rested_sleeping_pkmn())
-                // sleep clause
             }
 
             #[cfg(any(

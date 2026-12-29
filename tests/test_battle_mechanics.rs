@@ -26485,3 +26485,31 @@ fn test_scopelens_raises_crit_chance() {
     let percentages: Vec<f32> = vec_of_instructions.iter().map(|i| i.percentage).collect();
     assert_eq!(vec![87.5, 12.5], percentages);
 }
+
+#[test]
+fn test_yawn_can_be_used_while_another_pokemon_is_asleep() {
+    let mut state = State::default();
+    state.side_two.pokemon[PokemonIndex::P1].status = PokemonStatus::SLEEP;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::YAWN,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::ApplyVolatileStatus(ApplyVolatileStatusInstruction {
+                side_ref: SideReference::SideTwo,
+                volatile_status: PokemonVolatileStatus::YAWN,
+            }),
+            Instruction::ChangeVolatileStatusDuration(ChangeVolatileStatusDurationInstruction {
+                side_ref: SideReference::SideTwo,
+                volatile_status: PokemonVolatileStatus::YAWN,
+                amount: 1,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
