@@ -1177,6 +1177,34 @@ pub fn choice_before_move(
 
     destinybond_before_move(attacking_side, attacking_side_ref, choice, instructions);
 
+    #[cfg(not(any(feature = "gen4", feature = "gen5")))]
+    if matches!(
+        choice.move_id,
+        Choices::HYPERSPACEFURY | Choices::HYPERSPACEHOLE | Choices::FEINT
+    ) {
+        for volatile_status in [
+            PokemonVolatileStatus::PROTECT,
+            PokemonVolatileStatus::SPIKYSHIELD,
+            PokemonVolatileStatus::BANEFULBUNKER,
+            PokemonVolatileStatus::BURNINGBULWARK,
+            PokemonVolatileStatus::SILKTRAP,
+        ] {
+            if defending_side
+                .volatile_statuses
+                .remove_with_check(&volatile_status)
+            {
+                instructions
+                    .instruction_list
+                    .push(Instruction::RemoveVolatileStatus(
+                        RemoveVolatileStatusInstruction {
+                            side_ref: attacking_side_ref.get_other_side(),
+                            volatile_status,
+                        },
+                    ));
+            }
+        }
+    }
+
     let attacker = attacking_side.get_active();
     let defender = defending_side.get_active_immutable();
 

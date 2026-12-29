@@ -168,6 +168,7 @@ engine's approximated hit counts.
 - **Overcoat and Safety Goggles do not block Leech Seed.**
 - **Life Orb does no damage after Pickpocket steals it.**
 - **Speed Boost activates when the opponent pivots on the turn after its Pokemon switched in.**
+- **Hyperspace Fury, Hyperspace Hole and Feint remove Protect**, so the next Protect cannot fail.
 
 ## Existing tests that were changed
 

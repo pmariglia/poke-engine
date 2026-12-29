@@ -1646,18 +1646,13 @@ fn test_move_that_goes_through_protect() {
                 side_ref: SideReference::SideOne,
                 volatile_status: PokemonVolatileStatus::PROTECT,
             }),
-            Instruction::Damage(DamageInstruction {
-                side_ref: SideReference::SideOne,
-                damage_amount: 37,
-            }),
             Instruction::RemoveVolatileStatus(RemoveVolatileStatusInstruction {
                 side_ref: SideReference::SideOne,
                 volatile_status: PokemonVolatileStatus::PROTECT,
             }),
-            Instruction::ChangeSideCondition(ChangeSideConditionInstruction {
+            Instruction::Damage(DamageInstruction {
                 side_ref: SideReference::SideOne,
-                side_condition: PokemonSideCondition::Protect,
-                amount: 1,
+                damage_amount: 37,
             }),
         ],
     }];
@@ -2667,18 +2662,13 @@ fn test_bypassing_protect_does_not_inflict_burn_against_burning_bulwark() {
                 side_ref: SideReference::SideOne,
                 volatile_status: PokemonVolatileStatus::BURNINGBULWARK,
             }),
-            Instruction::Damage(DamageInstruction {
-                side_ref: SideReference::SideOne,
-                damage_amount: 37,
-            }),
             Instruction::RemoveVolatileStatus(RemoveVolatileStatusInstruction {
                 side_ref: SideReference::SideOne,
                 volatile_status: PokemonVolatileStatus::BURNINGBULWARK,
             }),
-            Instruction::ChangeSideCondition(ChangeSideConditionInstruction {
+            Instruction::Damage(DamageInstruction {
                 side_ref: SideReference::SideOne,
-                side_condition: PokemonSideCondition::Protect,
-                amount: 1,
+                damage_amount: 37,
             }),
         ],
     }];
@@ -30737,6 +30727,37 @@ fn test_speedboost_activates_when_the_opponent_pivots_the_turn_after_switching_i
                 side_ref: SideReference::SideOne,
                 stat: PokemonBoostableStat::Speed,
                 amount: 1,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[cfg(not(any(feature = "gen4", feature = "gen5")))]
+#[test]
+fn test_hyperspacehole_removes_protect() {
+    let mut state = State::default();
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::HYPERSPACEHOLE,
+        Choices::PROTECT,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::ApplyVolatileStatus(ApplyVolatileStatusInstruction {
+                side_ref: SideReference::SideTwo,
+                volatile_status: PokemonVolatileStatus::PROTECT,
+            }),
+            Instruction::RemoveVolatileStatus(RemoveVolatileStatusInstruction {
+                side_ref: SideReference::SideTwo,
+                volatile_status: PokemonVolatileStatus::PROTECT,
+            }),
+            Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideTwo,
+                damage_amount: 63,
             }),
         ],
     }];
