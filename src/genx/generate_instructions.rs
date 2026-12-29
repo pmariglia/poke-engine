@@ -20,8 +20,9 @@ use crate::instruction::{
     ChangeDamageDealtMoveCategoryInstruction, ChangeItemInstruction,
     ChangeSideConditionInstruction, ChangeTerrain, ChangeType,
     ChangeVolatileStatusDurationInstruction, ChangeWeather, DecrementRestTurnsInstruction,
-    DecrementWishInstruction, HealInstruction, RemoveVolatileStatusInstruction,
-    SetSecondMoveSwitchOutMoveInstruction, SetSleepTurnsInstruction, ToggleBatonPassingInstruction,
+    DecrementWishInstruction, DisableMoveInstruction, HealInstruction,
+    RemoveVolatileStatusInstruction, SetSecondMoveSwitchOutMoveInstruction,
+    SetSleepTurnsInstruction, ToggleBatonPassingInstruction,
     ToggleDamageDealtHitSubstituteInstruction, ToggleMegaEvolvedInstruction,
     ToggleShedTailingInstruction, ToggleTrickRoomInstruction,
 };
@@ -37,10 +38,9 @@ use super::damage_calc::calculate_futuresight_damage;
 use super::damage_calc::terrain_modifier;
 use super::damage_calc::{calculate_damage, type_effectiveness_modifier, DamageRolls};
 use super::items::{
-    berry_end_of_turn, get_choice_move_disable_instructions, is_choice_item, is_end_of_turn_item,
-    is_residual_heal_item, item_before_move, item_end_of_turn, item_modify_attack_against,
-    item_modify_attack_being_used, item_on_residual_heal, item_on_switch_in,
-    rocky_helmet_after_damage_hit, Items,
+    berry_end_of_turn, is_choice_item, is_end_of_turn_item, is_residual_heal_item,
+    item_before_move, item_end_of_turn, item_modify_attack_against, item_modify_attack_being_used,
+    item_on_residual_heal, item_on_switch_in, rocky_helmet_after_damage_hit, Items,
 };
 use super::state::{MoveChoice, PokemonVolatileStatus, Terrain, Weather};
 use crate::choices::{Choice, MoveCategory};
@@ -5772,10 +5772,23 @@ fn disable_other_moves(
     move_id: &Choices,
     instructions: &mut StateInstructions,
 ) {
-    let active = state.get_side_immutable(side_ref).get_active_immutable();
-    for instruction in get_choice_move_disable_instructions(active, side_ref, move_id) {
-        state.apply_one_instruction(&instruction);
-        instructions.instruction_list.push(instruction);
+    let active = state.get_side(side_ref).get_active();
+    for move_index in [
+        PokemonMoveIndex::M0,
+        PokemonMoveIndex::M1,
+        PokemonMoveIndex::M2,
+        PokemonMoveIndex::M3,
+    ] {
+        let pokemon_move = &mut active.moves[&move_index];
+        if &pokemon_move.id != move_id && !pokemon_move.disabled {
+            pokemon_move.disabled = true;
+            instructions
+                .instruction_list
+                .push(Instruction::DisableMove(DisableMoveInstruction {
+                    side_ref: *side_ref,
+                    move_index,
+                }));
+        }
     }
 }
 
@@ -6751,38 +6764,42 @@ pub fn generate_instructions_from_move_pair(
         (side_one_move, side_two_move)
     {
         let replacing_fainted = s1_replacing_fainted_pkmn && s2_replacing_fainted_pkmn;
-        let mut branches: Vec<(SideReference, StateInstructions)> = Vec::with_capacity(2);
-        for tied_first_side in [SideReference::SideOne, SideReference::SideTwo] {
-            let mut instructions = incoming_instructions.clone();
-            let (first, tied) = generate_instructions_from_double_switch(
+        let (first, tied) = generate_instructions_from_double_switch(
+            state,
+            *side_one_index,
+            *side_two_index,
+            SideReference::SideOne,
+            replacing_fainted,
+            &mut incoming_instructions,
+        );
+        state.reverse_instructions(&incoming_instructions.instruction_list);
+        let mut tied_branch = None;
+        if tied {
+            let mut instructions = StateInstructions::default();
+            let (tied_first, _) = generate_instructions_from_double_switch(
                 state,
                 *side_one_index,
                 *side_two_index,
-                tied_first_side,
+                SideReference::SideTwo,
                 replacing_fainted,
                 &mut instructions,
             );
             state.reverse_instructions(&instructions.instruction_list);
-            branches.push((first, instructions));
-            if !tied {
-                break;
+            let is_same_outcome = incoming_instructions.instruction_list.len()
+                == instructions.instruction_list.len()
+                && incoming_instructions
+                    .instruction_list
+                    .iter()
+                    .all(|i| instructions.instruction_list.contains(i));
+            if !is_same_outcome {
+                incoming_instructions.update_percentage(0.5);
+                instructions.update_percentage(0.5);
+                tied_branch = Some((tied_first, instructions));
             }
         }
-        if branches.len() == 2
-            && branches[0].1.instruction_list.len() == branches[1].1.instruction_list.len()
-            && branches[0]
-                .1
-                .instruction_list
-                .iter()
-                .all(|i| branches[1].1.instruction_list.contains(i))
+        for (first, instructions) in
+            std::iter::once((first, incoming_instructions)).chain(tied_branch)
         {
-            branches.pop();
-        }
-        if branches.len() == 2 {
-            branches[0].1.update_percentage(0.5);
-            branches[1].1.update_percentage(0.5);
-        }
-        for (first, instructions) in branches {
             let (first_choice, second_choice) = match first {
                 SideReference::SideOne => (&mut side_one_choice, &mut side_two_choice),
                 SideReference::SideTwo => (&mut side_two_choice, &mut side_one_choice),

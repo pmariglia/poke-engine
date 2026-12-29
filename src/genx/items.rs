@@ -12,8 +12,8 @@ use crate::define_enum_with_from_str;
 use crate::engine::generate_instructions::add_remove_status_instructions;
 use crate::instruction::{
     ChangeItemInstruction, ChangeStatusInstruction, ChangeVolatileStatusDurationInstruction,
-    DamageInstruction, DisableMoveInstruction, HealInstruction, Instruction,
-    RemoveVolatileStatusInstruction, StateInstructions,
+    DamageInstruction, HealInstruction, Instruction, RemoveVolatileStatusInstruction,
+    StateInstructions,
 };
 use crate::pokemon::PokemonName;
 use crate::state::{
@@ -294,24 +294,6 @@ pub fn is_choice_item(item: Items) -> bool {
         item,
         Items::CHOICEBAND | Items::CHOICESPECS | Items::CHOICESCARF
     )
-}
-
-pub fn get_choice_move_disable_instructions(
-    pkmn: &Pokemon,
-    side_ref: &SideReference,
-    move_name: &Choices,
-) -> Vec<Instruction> {
-    let mut moves_to_disable = vec![];
-    let mut iter = pkmn.moves.into_iter();
-    while let Some(p) = iter.next() {
-        if &p.id != move_name && p.disabled == false {
-            moves_to_disable.push(Instruction::DisableMove(DisableMoveInstruction {
-                side_ref: *side_ref,
-                move_index: iter.pokemon_move_index,
-            }));
-        }
-    }
-    moves_to_disable
 }
 
 fn damage_reduction_berry(
