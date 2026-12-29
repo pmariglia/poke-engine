@@ -3312,7 +3312,10 @@ fn generate_instructions_from_move_with_applied_prefix(
     }
 
     // If the opponent has 0 hp, you can't use a non-status move
-    if choice.category != MoveCategory::Status
+    if (choice.category != MoveCategory::Status
+        || (choice.flags.protect
+            && choice.target == MoveTarget::Opponent
+            && choice.side_condition.is_none()))
         && incoming_instructions.percentage > 0.0
         && state
             .get_side_immutable(&attacking_side.get_other_side())

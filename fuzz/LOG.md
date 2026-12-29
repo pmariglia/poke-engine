@@ -178,6 +178,7 @@ engine's approximated hit counts.
 - **When both Pokemon are seeded, the faster one loses HP first**, no matter who moved first.
 - **Slush Rush doubles Speed in Snow.** It only worked in Hail, so the turn order was wrong in gen 9.
 - **Taunt reflected by Magic Bounce does not count the turn it was used**, because its user has already moved.
+- **Status moves aimed at the opponent, such as Strength Sap, fail if it has already fainted.**
 
 ## Existing tests that were changed
 
