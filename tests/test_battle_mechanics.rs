@@ -14662,6 +14662,47 @@ fn test_iceface_eiscue_taking_physical_hit() {
 }
 
 #[test]
+fn test_iceface_eiscue_taking_physical_terablast() {
+    let mut state = State::default();
+    state.side_one.get_active().id = PokemonName::EISCUE;
+    state.side_one.get_active().ability = Abilities::ICEFACE;
+    state.side_one.get_active().attack = 217;
+    state.side_one.get_active().special_attack = 187;
+    state.side_two.get_active().terastallized = true;
+    state.side_two.get_active().tera_type = PokemonType::GROUND;
+    state.side_two.get_active().attack = 150;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SPLASH,
+        Choices::TERABLAST,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::FormeChange(FormeChangeInstruction {
+                side_ref: SideReference::SideOne,
+                name_change: PokemonName::EISCUENOICE as i16 - PokemonName::EISCUE as i16,
+            }),
+            Instruction::ChangeDefense(ChangeStatInstruction {
+                side_ref: SideReference::SideOne,
+                amount: 97,
+            }),
+            Instruction::ChangeSpecialDefense(ChangeStatInstruction {
+                side_ref: SideReference::SideOne,
+                amount: 57,
+            }),
+            Instruction::ChangeSpeed(ChangeStatInstruction {
+                side_ref: SideReference::SideOne,
+                amount: 217,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[test]
 fn test_iceface_eiscue_taking_uturn() {
     let mut state = State::default();
     state.side_one.get_active().id = PokemonName::EISCUE;
