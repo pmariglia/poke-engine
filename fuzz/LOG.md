@@ -161,7 +161,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Beat Up hits once per healthy party member.** It did nothing before in gen 5+. The state has no base stats, so each member's base Attack is worked out from its Attack stat.
 - **Encore fails against Sleep Talk, Metronome and other moves that call moves** (gen 5+).
 - **The charging turn of a move such as Meteor Beam is not blocked by Protect.**
-- **Beak Blast burns a Pokemon that makes contact before the move is used.**
+- **Beak Blast burns a Pokemon that makes contact before the move is used**, even if its user is asleep or frozen.
 - **Protosynthesis and Quark Drive activate when sun or Electric Terrain starts while their Pokemon is already in battle.**
 - **Download does not activate when the opponent has fainted.**
 - **Parting Shot does not switch its user out when it fails to lower a stat** (gen 7+).

@@ -23005,6 +23005,26 @@ fn test_lumberry_cures_toxic_spikes_before_unnerve_switches_in() {
     assert_eq!(PokemonStatus::NONE, state.side_one.get_active().status);
 }
 
+#[cfg(not(any(feature = "gen4", feature = "gen5", feature = "gen6")))]
+#[test]
+fn test_beakblast_burns_a_contact_attacker_while_its_user_sleeps() {
+    let mut state = State::default();
+    state.side_one.get_active().hp = 400;
+    state.side_one.get_active().maxhp = 400;
+    state.side_two.get_active().status = PokemonStatus::SLEEP;
+    state.side_two.get_active().rest_turns = 3;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::TACKLE,
+        Choices::BEAKBLAST,
+    );
+
+    assert_eq!(1, vec_of_instructions.len());
+    state.apply_instructions(&vec_of_instructions[0].instruction_list);
+    assert_eq!(PokemonStatus::BURN, state.side_one.get_active().status);
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();

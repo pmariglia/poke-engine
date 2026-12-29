@@ -2733,10 +2733,6 @@ fn before_move(
         && choice.flags.contact
         && !choice.blocked
         && choice.category != MoveCategory::Status
-        && !matches!(
-            defending_side.get_active_immutable().status,
-            PokemonStatus::SLEEP | PokemonStatus::FREEZE
-        )
     {
         choice.add_or_create_secondaries(Secondary {
             chance: 100.0,
