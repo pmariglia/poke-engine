@@ -44,6 +44,14 @@ engine's approximated hit counts.
 - **Supreme Overlord after Revival Blessing, and Power Herb without a target, are omitted.** See Unresolved. Critical hits also get one more rounding step.
 - **Hazard order, berries after Unnerve leaves, and Soul-Heart at -5 are omitted.** See Unresolved. The damage check also uses the real effectiveness of Freeze-Dry against Water.
 
+## Result
+
+`fuzz/run.sh --seed 27 --games 100` finished with no divergence, on a seed that was not used before.
+It had 5159 steps: 5038 matched, 69 were skipped and 52 were omitted (see Omitted from the fuzzer).
+
+The search benchmark is about 14% slower than before all of these changes. No single batch of fixes
+measured above 3%.
+
 ## Fixed
 
 - **HP rounding.** Recover-style moves, drain and recoil round to nearest (recoil and drain at least 1); Morning Sun, Moonlight, Synthesis and Shore Up use Showdown's 4096-based modifier; Steel Beam, Chloroblast and Mind Blown round up; Rocky Helmet is exactly 1/6; Strength Sap heals exactly the Attack stat. Gen 4 floors everything.
@@ -253,6 +261,8 @@ engine's approximated hit counts.
 - `test_drag_move_as_second_move_exits_early_if_opponent_used_drag_move`: the incoming instructions now contain the forced switch. A drag move that did not force a switch no longer ends the turn of its target.
 
 ## Reverted for slowdown
+
+Nothing was reverted.
 
 ## Unresolved / needs input
 
