@@ -28366,3 +28366,171 @@ fn test_uturn_switches_when_it_breaks_disguise() {
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[cfg(feature = "gen9")]
+#[test]
+fn test_armorcannon_lowers_the_users_defenses() {
+    let mut state = State::default();
+    state.side_two.get_active().hp = 400;
+    state.side_two.get_active().maxhp = 400;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::ARMORCANNON,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideTwo,
+                damage_amount: 94,
+            }),
+            Instruction::Boost(BoostInstruction {
+                side_ref: SideReference::SideOne,
+                stat: PokemonBoostableStat::Defense,
+                amount: -1,
+            }),
+            Instruction::Boost(BoostInstruction {
+                side_ref: SideReference::SideOne,
+                stat: PokemonBoostableStat::SpecialDefense,
+                amount: -1,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[cfg(feature = "gen9")]
+#[test]
+fn test_ficklebeam_does_not_boost_the_user() {
+    let mut state = State::default();
+    state.side_two.get_active().hp = 400;
+    state.side_two.get_active().maxhp = 400;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::FICKLEBEAM,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![Instruction::Damage(DamageInstruction {
+            side_ref: SideReference::SideTwo,
+            damage_amount: 63,
+        })],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[cfg(feature = "gen9")]
+#[test]
+fn test_blizzard_activates_windpower() {
+    let mut state = State::default();
+    state.side_two.get_active().ability = Abilities::WINDPOWER;
+    state.weather.weather_type = Weather::SNOW;
+    state.weather.turns_remaining = -1;
+    state.side_two.get_active().types.0 = PokemonType::ICE;
+    state.side_two.get_active().item = Items::COVERTCLOAK;
+    state.side_two.get_active().hp = 400;
+    state.side_two.get_active().maxhp = 400;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::BLIZZARD,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideTwo,
+                damage_amount: 43,
+            }),
+            Instruction::ApplyVolatileStatus(ApplyVolatileStatusInstruction {
+                side_ref: SideReference::SideTwo,
+                volatile_status: PokemonVolatileStatus::CHARGE,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[cfg(feature = "gen9")]
+#[test]
+fn test_saltcure_is_blocked_by_shielddust() {
+    let mut state = State::default();
+    state.side_two.get_active().ability = Abilities::SHIELDDUST;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SALTCURE,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![Instruction::Damage(DamageInstruction {
+            side_ref: SideReference::SideTwo,
+            damage_amount: 32,
+        })],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[cfg(feature = "gen9")]
+#[test]
+fn test_spiritshackle_traps_the_target() {
+    let mut state = State::default();
+    state.side_two.get_active().types.0 = PokemonType::PSYCHIC;
+    state.side_two.get_active().hp = 400;
+    state.side_two.get_active().maxhp = 400;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SPIRITSHACKLE,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideTwo,
+                damage_amount: 127,
+            }),
+            Instruction::ApplyVolatileStatus(ApplyVolatileStatusInstruction {
+                side_ref: SideReference::SideTwo,
+                volatile_status: PokemonVolatileStatus::TRAPPED,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[cfg(feature = "gen9")]
+#[test]
+fn test_spiritshackle_does_not_trap_a_ghost() {
+    let mut state = State::default();
+    state.side_two.get_active().types.0 = PokemonType::GHOST;
+    state.side_two.get_active().hp = 400;
+    state.side_two.get_active().maxhp = 400;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SPIRITSHACKLE,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![Instruction::Damage(DamageInstruction {
+            side_ref: SideReference::SideTwo,
+            damage_amount: 127,
+        })],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}

@@ -580,6 +580,17 @@ pub static MOVES: LazyLock<HashMap<Choices, Choice>> = LazyLock::new(|| {
                 protect: true,
                 ..Default::default()
             },
+            boost: Some(Boost {
+                target: MoveTarget::User,
+                boosts: StatBoosts {
+                    attack: 0,
+                    defense: -1,
+                    special_attack: 0,
+                    special_defense: -1,
+                    speed: 0,
+                    accuracy: 0,
+                },
+            }),
             ..Default::default()
         },
     );
@@ -1492,6 +1503,7 @@ pub static MOVES: LazyLock<HashMap<Choices, Choice>> = LazyLock::new(|| {
                 move_type: PokemonType::ICE,
                 flags: Flags {
                     protect: true,
+                    wind: true,
                     ..Default::default()
                 },
                 secondaries: Some(vec![Secondary {
@@ -5255,18 +5267,6 @@ pub static MOVES: LazyLock<HashMap<Choices, Choice>> = LazyLock::new(|| {
                 protect: true,
                 ..Default::default()
             },
-            secondaries: Some(vec![Secondary {
-                chance: 50.0,
-                target: MoveTarget::User,
-                effect: Effect::Boost(StatBoosts {
-                    attack: 0,
-                    defense: 0,
-                    special_attack: 1,
-                    special_defense: 0,
-                    speed: 0,
-                    accuracy: 0,
-                }),
-            }]),
             ..Default::default()
         },
     );
@@ -14094,10 +14094,11 @@ pub static MOVES: LazyLock<HashMap<Choices, Choice>> = LazyLock::new(|| {
                 protect: true,
                 ..Default::default()
             },
-            volatile_status: Some(VolatileStatus {
+            secondaries: Some(vec![Secondary {
+                chance: 100.0,
                 target: MoveTarget::Opponent,
-                volatile_status: PokemonVolatileStatus::SALTCURE,
-            }),
+                effect: Effect::VolatileStatus(PokemonVolatileStatus::SALTCURE),
+            }]),
             ..Default::default()
         },
     );
@@ -15900,6 +15901,11 @@ pub static MOVES: LazyLock<HashMap<Choices, Choice>> = LazyLock::new(|| {
                 protect: true,
                 ..Default::default()
             },
+            secondaries: Some(vec![Secondary {
+                chance: 100.0,
+                target: MoveTarget::Opponent,
+                effect: Effect::VolatileStatus(PokemonVolatileStatus::TRAPPED),
+            }]),
             ..Default::default()
         },
     );

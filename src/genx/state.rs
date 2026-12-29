@@ -764,6 +764,8 @@ impl Pokemon {
                 }
                 true
             }
+            #[cfg(not(any(feature = "gen4", feature = "gen5")))]
+            PokemonVolatileStatus::TRAPPED if self.has_type(&PokemonType::GHOST) => false,
             PokemonVolatileStatus::TRAPPED => {
                 if active_volatiles.contains(&PokemonVolatileStatus::SUBSTITUTE) {
                     return false;
