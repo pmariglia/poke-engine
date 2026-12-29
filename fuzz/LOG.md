@@ -114,6 +114,7 @@ engine's approximated hit counts.
 - **Move data, found by comparing both move tables:** Armor Cannon lowers the user's defenses, Fickle Beam no longer boosts Sp. Atk, Blizzard is a wind move that never misses in snow, Salt Cure is a secondary effect, and Spirit Shackle traps.
 - **Encore fails if the target's last move was Encore, Struggle, Transform or a similar move, or has no PP left.**
 - **Slow Start's counter and Speed Boost do not advance on the turn a Pokemon is dragged in.**
+- **Grassy Terrain heals a Flying type that used Roost that turn.**
 
 ## Existing tests that were changed
 

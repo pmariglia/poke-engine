@@ -4033,8 +4033,18 @@ fn add_end_of_turn_instructions(
         for side_ref in sides {
             let side = state.get_side(side_ref);
             let healing_is_blocked = side.item_and_ability_healing_is_blocked();
+            let is_roosting = side
+                .volatile_statuses
+                .contains(&PokemonVolatileStatus::ROOST);
             let active_pkmn = side.get_active();
-            if healing_is_blocked || active_pkmn.hp == 0 || !active_pkmn.is_grounded() {
+            let is_grounded = active_pkmn.is_grounded()
+                || (is_roosting
+                    && !matches!(
+                        active_pkmn.ability,
+                        Abilities::LEVITATE | Abilities::EELEVATE
+                    )
+                    && active_pkmn.item != Items::AIRBALLOON);
+            if healing_is_blocked || active_pkmn.hp == 0 || !is_grounded {
                 continue;
             }
             let heal_amount = cmp::min(
