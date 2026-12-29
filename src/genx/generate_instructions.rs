@@ -2364,7 +2364,12 @@ fn before_move(
     let hits_target = if matches!(
         defending_side.get_active_immutable().ability,
         Abilities::ICEFACE | Abilities::DISGUISE
-    ) {
+    ) || state
+        .get_side_immutable(attacking_side)
+        .get_active_immutable()
+        .ability
+        == Abilities::GULPMISSILE
+    {
         let mut modified_choice = choice.clone();
         modify_choice(state, &mut modified_choice, defender_choice, attacking_side);
         ability_modify_attack_being_used(
@@ -2373,6 +2378,7 @@ fn before_move(
             defender_choice,
             attacking_side,
         );
+        ability_modify_attack_against(state, &mut modified_choice, defender_choice, attacking_side);
         let attacker = state
             .get_side_immutable(attacking_side)
             .get_active_immutable();

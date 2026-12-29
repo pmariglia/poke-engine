@@ -618,7 +618,8 @@ pub fn ability_before_move(
     }
     match active_pkmn.ability {
         Abilities::GULPMISSILE => {
-            if active_pkmn.id == PokemonName::CRAMORANT
+            if hits_target
+                && active_pkmn.id == PokemonName::CRAMORANT
                 && (choice.move_id == Choices::SURF || choice.move_id == Choices::DIVE)
             {
                 let new_forme = if active_pkmn.hp > active_pkmn.maxhp / 2 {

@@ -137,6 +137,7 @@ engine's approximated hit counts.
 - **Protosynthesis and Quark Drive activate when sun or Electric Terrain starts while their Pokemon is already in battle.**
 - **Download does not activate when the opponent has fainted.**
 - **Parting Shot does not switch its user out when it fails to lower a stat** (gen 7+).
+- **Cramorant does not catch prey when Surf is absorbed or blocked.**
 
 ## Existing tests that were changed
 

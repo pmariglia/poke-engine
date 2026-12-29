@@ -29471,3 +29471,28 @@ fn test_partingshot_does_not_switch_when_the_stat_drops_fail() {
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[cfg(any(feature = "gen8", feature = "gen9"))]
+#[test]
+fn test_gulpmissile_does_not_activate_when_surf_is_absorbed() {
+    let mut state = State::default();
+    state.side_one.get_active().id = PokemonName::CRAMORANT;
+    state.side_one.get_active().ability = Abilities::GULPMISSILE;
+    state.side_two.get_active().ability = Abilities::STORMDRAIN;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SURF,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![Instruction::Boost(BoostInstruction {
+            side_ref: SideReference::SideTwo,
+            stat: PokemonBoostableStat::SpecialAttack,
+            amount: 1,
+        })],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
