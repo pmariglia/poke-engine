@@ -10,7 +10,8 @@ use super::abilities::{
 };
 use super::choice_effects::{
     charge_choice_to_volatile, choice_after_damage_hit, choice_before_move,
-    choice_before_status_checks, choice_hazard_clear, choice_special_effect, modify_choice,
+    choice_before_status_checks, choice_hazard_clear, choice_special_effect, focus_was_lost,
+    modify_choice,
 };
 use crate::choices::{
     Boost, Choices, Effect, Heal, MoveTarget, MultiHitMove, Secondary, SideCondition, StatBoosts,
@@ -3587,8 +3588,12 @@ fn generate_instructions_from_move_with_applied_prefix(
     let (attacker_side, defender_side) = state.get_both_sides(&attacking_side);
     let active = attacker_side.get_active();
     let kept_asleep = active.status == PokemonStatus::SLEEP && choice.move_id != Choices::SLEEPTALK;
+    let lost_focus = !cfg!(feature = "gen4")
+        && choice.move_id == Choices::FOCUSPUNCH
+        && focus_was_lost(defender_side);
     if active.moves[&choice.move_index].pp < 10
         && !kept_asleep
+        && !lost_focus
         && !continues_move
         && !choice.sleep_talk_move
         && incoming_instructions.percentage > 0.0
@@ -3629,7 +3634,11 @@ fn generate_instructions_from_move_with_applied_prefix(
         active.moves[&choice.move_index].pp -= pp_decrement_amount;
     }
 
-    if !kept_asleep && !choice.sleep_talk_move && incoming_instructions.percentage > 0.0 {
+    if !kept_asleep
+        && !lost_focus
+        && !choice.sleep_talk_move
+        && incoming_instructions.percentage > 0.0
+    {
         lock_moves_from_choice_item_or_ability(
             state,
             &attacking_side,

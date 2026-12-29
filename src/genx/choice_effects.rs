@@ -103,6 +103,14 @@ fn substitute_blocks_status_move(attacking_side: &Side, defending_side: &Side) -
             || attacking_side.get_active_immutable().ability != Abilities::INFILTRATOR)
 }
 
+pub fn focus_was_lost(defending_side: &Side) -> bool {
+    matches!(
+        defending_side.damage_dealt.move_category,
+        MoveCategory::Physical | MoveCategory::Special
+    ) && !defending_side.damage_dealt.hit_substitute
+        && defending_side.damage_dealt.damage > 0
+}
+
 pub fn modify_choice(
     state: &State,
     attacker_choice: &mut Choice,
@@ -660,11 +668,7 @@ pub fn modify_choice(
             }
         }
         Choices::FOCUSPUNCH => {
-            if (defending_side.damage_dealt.move_category == MoveCategory::Physical
-                || defending_side.damage_dealt.move_category == MoveCategory::Special)
-                && !defending_side.damage_dealt.hit_substitute
-                && defending_side.damage_dealt.damage > 0
-            {
+            if focus_was_lost(defending_side) {
                 attacker_choice.remove_all_effects();
             }
         }

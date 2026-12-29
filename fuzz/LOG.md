@@ -289,6 +289,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Magic Guard blocks the damage of Bad Dreams, Rough Skin, Iron Barbs, Aftermath, Innards Out, Gulp Missile, Black Sludge and Spiky Shield, and the recoil and crash damage of moves**, including Steel Beam, Chloroblast and Mind Blown.
 - **Entry hazards ignore the ability of a Pokemon dragged in by Mold Breaker** and similar abilities (gen 5+), so Spikes damage a Pokemon with Levitate.
 - **Mold Breaker and similar abilities make a Pokemon with Inner Focus flinch.**
+- **Focus Punch uses no PP and does not lock a Choice item when its user loses focus** (gen 5+).
 
 ## Existing tests that were changed
 

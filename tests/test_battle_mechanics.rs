@@ -23305,6 +23305,33 @@ fn test_moldbreaker_flinches_through_innerfocus() {
     assert!(hp_after_flinch.contains(&(30.000002, 100)));
 }
 
+#[cfg(not(feature = "gen4"))]
+#[test]
+fn test_focuspunch_uses_no_pp_and_does_not_lock_when_focus_is_lost() {
+    let mut state = State::default();
+    state.use_damage_dealt = true;
+    state.side_one.get_active().item = Items::CHOICEBAND;
+    state.side_one.get_active().moves[&PokemonMoveIndex::M0].pp = 5;
+    state
+        .side_one
+        .get_active()
+        .replace_move(PokemonMoveIndex::M1, Choices::TACKLE);
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::FOCUSPUNCH,
+        Choices::TACKLE,
+    );
+
+    assert_eq!(1, vec_of_instructions.len());
+    state.apply_instructions(&vec_of_instructions[0].instruction_list);
+    let active = state.side_one.get_active();
+    assert_eq!(52, active.hp);
+    assert_eq!(5, active.moves[&PokemonMoveIndex::M0].pp);
+    assert!(!active.moves[&PokemonMoveIndex::M1].disabled);
+    assert_eq!(100, state.side_two.get_active().hp);
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();
