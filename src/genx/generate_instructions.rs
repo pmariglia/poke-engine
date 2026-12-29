@@ -2275,6 +2275,7 @@ fn generate_instructions_from_damage(
         if let Some(drain_fraction) = choice
             .drain
             .filter(|fraction| *fraction < 0.0 || !healing_is_blocked)
+            .filter(|_| attacking_pokemon.hp > 0)
         {
             let drain_amount = if damage_dealt <= 0 {
                 0

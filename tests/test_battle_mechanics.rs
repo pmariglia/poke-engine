@@ -22779,6 +22779,38 @@ fn test_knockoff_from_moldbreaker_removes_the_item_of_stickyhold() {
 }
 
 #[test]
+fn test_drain_does_not_heal_a_user_that_fainted_from_destinybond() {
+    let mut state = State::default();
+    state.side_one.get_active().speed = 50;
+    state.side_two.get_active().hp = 10;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::GIGADRAIN,
+        Choices::DESTINYBOND,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::ApplyVolatileStatus(ApplyVolatileStatusInstruction {
+                side_ref: SideReference::SideTwo,
+                volatile_status: PokemonVolatileStatus::DESTINYBOND,
+            }),
+            Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideTwo,
+                damage_amount: 10,
+            }),
+            Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideOne,
+                damage_amount: 100,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[test]
 fn test_technician() {
     let mut state = State::default();
     state.side_one.get_active().ability = Abilities::TECHNICIAN;
