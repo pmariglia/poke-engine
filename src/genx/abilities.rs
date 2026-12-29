@@ -1734,6 +1734,18 @@ pub fn ability_on_switch_in(
                 }
             }
         }
+        Abilities::WINDRIDER => {
+            if attacking_side.side_conditions.tailwind > 0 {
+                apply_boost_instruction(
+                    attacking_side,
+                    &PokemonBoostableStat::Attack,
+                    &1,
+                    side_ref,
+                    side_ref,
+                    instructions,
+                );
+            }
+        }
         Abilities::DAUNTLESSSHIELD => {
             // no need to check for boost at +6 because we are switching in
             attacking_side.defense_boost += 1;

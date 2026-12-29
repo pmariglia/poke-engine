@@ -1376,6 +1376,19 @@ pub fn choice_special_effect(
 ) {
     let (attacking_side, defending_side) = state.get_both_sides(attacking_side_ref);
     match choice.move_id {
+        Choices::TAILWIND
+            if attacking_side.side_conditions.tailwind == 0
+                && attacking_side.get_active_immutable().ability == Abilities::WINDRIDER =>
+        {
+            apply_boost_instruction(
+                attacking_side,
+                &PokemonBoostableStat::Attack,
+                &1,
+                attacking_side_ref,
+                attacking_side_ref,
+                instructions,
+            );
+        }
         Choices::BELLYDRUM => {
             let boost_amount = 6 - attacking_side.attack_boost;
             let attacker = attacking_side.get_active();
