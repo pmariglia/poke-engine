@@ -31091,3 +31091,33 @@ fn test_leechseed_damages_the_faster_pokemon_first() {
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[cfg(any(feature = "gen9", feature = "champions"))]
+#[test]
+fn test_slushrush_doubles_speed_in_snow() {
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::SLUSHRUSH;
+    state.side_one.get_active().speed = 80;
+    state.side_one.get_active().hp = 1;
+    state.side_two.get_active().hp = 1;
+    state.weather.weather_type = Weather::SNOW;
+    state.weather.turns_remaining = 3;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::TACKLE,
+        Choices::TACKLE,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideTwo,
+                damage_amount: 1,
+            }),
+            Instruction::DecrementWeatherTurnsRemaining,
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}

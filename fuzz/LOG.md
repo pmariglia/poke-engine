@@ -176,6 +176,7 @@ engine's approximated hit counts.
 - **Encore fails against Dynamax Cannon.**
 - **Justified and Rattled activate for every hit of a multi-hit move.**
 - **When both Pokemon are seeded, the faster one loses HP first**, no matter who moved first.
+- **Slush Rush doubles Speed in Snow.** It only worked in Hail, so the turn order was wrong in gen 9.
 
 ## Existing tests that were changed
 
