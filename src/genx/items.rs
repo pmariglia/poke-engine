@@ -924,7 +924,7 @@ pub fn item_on_switch_in(
     }
 }
 
-pub fn item_end_of_turn(
+pub fn berry_end_of_turn(
     state: &mut State,
     side_ref: &SideReference,
     instructions: &mut StateInstructions,
@@ -956,6 +956,18 @@ pub fn item_end_of_turn(
         Items::RAWSTBERRY if active_pkmn.status == PokemonStatus::BURN => {
             status_cure_berry(Items::RAWSTBERRY, side_ref, attacking_side, instructions)
         }
+        _ => {}
+    }
+}
+
+pub fn item_on_residual_heal(
+    state: &mut State,
+    side_ref: &SideReference,
+    instructions: &mut StateInstructions,
+) {
+    let attacking_side = state.get_side(side_ref);
+    let active_pkmn = attacking_side.get_active();
+    match active_pkmn.item {
         Items::BLACKSLUDGE => {
             if active_pkmn.has_type(&PokemonType::POISON) {
                 if active_pkmn.hp < active_pkmn.maxhp {
@@ -969,26 +981,12 @@ pub fn item_end_of_turn(
                     instructions.instruction_list.push(ins);
                 }
             } else {
-                let damage_amount =
-                    cmp::min(active_pkmn.maxhp / 16, active_pkmn.maxhp - active_pkmn.hp);
+                let damage_amount = cmp::min(active_pkmn.maxhp / 8, active_pkmn.hp);
                 let ins = Instruction::Damage(DamageInstruction {
                     side_ref: side_ref.clone(),
                     damage_amount: damage_amount,
                 });
                 active_pkmn.hp -= damage_amount;
-                instructions.instruction_list.push(ins);
-            }
-        }
-        Items::FLAMEORB => {
-            if !immune_to_status(state, &MoveTarget::User, side_ref, &PokemonStatus::BURN) {
-                let side = state.get_side(side_ref);
-                let ins = Instruction::ChangeStatus(ChangeStatusInstruction {
-                    side_ref: side_ref.clone(),
-                    pokemon_index: side.active_index,
-                    new_status: PokemonStatus::BURN,
-                    old_status: PokemonStatus::NONE,
-                });
-                side.get_active().status = PokemonStatus::BURN;
                 instructions.instruction_list.push(ins);
             }
         }
@@ -1001,6 +999,31 @@ pub fn item_end_of_turn(
                     heal_amount: heal_amount,
                 });
                 attacker.hp += heal_amount;
+                instructions.instruction_list.push(ins);
+            }
+        }
+        _ => {}
+    }
+}
+
+pub fn item_end_of_turn(
+    state: &mut State,
+    side_ref: &SideReference,
+    instructions: &mut StateInstructions,
+) {
+    let attacking_side = state.get_side(side_ref);
+    let active_pkmn = attacking_side.get_active();
+    match active_pkmn.item {
+        Items::FLAMEORB => {
+            if !immune_to_status(state, &MoveTarget::User, side_ref, &PokemonStatus::BURN) {
+                let side = state.get_side(side_ref);
+                let ins = Instruction::ChangeStatus(ChangeStatusInstruction {
+                    side_ref: side_ref.clone(),
+                    pokemon_index: side.active_index,
+                    new_status: PokemonStatus::BURN,
+                    old_status: PokemonStatus::NONE,
+                });
+                side.get_active().status = PokemonStatus::BURN;
                 instructions.instruction_list.push(ins);
             }
         }

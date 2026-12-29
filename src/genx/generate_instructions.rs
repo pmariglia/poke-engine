@@ -1,7 +1,8 @@
 use super::abilities::{
     ability_after_damage_hit, ability_before_move, ability_end_of_turn,
-    ability_modify_attack_against, ability_modify_attack_being_used, ability_on_switch_in,
-    ability_on_switch_out, Abilities,
+    ability_modify_attack_against, ability_modify_attack_being_used, ability_on_residual_cure,
+    ability_on_switch_in, ability_on_switch_out, ability_on_weather, ability_poison_heal,
+    Abilities,
 };
 use super::choice_effects::{
     charge_choice_to_volatile, choice_after_damage_hit, choice_before_move, choice_hazard_clear,
@@ -28,8 +29,8 @@ use crate::instruction::{DecrementPPInstruction, SetLastUsedMoveInstruction};
 use super::damage_calc::calculate_futuresight_damage;
 use super::damage_calc::{calculate_damage, type_effectiveness_modifier, DamageRolls};
 use super::items::{
-    item_before_move, item_end_of_turn, item_modify_attack_against, item_modify_attack_being_used,
-    item_on_switch_in, Items,
+    berry_end_of_turn, item_before_move, item_end_of_turn, item_modify_attack_against,
+    item_modify_attack_being_used, item_on_residual_heal, item_on_switch_in, Items,
 };
 use super::state::{MoveChoice, PokemonVolatileStatus, Terrain, Weather};
 use crate::choices::{Choice, MoveCategory};
@@ -3125,6 +3126,8 @@ fn on_terrain_end(
     }
 }
 
+const MAX_TOXIC_STAGE: i8 = 15;
+
 fn add_end_of_turn_instructions(
     state: &mut State,
     mut incoming_instructions: &mut StateInstructions,
@@ -3155,122 +3158,6 @@ fn add_end_of_turn_instructions(
                 .instruction_list
                 .push(weather_end_instruction);
             state.weather.weather_type = Weather::NONE;
-        }
-    }
-
-    // Trick Room decrement / dissipation
-    if state.trick_room.turns_remaining > 0 && state.trick_room.active {
-        incoming_instructions
-            .instruction_list
-            .push(Instruction::DecrementTrickRoomTurnsRemaining);
-        state.trick_room.turns_remaining -= 1;
-        if state.trick_room.turns_remaining == 0 {
-            incoming_instructions
-                .instruction_list
-                .push(Instruction::ToggleTrickRoom(ToggleTrickRoomInstruction {
-                    currently_active: true,
-                    new_trickroom_turns_remaining: 0,
-                    previous_trickroom_turns_remaining: 0,
-                }));
-            state.trick_room.active = false;
-        }
-    }
-
-    // Terrain decrement / dissipation
-    if state.terrain.turns_remaining > 0 && state.terrain.terrain_type != Terrain::NONE {
-        if state.terrain.terrain_type == Terrain::GRASSYTERRAIN {
-            for side_ref in sides {
-                let side = state.get_side(side_ref);
-                let active_pkmn = side.get_active();
-                if active_pkmn.hp == 0 || !active_pkmn.is_grounded() {
-                    continue;
-                }
-                let heal_amount = cmp::min(
-                    (active_pkmn.maxhp as f32 * 0.0625) as i16,
-                    active_pkmn.maxhp - active_pkmn.hp,
-                );
-                if heal_amount > 0 {
-                    let heal_instruction = Instruction::Heal(HealInstruction {
-                        side_ref: *side_ref,
-                        heal_amount,
-                    });
-                    active_pkmn.hp += heal_amount;
-                    incoming_instructions
-                        .instruction_list
-                        .push(heal_instruction);
-                }
-            }
-        }
-        let terrain_dissipate_instruction = Instruction::DecrementTerrainTurnsRemaining;
-        incoming_instructions
-            .instruction_list
-            .push(terrain_dissipate_instruction);
-        state.terrain.turns_remaining -= 1;
-        if state.terrain.turns_remaining == 0 {
-            on_terrain_end(state, sides, &mut incoming_instructions);
-            let terrain_end_instruction = Instruction::ChangeTerrain(ChangeTerrain {
-                new_terrain: Terrain::NONE,
-                new_terrain_turns_remaining: 0,
-                previous_terrain: state.terrain.terrain_type,
-                previous_terrain_turns_remaining: 0,
-            });
-            incoming_instructions
-                .instruction_list
-                .push(terrain_end_instruction);
-            state.terrain.terrain_type = Terrain::NONE;
-        }
-    }
-
-    // Side Condition decrement
-    for side_ref in sides {
-        let side = state.get_side(side_ref);
-        if side.side_conditions.reflect > 0 {
-            incoming_instructions
-                .instruction_list
-                .push(Instruction::ChangeSideCondition(
-                    ChangeSideConditionInstruction {
-                        side_ref: *side_ref,
-                        side_condition: PokemonSideCondition::Reflect,
-                        amount: -1,
-                    },
-                ));
-            side.side_conditions.reflect -= 1;
-        }
-        if side.side_conditions.light_screen > 0 {
-            incoming_instructions
-                .instruction_list
-                .push(Instruction::ChangeSideCondition(
-                    ChangeSideConditionInstruction {
-                        side_ref: *side_ref,
-                        side_condition: PokemonSideCondition::LightScreen,
-                        amount: -1,
-                    },
-                ));
-            side.side_conditions.light_screen -= 1;
-        }
-        if side.side_conditions.aurora_veil > 0 {
-            incoming_instructions
-                .instruction_list
-                .push(Instruction::ChangeSideCondition(
-                    ChangeSideConditionInstruction {
-                        side_ref: *side_ref,
-                        side_condition: PokemonSideCondition::AuroraVeil,
-                        amount: -1,
-                    },
-                ));
-            side.side_conditions.aurora_veil -= 1;
-        }
-        if side.side_conditions.tailwind > 0 {
-            incoming_instructions
-                .instruction_list
-                .push(Instruction::ChangeSideCondition(
-                    ChangeSideConditionInstruction {
-                        side_ref: *side_ref,
-                        side_condition: PokemonSideCondition::Tailwind,
-                        amount: -1,
-                    },
-                ));
-            side.side_conditions.tailwind -= 1;
         }
     }
 
@@ -3320,6 +3207,22 @@ fn add_end_of_turn_instructions(
                 .instruction_list
                 .push(sand_damage_instruction);
         }
+    }
+
+    if state.weather.weather_type != Weather::NONE {
+        for side_ref in sides {
+            if state.get_side(side_ref).get_active().hp == 0 {
+                continue;
+            }
+            ability_on_weather(state, side_ref, &mut incoming_instructions);
+        }
+    }
+
+    for side_ref in sides {
+        if state.get_side(side_ref).get_active().hp == 0 {
+            continue;
+        }
+        berry_end_of_turn(state, side_ref, &mut incoming_instructions);
     }
 
     // future sight
@@ -3392,103 +3295,44 @@ fn add_end_of_turn_instructions(
         }
     }
 
-    // status damage
-    for side_ref in sides {
-        let (side, other_side) = state.get_both_sides(side_ref);
-        let toxic_count = side.side_conditions.toxic_count as f32;
-        let active_pkmn = side.get_active();
-        let other_side_active = other_side.get_active();
-        if active_pkmn.hp == 0 || active_pkmn.ability == Abilities::MAGICGUARD {
-            continue;
-        }
-
-        match active_pkmn.status {
-            PokemonStatus::BURN => {
-                let mut damage_factor = BURN_RESIDUAL_DAMAGE_PCT;
-
-                if active_pkmn.ability == Abilities::HEATPROOF {
-                    damage_factor /= 2.0;
-                }
-                let damage_amount = cmp::max(
-                    cmp::min(
-                        (active_pkmn.maxhp as f32 * damage_factor) as i16,
-                        active_pkmn.hp,
-                    ),
-                    1,
-                );
-                let burn_damage_instruction = Instruction::Damage(DamageInstruction {
+    // grassy terrain healing
+    if state.terrain.terrain_type == Terrain::GRASSYTERRAIN && state.terrain.turns_remaining > 0 {
+        for side_ref in sides {
+            let side = state.get_side(side_ref);
+            let active_pkmn = side.get_active();
+            if active_pkmn.hp == 0 || !active_pkmn.is_grounded() {
+                continue;
+            }
+            let heal_amount = cmp::min(
+                (active_pkmn.maxhp as f32 * 0.0625) as i16,
+                active_pkmn.maxhp - active_pkmn.hp,
+            );
+            if heal_amount > 0 {
+                let heal_instruction = Instruction::Heal(HealInstruction {
                     side_ref: *side_ref,
-                    damage_amount,
+                    heal_amount,
                 });
-                active_pkmn.hp -= damage_amount;
+                active_pkmn.hp += heal_amount;
                 incoming_instructions
                     .instruction_list
-                    .push(burn_damage_instruction);
+                    .push(heal_instruction);
             }
-            PokemonStatus::POISON if active_pkmn.ability != Abilities::POISONHEAL => {
-                let damage_amount = cmp::max(
-                    1,
-                    cmp::min((active_pkmn.maxhp as f32 * 0.125) as i16, active_pkmn.hp),
-                );
-
-                let poison_damage_instruction = Instruction::Damage(DamageInstruction {
-                    side_ref: *side_ref,
-                    damage_amount,
-                });
-                active_pkmn.hp -= damage_amount;
-                incoming_instructions
-                    .instruction_list
-                    .push(poison_damage_instruction);
-            }
-            PokemonStatus::TOXIC => {
-                if active_pkmn.ability != Abilities::POISONHEAL
-                    || other_side_active.ability == Abilities::NEUTRALIZINGGAS
-                {
-                    let toxic_multiplier = (1.0 / 16.0) * toxic_count + (1.0 / 16.0);
-                    let damage_amount = cmp::max(
-                        cmp::min(
-                            (active_pkmn.maxhp as f32 * toxic_multiplier) as i16,
-                            active_pkmn.hp,
-                        ),
-                        1,
-                    );
-                    let toxic_damage_instruction = Instruction::Damage(DamageInstruction {
-                        side_ref: *side_ref,
-                        damage_amount,
-                    });
-
-                    active_pkmn.hp -= damage_amount;
-                    incoming_instructions
-                        .instruction_list
-                        .push(toxic_damage_instruction);
-                }
-
-                // toxic counter is always incremented, even if the pokemon has poison heal
-                let toxic_counter_increment_instruction =
-                    Instruction::ChangeSideCondition(ChangeSideConditionInstruction {
-                        side_ref: *side_ref,
-                        side_condition: PokemonSideCondition::ToxicCount,
-                        amount: 1,
-                    });
-                side.side_conditions.toxic_count += 1;
-                incoming_instructions
-                    .instruction_list
-                    .push(toxic_counter_increment_instruction);
-            }
-            _ => {}
         }
     }
 
-    // ability/item end-of-turn effects
     for side_ref in sides {
-        let side = state.get_side(side_ref);
-        let active_pkmn = side.get_active();
-        if active_pkmn.hp == 0 {
+        let active_pkmn = state.get_side(side_ref).get_active();
+        if active_pkmn.status == PokemonStatus::NONE || active_pkmn.hp == 0 {
             continue;
         }
+        ability_on_residual_cure(state, side_ref, &mut incoming_instructions);
+    }
 
-        item_end_of_turn(state, side_ref, &mut incoming_instructions);
-        ability_end_of_turn(state, side_ref, &mut incoming_instructions);
+    for side_ref in sides {
+        if state.get_side(side_ref).get_active().hp == 0 {
+            continue;
+        }
+        item_on_residual_heal(state, side_ref, &mut incoming_instructions);
     }
 
     // leechseed sap
@@ -3528,6 +3372,158 @@ fn add_end_of_turn_instructions(
                 incoming_instructions.instruction_list.push(heal_ins);
             }
         }
+    }
+
+    // status damage
+    for side_ref in sides {
+        let (side, other_side) = state.get_both_sides(side_ref);
+        let toxic_count = side.side_conditions.toxic_count;
+        let active_pkmn = side.get_active();
+        let other_side_active = other_side.get_active();
+        if active_pkmn.hp == 0 {
+            continue;
+        }
+        let has_magic_guard = active_pkmn.ability == Abilities::MAGICGUARD;
+
+        match active_pkmn.status {
+            PokemonStatus::BURN if !has_magic_guard => {
+                let mut damage_factor = BURN_RESIDUAL_DAMAGE_PCT;
+
+                if active_pkmn.ability == Abilities::HEATPROOF {
+                    damage_factor /= 2.0;
+                }
+                let damage_amount = cmp::max(
+                    cmp::min(
+                        (active_pkmn.maxhp as f32 * damage_factor) as i16,
+                        active_pkmn.hp,
+                    ),
+                    1,
+                );
+                let burn_damage_instruction = Instruction::Damage(DamageInstruction {
+                    side_ref: *side_ref,
+                    damage_amount,
+                });
+                active_pkmn.hp -= damage_amount;
+                incoming_instructions
+                    .instruction_list
+                    .push(burn_damage_instruction);
+            }
+            PokemonStatus::POISON
+                if !has_magic_guard && active_pkmn.ability != Abilities::POISONHEAL =>
+            {
+                let damage_amount = cmp::max(
+                    1,
+                    cmp::min((active_pkmn.maxhp as f32 * 0.125) as i16, active_pkmn.hp),
+                );
+
+                let poison_damage_instruction = Instruction::Damage(DamageInstruction {
+                    side_ref: *side_ref,
+                    damage_amount,
+                });
+                active_pkmn.hp -= damage_amount;
+                incoming_instructions
+                    .instruction_list
+                    .push(poison_damage_instruction);
+            }
+            PokemonStatus::TOXIC => {
+                if !has_magic_guard
+                    && (active_pkmn.ability != Abilities::POISONHEAL
+                        || other_side_active.ability == Abilities::NEUTRALIZINGGAS)
+                {
+                    let toxic_stage = cmp::min(toxic_count + 1, MAX_TOXIC_STAGE) as i16;
+                    let damage_amount = cmp::min(
+                        cmp::max(active_pkmn.maxhp / 16, 1) * toxic_stage,
+                        active_pkmn.hp,
+                    );
+                    let toxic_damage_instruction = Instruction::Damage(DamageInstruction {
+                        side_ref: *side_ref,
+                        damage_amount,
+                    });
+
+                    active_pkmn.hp -= damage_amount;
+                    incoming_instructions
+                        .instruction_list
+                        .push(toxic_damage_instruction);
+                }
+
+                // toxic counter is always incremented, even if the pokemon has poison heal
+                if toxic_count < MAX_TOXIC_STAGE {
+                    let toxic_counter_increment_instruction =
+                        Instruction::ChangeSideCondition(ChangeSideConditionInstruction {
+                            side_ref: *side_ref,
+                            side_condition: PokemonSideCondition::ToxicCount,
+                            amount: 1,
+                        });
+                    side.side_conditions.toxic_count += 1;
+                    incoming_instructions
+                        .instruction_list
+                        .push(toxic_counter_increment_instruction);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    for side_ref in sides {
+        let active_pkmn = state.get_side(side_ref).get_active();
+        if active_pkmn.status == PokemonStatus::NONE || active_pkmn.hp == 0 {
+            continue;
+        }
+        ability_poison_heal(state, side_ref, &mut incoming_instructions);
+    }
+
+    // partial trapping / salt cure
+    for side_ref in sides {
+        let side = state.get_side(side_ref);
+        if side.get_active().hp == 0 {
+            continue;
+        }
+
+        if side
+            .volatile_statuses
+            .contains(&PokemonVolatileStatus::PARTIALLYTRAPPED)
+        {
+            let active_pkmn = side.get_active();
+            let damage_amount = cmp::min(
+                (active_pkmn.maxhp as f32 * PARTIALLY_TRAPPED_DAMAGE_PCT) as i16,
+                active_pkmn.hp,
+            );
+            incoming_instructions
+                .instruction_list
+                .push(Instruction::Damage(DamageInstruction {
+                    side_ref: *side_ref,
+                    damage_amount,
+                }));
+            active_pkmn.hp -= damage_amount;
+        }
+        if side
+            .volatile_statuses
+            .contains(&PokemonVolatileStatus::SALTCURE)
+        {
+            let active_pkmn = side.get_active();
+            let mut divisor = SALT_CURE_DAMAGE_DIVISOR;
+            if active_pkmn.has_type(&PokemonType::WATER)
+                || active_pkmn.has_type(&PokemonType::STEEL)
+            {
+                divisor /= 2.0;
+            }
+            let damage_amount =
+                cmp::min((active_pkmn.maxhp as f32 / divisor) as i16, active_pkmn.hp);
+            incoming_instructions
+                .instruction_list
+                .push(Instruction::Damage(DamageInstruction {
+                    side_ref: *side_ref,
+                    damage_amount: damage_amount,
+                }));
+            active_pkmn.hp -= damage_amount;
+        }
+    }
+
+    for side_ref in sides {
+        if state.get_side(side_ref).get_active().hp == 0 {
+            continue;
+        }
+        berry_end_of_turn(state, side_ref, &mut incoming_instructions);
     }
 
     // volatile statuses
@@ -3791,45 +3787,6 @@ fn add_end_of_turn_instructions(
                 ));
         }
 
-        if side
-            .volatile_statuses
-            .contains(&PokemonVolatileStatus::PARTIALLYTRAPPED)
-        {
-            let active_pkmn = side.get_active();
-            let damage_amount = cmp::min(
-                (active_pkmn.maxhp as f32 * PARTIALLY_TRAPPED_DAMAGE_PCT) as i16,
-                active_pkmn.hp,
-            );
-            incoming_instructions
-                .instruction_list
-                .push(Instruction::Damage(DamageInstruction {
-                    side_ref: *side_ref,
-                    damage_amount,
-                }));
-            active_pkmn.hp -= damage_amount;
-        }
-        if side
-            .volatile_statuses
-            .contains(&PokemonVolatileStatus::SALTCURE)
-        {
-            let active_pkmn = side.get_active();
-            let mut divisor = SALT_CURE_DAMAGE_DIVISOR;
-            if active_pkmn.has_type(&PokemonType::WATER)
-                || active_pkmn.has_type(&PokemonType::STEEL)
-            {
-                divisor /= 2.0;
-            }
-            let damage_amount =
-                cmp::min((active_pkmn.maxhp as f32 / divisor) as i16, active_pkmn.hp);
-            incoming_instructions
-                .instruction_list
-                .push(Instruction::Damage(DamageInstruction {
-                    side_ref: *side_ref,
-                    damage_amount: damage_amount,
-                }));
-            active_pkmn.hp -= damage_amount;
-        }
-
         let possible_statuses = [
             PokemonVolatileStatus::PROTECT,
             PokemonVolatileStatus::BANEFULBUNKER,
@@ -3880,6 +3837,114 @@ fn add_end_of_turn_instructions(
             side.side_conditions.protect -= side.side_conditions.protect;
         }
     } // end volatile statuses
+
+    // Side Condition decrement
+    for side_ref in sides {
+        let side = state.get_side(side_ref);
+        if side.side_conditions.reflect > 0 {
+            incoming_instructions
+                .instruction_list
+                .push(Instruction::ChangeSideCondition(
+                    ChangeSideConditionInstruction {
+                        side_ref: *side_ref,
+                        side_condition: PokemonSideCondition::Reflect,
+                        amount: -1,
+                    },
+                ));
+            side.side_conditions.reflect -= 1;
+        }
+        if side.side_conditions.light_screen > 0 {
+            incoming_instructions
+                .instruction_list
+                .push(Instruction::ChangeSideCondition(
+                    ChangeSideConditionInstruction {
+                        side_ref: *side_ref,
+                        side_condition: PokemonSideCondition::LightScreen,
+                        amount: -1,
+                    },
+                ));
+            side.side_conditions.light_screen -= 1;
+        }
+        if side.side_conditions.aurora_veil > 0 {
+            incoming_instructions
+                .instruction_list
+                .push(Instruction::ChangeSideCondition(
+                    ChangeSideConditionInstruction {
+                        side_ref: *side_ref,
+                        side_condition: PokemonSideCondition::AuroraVeil,
+                        amount: -1,
+                    },
+                ));
+            side.side_conditions.aurora_veil -= 1;
+        }
+        if side.side_conditions.tailwind > 0 {
+            incoming_instructions
+                .instruction_list
+                .push(Instruction::ChangeSideCondition(
+                    ChangeSideConditionInstruction {
+                        side_ref: *side_ref,
+                        side_condition: PokemonSideCondition::Tailwind,
+                        amount: -1,
+                    },
+                ));
+            side.side_conditions.tailwind -= 1;
+        }
+    }
+
+    // Trick Room decrement / dissipation
+    if state.trick_room.turns_remaining > 0 && state.trick_room.active {
+        incoming_instructions
+            .instruction_list
+            .push(Instruction::DecrementTrickRoomTurnsRemaining);
+        state.trick_room.turns_remaining -= 1;
+        if state.trick_room.turns_remaining == 0 {
+            incoming_instructions
+                .instruction_list
+                .push(Instruction::ToggleTrickRoom(ToggleTrickRoomInstruction {
+                    currently_active: true,
+                    new_trickroom_turns_remaining: 0,
+                    previous_trickroom_turns_remaining: 0,
+                }));
+            state.trick_room.active = false;
+        }
+    }
+
+    // Terrain decrement / dissipation
+    if state.terrain.turns_remaining > 0 && state.terrain.terrain_type != Terrain::NONE {
+        let terrain_dissipate_instruction = Instruction::DecrementTerrainTurnsRemaining;
+        incoming_instructions
+            .instruction_list
+            .push(terrain_dissipate_instruction);
+        state.terrain.turns_remaining -= 1;
+        if state.terrain.turns_remaining == 0 {
+            on_terrain_end(state, sides, &mut incoming_instructions);
+            let terrain_end_instruction = Instruction::ChangeTerrain(ChangeTerrain {
+                new_terrain: Terrain::NONE,
+                new_terrain_turns_remaining: 0,
+                previous_terrain: state.terrain.terrain_type,
+                previous_terrain_turns_remaining: 0,
+            });
+            incoming_instructions
+                .instruction_list
+                .push(terrain_end_instruction);
+            state.terrain.terrain_type = Terrain::NONE;
+        }
+    }
+
+    // ability/item end-of-turn effects
+    for side_ref in sides {
+        if state.get_side(side_ref).get_active().hp == 0 {
+            continue;
+        }
+        ability_end_of_turn(state, side_ref, &mut incoming_instructions);
+    }
+
+    for side_ref in sides {
+        if state.get_side(side_ref).get_active().hp == 0 {
+            continue;
+        }
+        item_end_of_turn(state, side_ref, &mut incoming_instructions);
+    }
 }
 
 fn run_move(
@@ -10453,7 +10518,7 @@ mod tests {
             percentage: 100.0,
             instruction_list: vec![Instruction::Damage(DamageInstruction {
                 side_ref: SideReference::SideOne,
-                damage_amount: 6,
+                damage_amount: 12,
             })],
         };
 

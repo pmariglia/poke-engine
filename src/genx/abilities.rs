@@ -1176,6 +1176,178 @@ pub fn ability_on_switch_out(
     }
 }
 
+pub fn ability_on_weather(
+    state: &mut State,
+    side_ref: &SideReference,
+    instructions: &mut StateInstructions,
+) {
+    let (attacking_side, defending_side) = state.get_both_sides(side_ref);
+    let active_pkmn = attacking_side.get_active();
+    if defending_side.get_active_immutable().ability == Abilities::NEUTRALIZINGGAS {
+        return;
+    }
+    match active_pkmn.ability {
+        Abilities::SOLARPOWER => {
+            if state.weather_is_active(&Weather::HARSHSUN) || state.weather_is_active(&Weather::SUN)
+            {
+                let active_pkmn = state.get_side(side_ref).get_active();
+                let damage_dealt = cmp::min(active_pkmn.maxhp / 8, active_pkmn.hp);
+                if damage_dealt > 0 {
+                    instructions
+                        .instruction_list
+                        .push(Instruction::Damage(DamageInstruction {
+                            side_ref: *side_ref,
+                            damage_amount: damage_dealt,
+                        }));
+                    active_pkmn.hp -= damage_dealt;
+                }
+            }
+        }
+        Abilities::ICEBODY => {
+            if state.weather_is_active(&Weather::HAIL) || state.weather_is_active(&Weather::SNOW) {
+                let active_pkmn = state.get_side(side_ref).get_active();
+                let health_recovered =
+                    cmp::min(active_pkmn.maxhp / 16, active_pkmn.maxhp - active_pkmn.hp);
+                if health_recovered > 0 {
+                    instructions
+                        .instruction_list
+                        .push(Instruction::Heal(HealInstruction {
+                            side_ref: *side_ref,
+                            heal_amount: health_recovered,
+                        }));
+                    active_pkmn.hp += health_recovered;
+                }
+            }
+        }
+        Abilities::RAINDISH => {
+            if state.weather_is_active(&Weather::RAIN)
+                || state.weather_is_active(&Weather::HEAVYRAIN)
+            {
+                let active_pkmn = state.get_side(side_ref).get_active();
+                let health_recovered =
+                    cmp::min(active_pkmn.maxhp / 16, active_pkmn.maxhp - active_pkmn.hp);
+                if health_recovered > 0 {
+                    instructions
+                        .instruction_list
+                        .push(Instruction::Heal(HealInstruction {
+                            side_ref: *side_ref,
+                            heal_amount: health_recovered,
+                        }));
+                    active_pkmn.hp += health_recovered;
+                }
+            }
+        }
+        Abilities::DRYSKIN => {
+            if state.weather_is_active(&Weather::RAIN)
+                || state.weather_is_active(&Weather::HEAVYRAIN)
+            {
+                let active_pkmn = state.get_side(side_ref).get_active();
+                if active_pkmn.hp < active_pkmn.maxhp {
+                    let heal_amount =
+                        cmp::min(active_pkmn.maxhp / 8, active_pkmn.maxhp - active_pkmn.hp);
+                    let ins = Instruction::Heal(HealInstruction {
+                        side_ref: side_ref.clone(),
+                        heal_amount: heal_amount,
+                    });
+                    active_pkmn.hp += heal_amount;
+                    instructions.instruction_list.push(ins);
+                }
+            } else if state.weather_is_active(&Weather::SUN)
+                || state.weather_is_active(&Weather::HARSHSUN)
+            {
+                let active_pkmn = state.get_side(side_ref).get_active();
+                let damage_amount = cmp::min(active_pkmn.maxhp / 8, active_pkmn.hp);
+                instructions
+                    .instruction_list
+                    .push(Instruction::Damage(DamageInstruction {
+                        side_ref: *side_ref,
+                        damage_amount,
+                    }));
+                active_pkmn.hp -= damage_amount;
+            }
+        }
+        _ => {}
+    }
+}
+
+pub fn ability_on_residual_cure(
+    state: &mut State,
+    side_ref: &SideReference,
+    instructions: &mut StateInstructions,
+) {
+    let (attacking_side, defending_side) = state.get_both_sides(side_ref);
+    let active_pkmn = attacking_side.get_active();
+    if defending_side.get_active_immutable().ability == Abilities::NEUTRALIZINGGAS {
+        return;
+    }
+    match active_pkmn.ability {
+        Abilities::HYDRATION => {
+            if active_pkmn.status != PokemonStatus::NONE
+                && (state.weather_is_active(&Weather::RAIN)
+                    || state.weather_is_active(&Weather::HEAVYRAIN))
+            {
+                let attacking_side = state.get_side(side_ref);
+                let active_index = attacking_side.active_index;
+                let active_pkmn = attacking_side.get_active();
+
+                add_remove_status_instructions(
+                    instructions,
+                    active_index,
+                    *side_ref,
+                    attacking_side,
+                );
+            }
+        }
+        // Shed skin only has a 1/3 chance of activating at the end of the turn
+        // but I'm not going to branch on that here
+        Abilities::SHEDSKIN => {
+            if active_pkmn.status != PokemonStatus::NONE {
+                let attacking_side = state.get_side(side_ref);
+                let active_index = attacking_side.active_index;
+                let active_pkmn = attacking_side.get_active();
+
+                add_remove_status_instructions(
+                    instructions,
+                    active_index,
+                    *side_ref,
+                    attacking_side,
+                );
+            }
+        }
+        _ => {}
+    }
+}
+
+pub fn ability_poison_heal(
+    state: &mut State,
+    side_ref: &SideReference,
+    instructions: &mut StateInstructions,
+) {
+    let (attacking_side, defending_side) = state.get_both_sides(side_ref);
+    let active_pkmn = attacking_side.get_active();
+    if defending_side.get_active_immutable().ability == Abilities::NEUTRALIZINGGAS {
+        return;
+    }
+    match active_pkmn.ability {
+        Abilities::POISONHEAL => {
+            if active_pkmn.hp < active_pkmn.maxhp
+                && (active_pkmn.status == PokemonStatus::POISON
+                    || active_pkmn.status == PokemonStatus::TOXIC)
+            {
+                let heal_amount =
+                    cmp::min(active_pkmn.maxhp / 8, active_pkmn.maxhp - active_pkmn.hp);
+                let ins = Instruction::Heal(HealInstruction {
+                    side_ref: side_ref.clone(),
+                    heal_amount: heal_amount,
+                });
+                active_pkmn.hp += heal_amount;
+                instructions.instruction_list.push(ins);
+            }
+        }
+        _ => {}
+    }
+}
+
 pub fn ability_end_of_turn(
     state: &mut State,
     side_ref: &SideReference,
@@ -1268,54 +1440,6 @@ pub fn ability_end_of_turn(
                 defender.hp -= damage_dealt;
             }
         }
-        Abilities::SOLARPOWER => {
-            if state.weather_is_active(&Weather::HARSHSUN) || state.weather_is_active(&Weather::SUN)
-            {
-                let active_pkmn = state.get_side(side_ref).get_active();
-                let damage_dealt =
-                    cmp::min(active_pkmn.maxhp / 8, active_pkmn.maxhp - active_pkmn.hp);
-                if damage_dealt > 0 {
-                    instructions
-                        .instruction_list
-                        .push(Instruction::Damage(DamageInstruction {
-                            side_ref: *side_ref,
-                            damage_amount: damage_dealt,
-                        }));
-                    active_pkmn.hp -= damage_dealt;
-                }
-            }
-        }
-        Abilities::ICEBODY => {
-            if state.weather_is_active(&Weather::HAIL) {
-                let active_pkmn = state.get_side(side_ref).get_active();
-                let health_recovered =
-                    cmp::min(active_pkmn.maxhp / 16, active_pkmn.maxhp - active_pkmn.hp);
-                if health_recovered > 0 {
-                    instructions
-                        .instruction_list
-                        .push(Instruction::Heal(HealInstruction {
-                            side_ref: *side_ref,
-                            heal_amount: health_recovered,
-                        }));
-                    active_pkmn.hp += health_recovered;
-                }
-            }
-        }
-        Abilities::POISONHEAL => {
-            if active_pkmn.hp < active_pkmn.maxhp
-                && (active_pkmn.status == PokemonStatus::POISON
-                    || active_pkmn.status == PokemonStatus::TOXIC)
-            {
-                let heal_amount =
-                    cmp::min(active_pkmn.maxhp / 8, active_pkmn.maxhp - active_pkmn.hp);
-                let ins = Instruction::Heal(HealInstruction {
-                    side_ref: side_ref.clone(),
-                    heal_amount: heal_amount,
-                });
-                active_pkmn.hp += heal_amount;
-                instructions.instruction_list.push(ins);
-            }
-        }
         Abilities::SPEEDBOOST => {
             if attacking_side.speed_boost < 6 {
                 let ins = Instruction::Boost(BoostInstruction {
@@ -1325,72 +1449,6 @@ pub fn ability_end_of_turn(
                 });
                 attacking_side.speed_boost += 1;
                 instructions.instruction_list.push(ins);
-            }
-        }
-        Abilities::RAINDISH => {
-            if state.weather_is_active(&Weather::RAIN)
-                || state.weather_is_active(&Weather::HEAVYRAIN)
-            {
-                let active_pkmn = state.get_side(side_ref).get_active();
-                let health_recovered =
-                    cmp::min(active_pkmn.maxhp / 16, active_pkmn.maxhp - active_pkmn.hp);
-                if health_recovered > 0 {
-                    instructions
-                        .instruction_list
-                        .push(Instruction::Heal(HealInstruction {
-                            side_ref: *side_ref,
-                            heal_amount: health_recovered,
-                        }));
-                    active_pkmn.hp += health_recovered;
-                }
-            }
-        }
-        Abilities::DRYSKIN => {
-            if state.weather_is_active(&Weather::RAIN) {
-                let active_pkmn = state.get_side(side_ref).get_active();
-                if active_pkmn.hp < active_pkmn.maxhp {
-                    let heal_amount =
-                        cmp::min(active_pkmn.maxhp / 8, active_pkmn.maxhp - active_pkmn.hp);
-                    let ins = Instruction::Heal(HealInstruction {
-                        side_ref: side_ref.clone(),
-                        heal_amount: heal_amount,
-                    });
-                    active_pkmn.hp += heal_amount;
-                    instructions.instruction_list.push(ins);
-                }
-            }
-        }
-        Abilities::HYDRATION => {
-            if active_pkmn.status != PokemonStatus::NONE
-                && (state.weather_is_active(&Weather::RAIN)
-                    || state.weather_is_active(&Weather::HEAVYRAIN))
-            {
-                let attacking_side = state.get_side(side_ref);
-                let active_index = attacking_side.active_index;
-                let active_pkmn = attacking_side.get_active();
-
-                add_remove_status_instructions(
-                    instructions,
-                    active_index,
-                    *side_ref,
-                    attacking_side,
-                );
-            }
-        }
-        // Shed skin only has a 1/3 chance of activating at the end of the turn
-        // but I'm not going to branch on that here
-        Abilities::SHEDSKIN => {
-            if active_pkmn.status != PokemonStatus::NONE {
-                let attacking_side = state.get_side(side_ref);
-                let active_index = attacking_side.active_index;
-                let active_pkmn = attacking_side.get_active();
-
-                add_remove_status_instructions(
-                    instructions,
-                    active_index,
-                    *side_ref,
-                    attacking_side,
-                );
             }
         }
         _ => {}

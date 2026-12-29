@@ -12876,7 +12876,6 @@ fn test_protect_in_psychicterrain() {
                 side_ref: SideReference::SideOne,
                 volatile_status: PokemonVolatileStatus::PROTECT,
             }),
-            Instruction::DecrementTerrainTurnsRemaining,
             Instruction::RemoveVolatileStatus(RemoveVolatileStatusInstruction {
                 side_ref: SideReference::SideOne,
                 volatile_status: PokemonVolatileStatus::PROTECT,
@@ -12886,6 +12885,7 @@ fn test_protect_in_psychicterrain() {
                 side_condition: PokemonSideCondition::Protect,
                 amount: 1,
             }),
+            Instruction::DecrementTerrainTurnsRemaining,
         ],
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
@@ -14223,7 +14223,7 @@ fn test_switching_into_neutralizinggas_pokemon_when_other_side_has_toxic_count_a
             }),
             Instruction::Damage(DamageInstruction {
                 side_ref: SideReference::SideTwo,
-                damage_amount: 56,
+                damage_amount: 54,
             }),
             Instruction::ChangeSideCondition(ChangeSideConditionInstruction {
                 side_ref: SideReference::SideTwo,
@@ -18713,7 +18713,6 @@ fn test_icespinner_does_not_remove_terrain_if_protected() {
                 side_ref: SideReference::SideTwo,
                 volatile_status: PokemonVolatileStatus::PROTECT,
             }),
-            Instruction::DecrementTerrainTurnsRemaining,
             Instruction::RemoveVolatileStatus(RemoveVolatileStatusInstruction {
                 side_ref: SideReference::SideTwo,
                 volatile_status: PokemonVolatileStatus::PROTECT,
@@ -18723,6 +18722,7 @@ fn test_icespinner_does_not_remove_terrain_if_protected() {
                 side_condition: PokemonSideCondition::Protect,
                 amount: 1,
             }),
+            Instruction::DecrementTerrainTurnsRemaining,
         ],
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
@@ -22312,18 +22312,12 @@ fn test_shedskin_end_of_turn() {
 
     let expected_instructions = vec![StateInstructions {
         percentage: 100.0,
-        instruction_list: vec![
-            Instruction::Damage(DamageInstruction {
-                side_ref: SideReference::SideTwo,
-                damage_amount: 12,
-            }),
-            Instruction::ChangeStatus(ChangeStatusInstruction {
-                side_ref: SideReference::SideTwo,
-                pokemon_index: PokemonIndex::P0,
-                old_status: PokemonStatus::POISON,
-                new_status: PokemonStatus::NONE,
-            }),
-        ],
+        instruction_list: vec![Instruction::ChangeStatus(ChangeStatusInstruction {
+            side_ref: SideReference::SideTwo,
+            pokemon_index: PokemonIndex::P0,
+            old_status: PokemonStatus::POISON,
+            new_status: PokemonStatus::NONE,
+        })],
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
@@ -22343,18 +22337,12 @@ fn test_hydration_end_of_turn() {
 
     let expected_instructions = vec![StateInstructions {
         percentage: 100.0,
-        instruction_list: vec![
-            Instruction::Damage(DamageInstruction {
-                side_ref: SideReference::SideTwo,
-                damage_amount: 12,
-            }),
-            Instruction::ChangeStatus(ChangeStatusInstruction {
-                side_ref: SideReference::SideTwo,
-                pokemon_index: PokemonIndex::P0,
-                old_status: PokemonStatus::POISON,
-                new_status: PokemonStatus::NONE,
-            }),
-        ],
+        instruction_list: vec![Instruction::ChangeStatus(ChangeStatusInstruction {
+            side_ref: SideReference::SideTwo,
+            pokemon_index: PokemonIndex::P0,
+            old_status: PokemonStatus::POISON,
+            new_status: PokemonStatus::NONE,
+        })],
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
@@ -23620,4 +23608,193 @@ fn test_rockyhelmet_deals_one_sixth() {
             heal_amount: -50,
         }),
     );
+}
+
+#[test]
+fn test_leftovers_heals_before_poison_damage() {
+    let mut state = State::default();
+    state.side_one.get_active().item = Items::LEFTOVERS;
+    state.side_one.get_active().status = PokemonStatus::POISON;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SPLASH,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![Instruction::Damage(DamageInstruction {
+            side_ref: SideReference::SideOne,
+            damage_amount: 12,
+        })],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[test]
+fn test_leechseed_drains_before_burn_damage() {
+    let mut state = State::default();
+    state.side_one.get_active().hp = 10;
+    state.side_one.get_active().status = PokemonStatus::BURN;
+    state
+        .side_one
+        .volatile_statuses
+        .insert(PokemonVolatileStatus::LEECHSEED);
+    state.side_two.get_active().hp = 50;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SPLASH,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideOne,
+                damage_amount: 10,
+            }),
+            Instruction::Heal(HealInstruction {
+                side_ref: SideReference::SideTwo,
+                heal_amount: 10,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[test]
+fn test_newly_burned_by_flameorb_takes_no_damage_that_turn() {
+    let mut state = State::default();
+    state.side_one.get_active().item = Items::FLAMEORB;
+    state.side_one.get_active().ability = Abilities::SPEEDBOOST;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SPLASH,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::Boost(BoostInstruction {
+                side_ref: SideReference::SideOne,
+                stat: PokemonBoostableStat::Speed,
+                amount: 1,
+            }),
+            Instruction::ChangeStatus(ChangeStatusInstruction {
+                side_ref: SideReference::SideOne,
+                pokemon_index: PokemonIndex::P0,
+                old_status: PokemonStatus::NONE,
+                new_status: PokemonStatus::BURN,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[test]
+fn test_toxic_damage_is_a_multiple_of_one_sixteenth_and_stops_at_fifteen() {
+    for (toxic_count, damage_amount, count_change) in
+        [(0, 6, 1), (8, 54, 1), (14, 90, 1), (15, 90, 0)]
+    {
+        let mut state = State::default();
+        state.side_one.get_active().status = PokemonStatus::TOXIC;
+        state.side_one.side_conditions.toxic_count = toxic_count;
+
+        let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+            &mut state,
+            Choices::SPLASH,
+            Choices::SPLASH,
+        );
+
+        let mut instruction_list = vec![Instruction::Damage(DamageInstruction {
+            side_ref: SideReference::SideOne,
+            damage_amount,
+        })];
+        if count_change > 0 {
+            instruction_list.push(Instruction::ChangeSideCondition(
+                ChangeSideConditionInstruction {
+                    side_ref: SideReference::SideOne,
+                    side_condition: PokemonSideCondition::ToxicCount,
+                    amount: count_change,
+                },
+            ));
+        }
+        let expected_instructions = vec![StateInstructions {
+            percentage: 100.0,
+            instruction_list,
+        }];
+        assert_eq!(expected_instructions, vec_of_instructions);
+    }
+}
+
+#[test]
+fn test_solarpower_damages_at_full_hp() {
+    let mut state = State::default();
+    state.weather.weather_type = Weather::SUN;
+    state.side_one.get_active().ability = Abilities::SOLARPOWER;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SPLASH,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![Instruction::Damage(DamageInstruction {
+            side_ref: SideReference::SideOne,
+            damage_amount: 12,
+        })],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[test]
+fn test_dryskin_is_damaged_in_sun() {
+    let mut state = State::default();
+    state.weather.weather_type = Weather::SUN;
+    state.side_one.get_active().ability = Abilities::DRYSKIN;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SPLASH,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![Instruction::Damage(DamageInstruction {
+            side_ref: SideReference::SideOne,
+            damage_amount: 12,
+        })],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[test]
+fn test_icebody_heals_in_snow() {
+    let mut state = State::default();
+    state.weather.weather_type = Weather::SNOW;
+    state.side_one.get_active().ability = Abilities::ICEBODY;
+    state.side_one.get_active().hp = 50;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SPLASH,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![Instruction::Heal(HealInstruction {
+            side_ref: SideReference::SideOne,
+            heal_amount: 6,
+        })],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
 }
