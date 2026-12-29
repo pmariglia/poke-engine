@@ -3529,12 +3529,14 @@ fn generate_instructions_from_move_with_applied_prefix(
                 if choice.move_index != last_used_move {
                     let first_move = choice.first_move;
                     let priority = choice.priority;
+                    let ignores_prankster = choice.category != MoveCategory::Status;
                     *choice = MOVES
                         .get(&side.get_active_immutable().moves[&last_used_move].id)
                         .unwrap()
                         .clone();
                     choice.first_move = first_move;
                     choice.priority = priority;
+                    choice.ignores_prankster = ignores_prankster;
                     choice.move_index = last_used_move;
                 }
             }

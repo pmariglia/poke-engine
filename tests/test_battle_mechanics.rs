@@ -23648,6 +23648,37 @@ fn test_gulpmissile_does_not_activate_when_the_attacker_fainted() {
     );
 }
 
+#[cfg(any(feature = "gen7", feature = "gen8", feature = "gen9"))]
+#[test]
+fn test_status_move_forced_by_encore_is_not_boosted_by_prankster() {
+    for (chosen_move, is_paralyzed) in [(Choices::TACKLE, true), (Choices::SPLASH, false)] {
+        let mut state = State::default();
+        state.side_one.get_active().ability = Abilities::PRANKSTER;
+        state.side_two.get_active().types.0 = PokemonType::DARK;
+        state
+            .side_one
+            .volatile_statuses
+            .insert(PokemonVolatileStatus::ENCORE);
+        state.side_one.last_used_move = LastUsedMove::Move(PokemonMoveIndex::M1);
+        state
+            .side_one
+            .get_active()
+            .replace_move(PokemonMoveIndex::M1, Choices::GLARE);
+
+        let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+            &mut state,
+            chosen_move,
+            Choices::SPLASH,
+        );
+
+        state.apply_instructions(&vec_of_instructions[0].instruction_list);
+        assert_eq!(
+            is_paralyzed,
+            state.side_two.get_active().status == PokemonStatus::PARALYZE
+        );
+    }
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();

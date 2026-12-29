@@ -20588,6 +20588,7 @@ pub struct Choice {
 
     pub first_move: bool,
     pub sleep_talk_move: bool,
+    pub ignores_prankster: bool,
     pub blocked: bool,
 }
 
@@ -20719,6 +20720,7 @@ impl Default for Choice {
             target: MoveTarget::Opponent,
             first_move: true,
             sleep_talk_move: false,
+            ignores_prankster: false,
             blocked: false,
         }
     }
