@@ -2394,6 +2394,27 @@ pub fn loses_secondaries_to_sheer_force(move_id: &Choices) -> bool {
     MOVES.get(move_id).map_or(false, boosted_by_sheer_force)
 }
 
+#[cfg(any(
+    feature = "champions",
+    feature = "gen9",
+    feature = "gen8",
+    feature = "gen7"
+))]
+fn activates_before_immunities(ability: Abilities, choice: &Choice) -> bool {
+    match ability {
+        Abilities::MAGICBOUNCE => choice.flags.reflectable,
+        Abilities::LIGHTNINGROD | Abilities::MOTORDRIVE | Abilities::VOLTABSORB => {
+            choice.move_type == PokemonType::ELECTRIC
+        }
+        Abilities::DRYSKIN | Abilities::STORMDRAIN | Abilities::WATERABSORB => {
+            choice.move_type == PokemonType::WATER
+        }
+        Abilities::FLASHFIRE => choice.move_type == PokemonType::FIRE,
+        Abilities::SAPSIPPER => choice.move_type == PokemonType::GRASS,
+        _ => false,
+    }
+}
+
 pub fn ability_modify_attack_being_used(
     state: &State,
     attacker_choice: &mut Choice,
@@ -2419,6 +2440,10 @@ pub fn ability_modify_attack_being_used(
                 && defending_side
                     .get_active_immutable()
                     .has_type(&PokemonType::DARK)
+                && !activates_before_immunities(
+                    defending_side.get_active_immutable().ability,
+                    attacker_choice,
+                )
             {
                 attacker_choice.remove_all_effects();
             }

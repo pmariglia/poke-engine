@@ -22693,6 +22693,66 @@ fn test_flashfire_activates_on_a_reflected_willowisp() {
     assert_eq!(expected_instructions, vec_of_instructions);
 }
 
+#[cfg(any(
+    feature = "champions",
+    feature = "gen9",
+    feature = "gen8",
+    feature = "gen7"
+))]
+#[test]
+fn test_motordrive_activates_on_a_dark_type_hit_by_a_prankster_move() {
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::PRANKSTER;
+    state.side_two.get_active().ability = Abilities::MOTORDRIVE;
+    state.side_two.get_active().types.0 = PokemonType::DARK;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::THUNDERWAVE,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![Instruction::Boost(BoostInstruction {
+            side_ref: SideReference::SideTwo,
+            stat: PokemonBoostableStat::Speed,
+            amount: 1,
+        })],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[cfg(any(
+    feature = "champions",
+    feature = "gen9",
+    feature = "gen8",
+    feature = "gen7"
+))]
+#[test]
+fn test_magicbounce_reflects_a_prankster_move_into_a_dark_type() {
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::PRANKSTER;
+    state.side_two.get_active().ability = Abilities::MAGICBOUNCE;
+    state.side_two.get_active().types.0 = PokemonType::DARK;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::CHARM,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![Instruction::Boost(BoostInstruction {
+            side_ref: SideReference::SideOne,
+            stat: PokemonBoostableStat::Attack,
+            amount: -2,
+        })],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();
