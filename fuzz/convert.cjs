@@ -134,7 +134,8 @@ function convertSide(battle, side, order) {
 	const queued = battle.queue.list.find(a => a.choice === 'move' && a.pokemon === active);
 	const saved = switchingAlive(side.foe) && queued && active.hp > 0 ? upper(queued.move.id) : 'NONE';
 
-	const lastIndex = active.lastMove ? active.moveSlots.findIndex(m => m.id === active.lastMove.id) : -1;
+	const lastId = volatiles.encore ? volatiles.encore.move : active.lastMove?.id;
+	const lastIndex = active.moveSlots.findIndex(m => m.id === lastId);
 	const lastUsed = active.activeMoveActions === 0 ?
 		`switch:${order.indexOf(active)}` : lastIndex >= 0 ? `move:${lastIndex}` : 'move:none';
 

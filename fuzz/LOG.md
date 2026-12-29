@@ -38,6 +38,7 @@ engine's approximated hit counts.
 - **Differences that only last until the end of the turn are omitted**: the Protect counter, Outrage's confusion, and trapping after the trapper left.
 - **The Speed of both active Pokemon is compared before every step**, after abilities, items, weather and boosts.
 - **Dancer with damaging dances, a reflected Whirlwind, and Anger Shell with a Sitrus Berry are omitted.** See Unresolved.
+- **A Sitrus Berry eaten between two hits is omitted.** See Unresolved.
 
 ## Fixed
 
@@ -238,6 +239,7 @@ Each of these needs a design decision or new state, so I left the engine as it i
 - **Dancer** does not copy dances that do damage, such as Revelation Dance.
 - **Magic Bounce** does not reflect Whirlwind and Roar.
 - **Anger Shell** should not activate if a multi-hit move triggers a Sitrus Berry that heals above half HP.
+- **Sitrus Berry** is eaten after the last hit of a multi-hit move, not between hits.
 - **Terapagos**: Tera Shift and Terastallizing raise max HP, and there is no instruction for that. Tera Shell, Teraform Zero and the Stellar type are missing too.
 - **Disguise and Ice Face** break even when the move misses (existing comment in the code).
 - **Fickle Beam** always deals normal damage. Showdown doubles it 30% of the time.
