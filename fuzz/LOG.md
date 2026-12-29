@@ -112,6 +112,7 @@ engine's approximated hit counts.
 - **Shell Side Arm becomes physical and makes contact when that deals more damage.**
 - **Disguise no longer breaks on moves Mimikyu is immune to or that hit its Substitute**, and the other effects of a move that breaks it, such as U-turn's switch or Knock Off's item removal, still happen.
 - **Move data, found by comparing both move tables:** Armor Cannon lowers the user's defenses, Fickle Beam no longer boosts Sp. Atk, Blizzard is a wind move that never misses in snow, Salt Cure is a secondary effect, and Spirit Shackle traps.
+- **Encore fails if the target's last move was Encore, Struggle, Transform or a similar move, or has no PP left.**
 
 ## Existing tests that were changed
 

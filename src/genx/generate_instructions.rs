@@ -2127,7 +2127,19 @@ fn move_has_no_effect(state: &State, choice: &Choice, attacking_side_ref: &SideR
             .last_used_move
         {
             LastUsedMove::None => true,
-            LastUsedMove::Move(_) => false,
+            LastUsedMove::Move(move_index) => {
+                let last_move = &defender.moves[&move_index];
+                last_move.pp <= 0
+                    || matches!(
+                        last_move.id,
+                        Choices::ENCORE
+                            | Choices::MIMIC
+                            | Choices::MIRRORMOVE
+                            | Choices::SKETCH
+                            | Choices::STRUGGLE
+                            | Choices::TRANSFORM
+                    )
+            }
             LastUsedMove::Switch(_) => true,
         };
     } else if state.terrain_is_active(&Terrain::PSYCHICTERRAIN)
