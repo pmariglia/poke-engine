@@ -1967,6 +1967,17 @@ pub fn ability_on_switch_in(
                     instructions,
                 ) {
                     let defending_side = state.get_side(&side_ref.get_other_side());
+                    #[cfg(any(feature = "gen8", feature = "gen9", feature = "champions"))]
+                    if defending_side.get_active_immutable().ability == Abilities::RATTLED {
+                        apply_boost_instruction(
+                            defending_side,
+                            &PokemonBoostableStat::Speed,
+                            &1,
+                            &side_ref.get_other_side(),
+                            &side_ref.get_other_side(),
+                            instructions,
+                        );
+                    }
                     let defender = defending_side.get_active_immutable();
                     if defender.item == Items::ADRENALINEORB {
                         if apply_boost_instruction(

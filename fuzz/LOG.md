@@ -156,6 +156,7 @@ engine's approximated hit counts.
 - **Pickpocket steals the item of a Pokemon that hits it with a contact move.** It used to steal from the target of its own moves, like Magician.
 - **A Pokemon locked into Outrage stays locked when it loses its Choice item.**
 - **Weather, terrain and Trick Room moves no longer target the opponent**, so Flash Fire, Water Absorb and similar abilities cannot absorb them.
+- **Intimidate raises the Speed of a Pokemon with Rattled** (gen 8+).
 
 ## Existing tests that were changed
 
