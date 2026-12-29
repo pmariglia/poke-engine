@@ -165,6 +165,7 @@ engine's approximated hit counts.
 - **Ice Face and Disguise block moves whose power depends on weight or speed**, such as Heavy Slam.
 - **Drain moves heal before Rough Skin, Rocky Helmet and similar effects do damage.**
 - **U-turn does not start a switch if Life Orb makes its user faint.**
+- **Overcoat and Safety Goggles do not block Leech Seed.**
 
 ## Existing tests that were changed
 

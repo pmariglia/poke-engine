@@ -9505,7 +9505,6 @@ pub static MOVES: LazyLock<HashMap<Choices, Choice>> = LazyLock::new(|| {
             accuracy: 90.0,
             move_type: PokemonType::GRASS,
             flags: Flags {
-                powder: true,
                 protect: true,
                 reflectable: true,
                 ..Default::default()
