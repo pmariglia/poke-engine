@@ -131,6 +131,7 @@ engine's approximated hit counts.
 - **Future Sight damages a Substitute** instead of going through it.
 - **Liquid Ooze turns Leech Seed's healing into damage.**
 - **Beat Up hits once per healthy party member.** It did nothing before in gen 5+. The state has no base stats, so each member's base Attack is worked out from its Attack stat.
+- **Encore fails against Sleep Talk, Metronome and other moves that call moves** (gen 5+).
 
 ## Existing tests that were changed
 

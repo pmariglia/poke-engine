@@ -2235,6 +2235,16 @@ fn move_has_no_effect(state: &State, choice: &Choice, attacking_side_ref: &SideR
                             | Choices::STRUGGLE
                             | Choices::TRANSFORM
                     )
+                    || (!cfg!(feature = "gen4")
+                        && matches!(
+                            last_move.id,
+                            Choices::ASSIST
+                                | Choices::COPYCAT
+                                | Choices::MEFIRST
+                                | Choices::METRONOME
+                                | Choices::NATUREPOWER
+                                | Choices::SLEEPTALK
+                        ))
             }
             LastUsedMove::Switch(_) => true,
         };
