@@ -47,6 +47,7 @@ engine's approximated hit counts.
 - **Taunt lasts one turn less on a Pokemon that switched in the same turn**, like Showdown's `activeTurns` rule.
 - **Clear Body, Full Metal Body and similar only block stat drops.** They used to block Weakness Policy boosts caused by the opponent's move.
 - **Sticky Web counts as a drop caused by the opponent**: it triggers Defiant and Competitive and is blocked by Clear Body and Clear Amulet.
+- **Soul-Heart raises Special Attack when the holder knocks out the opponent.** Opponents fainting to residual damage still do not trigger it.
 
 ## Existing tests that were changed
 

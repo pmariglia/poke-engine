@@ -719,6 +719,18 @@ pub fn ability_after_damage_hit(
         return;
     }
     match active_pkmn.ability {
+        Abilities::SOULHEART => {
+            if damage_dealt > 0 && defending_side.get_active_immutable().hp == 0 {
+                apply_boost_instruction(
+                    attacking_side,
+                    &PokemonBoostableStat::SpecialAttack,
+                    &1,
+                    side_ref,
+                    side_ref,
+                    instructions,
+                );
+            }
+        }
         Abilities::BATTLEBOND => {
             if damage_dealt > 0 && defending_side.get_active_immutable().hp == 0 {
                 apply_boost_instruction(
