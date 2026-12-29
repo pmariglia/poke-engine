@@ -32,6 +32,7 @@ engine's approximated hit counts.
 - **Chilly Reception's volatile in Showdown is ignored**, because it only prints a message.
 - **Steps where Imposter activates are skipped**, and the damage number is not checked for Beat Up or for Triple Axel into Stamina.
 - **Truant is ignored while its user has to recharge**, because the recharge turn ends both.
+- **Lash Out, Magnet Rise ending, and Lum Berry curing Outrage's confusion are omitted.** See Unresolved.
 
 ## Fixed
 
@@ -163,6 +164,9 @@ engine's approximated hit counts.
 - `test_encore_expires_at_2_turns`, `test_encore_counter_increment`, `test_fast_encore_into_using_a_different_move_from_lum`: Encore's counter now changes at the end of the turn (`onResidualOrder: 16`), so the same instructions come in a different order.
 - `test_encore_slow`, `test_encore_slow_into_substitute`, `test_slow_taunt_gets_applied_and_duration_does_not_increment`, `test_justified_not_activated_by_status_move`: the target had already moved, so the counter gets an extra -1 and +1. The end result is the same.
 - `test_gigaimpact_with_truant_only_sets_mustrecharge`: a missed Giga Impact now also makes a Truant user loaf.
+- `test_defog_clears_terrain_and_side_conditions`: Defog no longer removes the user's own Reflect.
+- `test_partingshot_into_substitute_causes_switchout`: Parting Shot now lowers stats through the Substitute (gen 6+).
+- `test_contact_multi_hit_move_versus_rockyhelmet`, `test_triple_multihit_move_versus_substitute_and_rockyhelmet`: Rocky Helmet now activates for every hit.
 
 ## Reverted for slowdown
 
@@ -176,6 +180,9 @@ Each of these needs a design decision or new state, so I left the engine as it i
 - **Rage Fist** needs the number of times the user was hit.
 - **Stomping Tantrum and Temper Flare** need to know whether the user's previous move failed.
 - **Eviolite** boosts every holder, because the engine does not know which Pokemon can still evolve. It only matters when Trick gives it to a fully evolved Pokemon.
+- **Lash Out** doubles when the user's stats were lowered this turn, which is not tracked.
+- **Magnet Rise** never ends, because it has no duration.
+- **Outrage's confusion** starts at the end of the turn. In Showdown it starts right after the last use, so a Lum Berry is gone before the opponent moves.
 - **Terapagos**: Tera Shift and Terastallizing raise max HP, and there is no instruction for that. Tera Shell, Teraform Zero and the Stellar type are missing too.
 - **Disguise and Ice Face** break even when the move misses (existing comment in the code).
 - **Fickle Beam** always deals normal damage. Showdown doubles it 30% of the time.
