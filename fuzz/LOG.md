@@ -125,6 +125,7 @@ engine's approximated hit counts.
 - **Lightning Rod, Motor Drive and Volt Absorb activate on Ground types.**
 - **Magic Bounce reflects moves that lower stats, including Strength Sap.**
 - **Slow Start and Speed Boost do not advance on the turn their Pokemon switched in, even if the opponent pivots.** Teams with these abilities now track the last used move.
+- **Lum Berry is eaten as soon as Yawn puts its holder to sleep.**
 
 ## Existing tests that were changed
 

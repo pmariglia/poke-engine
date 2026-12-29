@@ -4650,6 +4650,7 @@ fn add_end_of_turn_instructions(
                                 old_status: PokemonStatus::NONE,
                                 new_status: PokemonStatus::SLEEP,
                             }));
+                        berry_end_of_turn(state, side_ref, &mut incoming_instructions);
                     }
                 }
                 _ => panic!(
