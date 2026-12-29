@@ -92,6 +92,7 @@ engine's approximated hit counts.
 - **Knock Off does not remove the item when the user faints to Rough Skin or Iron Barbs.**
 - **Ice Face and Disguise stay intact when the move fails or is blocked by Protect.**
 - **Ogerpon changes forme and gets Embody Aspect's boost when it Terastallizes.**
+- **Falling asleep ends Outrage and similar moves** without confusing the user.
 
 ## Existing tests that were changed
 

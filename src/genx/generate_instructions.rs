@@ -4379,6 +4379,43 @@ fn add_end_of_turn_instructions(
         let side = state.get_side(side_ref);
         if side
             .volatile_statuses
+            .contains(&PokemonVolatileStatus::LOCKEDMOVE)
+            && side.get_active_immutable().status == PokemonStatus::SLEEP
+        {
+            let duration = side.volatile_status_durations.lockedmove;
+            if duration != 0 {
+                incoming_instructions.instruction_list.push(
+                    Instruction::ChangeVolatileStatusDuration(
+                        ChangeVolatileStatusDurationInstruction {
+                            side_ref: *side_ref,
+                            volatile_status: PokemonVolatileStatus::LOCKEDMOVE,
+                            amount: -1 * duration,
+                        },
+                    ),
+                );
+                side.volatile_status_durations.lockedmove = 0;
+            }
+            side.volatile_statuses
+                .remove(&PokemonVolatileStatus::LOCKEDMOVE);
+            incoming_instructions
+                .instruction_list
+                .push(Instruction::RemoveVolatileStatus(
+                    RemoveVolatileStatusInstruction {
+                        side_ref: *side_ref,
+                        volatile_status: PokemonVolatileStatus::LOCKEDMOVE,
+                    },
+                ));
+            if !is_choice_item(side.get_active_immutable().item) {
+                state.re_enable_disabled_moves(
+                    side_ref,
+                    &mut incoming_instructions.instruction_list,
+                );
+            }
+        }
+
+        let side = state.get_side(side_ref);
+        if side
+            .volatile_statuses
             .contains(&PokemonVolatileStatus::PERISH1)
         {
             let active_pkmn = side.get_active();
