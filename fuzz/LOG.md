@@ -202,6 +202,7 @@ engine's approximated hit counts.
 - **Truant ends when its Pokemon would have moved, not while the opponent is still choosing a replacement** after Parting Shot or U-turn.
 - **Destiny Bond ends if its user is stopped by sleep, freeze, paralysis, confusion or flinching.**
 - **The power of Eruption, Water Spout and Dragon Energy is rounded down**, with a minimum of 1.
+- **Earth Eater does not absorb Spikes.**
 
 ## Existing tests that were changed
 

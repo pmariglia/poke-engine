@@ -2801,7 +2801,9 @@ pub fn ability_modify_attack_against(
             }
         }
         Abilities::EARTHEATER => {
-            if attacker_choice.move_type == PokemonType::GROUND {
+            if attacker_choice.move_type == PokemonType::GROUND
+                && attacker_choice.side_condition.is_none()
+            {
                 attacker_choice.remove_all_effects();
                 attacker_choice.base_power = 0.0;
                 attacker_choice.heal = Some(Heal {
