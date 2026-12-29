@@ -870,6 +870,25 @@ fn generate_instructions_from_side_conditions(
     }
 }
 
+fn ability_blocks_volatile_status(
+    ability: Abilities,
+    volatile_status: PokemonVolatileStatus,
+) -> bool {
+    match ability {
+        Abilities::INNERFOCUS => volatile_status == PokemonVolatileStatus::FLINCH,
+        Abilities::AROMAVEIL => matches!(
+            volatile_status,
+            PokemonVolatileStatus::TAUNT
+                | PokemonVolatileStatus::TORMENT
+                | PokemonVolatileStatus::ENCORE
+                | PokemonVolatileStatus::DISABLE
+                | PokemonVolatileStatus::HEALBLOCK
+                | PokemonVolatileStatus::ATTRACT
+        ),
+        _ => false,
+    }
+}
+
 fn get_instructions_from_volatile_statuses(
     state: &mut State,
     attacker_choice: &Choice,
@@ -898,18 +917,17 @@ fn get_instructions_from_volatile_statuses(
     {
         return;
     }
-    if volatile_status.volatile_status == PokemonVolatileStatus::FLINCH
-        && state
-            .get_side_immutable(&target_side)
-            .get_active_immutable()
-            .ability
-            == Abilities::INNERFOCUS
+    let target_ability = state
+        .get_side_immutable(&target_side)
+        .get_active_immutable()
+        .ability;
+    if ability_blocks_volatile_status(target_ability, volatile_status.volatile_status)
         && !ignores_target_ability(
             state
                 .get_side_immutable(attacking_side_reference)
                 .get_active_immutable(),
             attacker_choice,
-            &Abilities::INNERFOCUS,
+            &target_ability,
         )
     {
         return;

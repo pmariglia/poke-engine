@@ -778,12 +778,6 @@ impl Pokemon {
             #[cfg(not(any(feature = "gen4", feature = "gen5")))]
             PokemonVolatileStatus::TAUNT if self.ability == Abilities::OBLIVIOUS => false,
             PokemonVolatileStatus::ATTRACT if self.ability == Abilities::OBLIVIOUS => false,
-            PokemonVolatileStatus::TAUNT
-            | PokemonVolatileStatus::TORMENT
-            | PokemonVolatileStatus::ENCORE
-            | PokemonVolatileStatus::DISABLE
-            | PokemonVolatileStatus::HEALBLOCK
-            | PokemonVolatileStatus::ATTRACT => self.ability != Abilities::AROMAVEIL,
             _ => true,
         }
     }

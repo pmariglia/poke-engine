@@ -23332,6 +23332,32 @@ fn test_focuspunch_uses_no_pp_and_does_not_lock_when_focus_is_lost() {
     assert_eq!(100, state.side_two.get_active().hp);
 }
 
+#[cfg(not(any(feature = "gen4", feature = "gen5")))]
+#[test]
+fn test_moldbreaker_taunts_through_aromaveil() {
+    for (ability, is_taunted) in [(Abilities::MOLDBREAKER, true), (Abilities::NONE, false)] {
+        let mut state = State::default();
+        state.side_one.get_active().ability = ability;
+        state.side_two.get_active().ability = Abilities::AROMAVEIL;
+
+        let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+            &mut state,
+            Choices::TAUNT,
+            Choices::TACKLE,
+        );
+
+        assert_eq!(1, vec_of_instructions.len());
+        state.apply_instructions(&vec_of_instructions[0].instruction_list);
+        assert_eq!(
+            is_taunted,
+            state
+                .side_two
+                .volatile_statuses
+                .contains(&PokemonVolatileStatus::TAUNT)
+        );
+    }
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();
