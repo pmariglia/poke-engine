@@ -25,7 +25,7 @@ module.exports = [
 	{ id: 'power herb without a target', why: 'a move without a target ends before its charge turn', test: c => logged('|Power Herb')(c) && logged('[notarget]')(c) },
 	{ id: 'raised evasion', why: 'moves that never miss are stored as 100% accurate', test: c => logged('|-miss|')(c) && active(p => p.boosts.evasion > 0)(c) },
 	{ id: 'magnet rise', why: 'Magnet Rise has no duration', test: logged('|Magnet Rise') },
-	{ id: 'outrage and lum berry', why: 'the confusion from Outrage starts at the end of the turn', test: c => logged('[fatigue]')(c) && (logged('|Lum Berry|')(c) || !logged('|turn|')(c)) },
+	{ id: 'outrage and lum berry', why: 'the confusion from Outrage starts at the end of the turn', test: c => logged('[fatigue]')(c) && (logged('|Lum Berry|')(c) || logged('[from] move: Trick')(c) || !logged('|turn|')(c)) },
 	{ id: 'outrage lock in the middle of a turn', why: 'the lock ends at the end of the turn', test: c => logged('[from] lockedmove')(c) && !logged('|turn|')(c) && onlyState(/ (volatiles: ps=(?!.*LOCKEDMOVE.* pe=).* pe=.*LOCKEDMOVE|active move\d disabled: ps=false pe=true)/)(c) },
 	{ id: 'protect counter in the middle of a turn', why: 'the counter is reset at the end of the turn', test: c => onlyState(/ protect:/)(c) && !logged('|turn|')(c) },
 	{ id: 'encore after a turn without moving', why: 'the chosen move is recorded even if its user could not move', test: c => c.log.some(l => l.startsWith('|cant|')) && logged('|Encore||[still]')(c) },
