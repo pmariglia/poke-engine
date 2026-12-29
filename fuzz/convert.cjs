@@ -103,7 +103,7 @@ function convertSide(battle, side, order) {
 		if (id === 'mustrecharge' && willRecharge) continue;
 		if (id === 'trapped' && volatiles.noretreat) continue;
 		if (id === 'truant' && volatiles.mustrecharge) continue;
-		if (id === 'partiallytrapped' && !volatiles.partiallytrapped.source.isActive) continue;
+		if (id === 'partiallytrapped' && side.foe.active[0] !== volatiles.partiallytrapped.source) continue;
 		if (VOLATILES.has(id)) names.push(id.toUpperCase());
 		else if (!DERIVED.has(id)) skip(`volatile ${id}`);
 	}

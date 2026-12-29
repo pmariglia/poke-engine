@@ -38,6 +38,7 @@ engine's approximated hit counts.
 - **Whether an empty move slot is disabled is not compared.** A Choice item disables the empty slots of a Ditto that did not transform.
 - **Shell Side Arm ties and Seed Sower after Future Sight are omitted.** See Unresolved.
 - **Hazard order, berries after Unnerve leaves, and Soul-Heart at -5 are omitted.** See Unresolved. The damage check also uses the real effectiveness of Freeze-Dry against Water.
+- **A Pokemon stays trapped until the fainted trapper is replaced or the turn ends**, as in the engine. The converter removed Whirlpool and similar as soon as the trapper fainted.
 
 ## Result
 
