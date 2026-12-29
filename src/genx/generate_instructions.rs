@@ -3683,11 +3683,10 @@ fn generate_instructions_from_move_with_applied_prefix(
         && choice.move_id != Choices::FUTURESIGHT
         && !starts_charging(state, choice, &attacking_side)
     {
-        #[cfg(any(feature = "gen9", feature = "champions"))]
-        use_up_charge(state, choice, &attacking_side, &mut incoming_instructions);
         #[cfg(not(feature = "gen4"))]
         explode_without_target(state, choice, &attacking_side, &mut incoming_instructions);
         let applied_len = incoming_instructions.instruction_list.len();
+        end_move_volatiles_when_aborted(state, &attacking_side, choice, &mut incoming_instructions);
         start_truant(state, &attacking_side, choice, &mut incoming_instructions);
         end_interrupted_locked_move(state, &attacking_side, &mut incoming_instructions);
         for instruction in incoming_instructions.instruction_list[applied_len..].iter() {

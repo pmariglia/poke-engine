@@ -296,6 +296,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Water Absorb, Dry Skin and similar abilities activate once when they absorb a multi-hit move.**
 - **Toxic Spikes do not poison Steel types, and Poison types remove them, when the opponent has Corrosion.**
 - **A move forced by Encore has the priority of the move that was chosen**, so Psychic Terrain does not block an encored Jet Punch.
+- **Destiny Bond ends when its user attacks after the target has fainted.**
 
 ## Existing tests that were changed
 

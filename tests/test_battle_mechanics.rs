@@ -23514,6 +23514,35 @@ fn test_encored_priority_move_keeps_the_priority_of_the_chosen_move() {
 }
 
 #[test]
+fn test_destinybond_ends_when_its_user_attacks_without_a_target() {
+    let mut state = State::default();
+    state
+        .side_one
+        .volatile_statuses
+        .insert(PokemonVolatileStatus::DESTINYBOND);
+    state.side_two.side_conditions.stealth_rock = 1;
+    state.side_two.pokemon[PokemonIndex::P1].hp = 1;
+    state
+        .side_one
+        .get_active()
+        .replace_move(PokemonMoveIndex::M0, Choices::TACKLE);
+
+    let vec_of_instructions = generate_instructions_with_state_assertion(
+        &mut state,
+        &MoveChoice::Move(PokemonMoveIndex::M0),
+        &MoveChoice::Switch(PokemonIndex::P1),
+    );
+
+    assert_eq!(1, vec_of_instructions.len());
+    state.apply_instructions(&vec_of_instructions[0].instruction_list);
+    assert_eq!(0, state.side_two.get_active().hp);
+    assert!(!state
+        .side_one
+        .volatile_statuses
+        .contains(&PokemonVolatileStatus::DESTINYBOND));
+}
+
+#[test]
 fn test_technician() {
     let mut state = State::default();
     state.side_one.get_active().ability = Abilities::TECHNICIAN;
