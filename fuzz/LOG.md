@@ -280,6 +280,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Motor Drive, Volt Absorb, Magic Bounce and similar abilities activate on a Prankster move even if their Pokemon is a Dark type.**
 - **Mold Breaker and similar abilities ignore Sticky Hold** when Knock Off, Thief, Trick or Bug Bite removes the item.
 - **A draining move does not heal its user if Destiny Bond made it faint.**
+- **Good as Gold does not block Court Change, Perish Song, Chilly Reception or Burning Bulwark**, because they do not target the Pokemon.
 
 ## Existing tests that were changed
 

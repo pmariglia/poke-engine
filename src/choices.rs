@@ -2153,6 +2153,7 @@ pub static MOVES: LazyLock<HashMap<Choices, Choice>> = LazyLock::new(|| {
         Choices::BURNINGBULWARK,
         Choice {
             move_id: Choices::BURNINGBULWARK,
+            target: MoveTarget::User,
             category: MoveCategory::Status,
             move_type: PokemonType::FIRE,
             priority: 4,
@@ -2461,6 +2462,7 @@ pub static MOVES: LazyLock<HashMap<Choices, Choice>> = LazyLock::new(|| {
         Choices::CHILLYRECEPTION,
         Choice {
             move_id: Choices::CHILLYRECEPTION,
+            target: MoveTarget::User,
             move_type: PokemonType::ICE,
             flags: Flags {
                 pivot: true,
@@ -3060,6 +3062,7 @@ pub static MOVES: LazyLock<HashMap<Choices, Choice>> = LazyLock::new(|| {
         Choices::COURTCHANGE,
         Choice {
             move_id: Choices::COURTCHANGE,
+            target: MoveTarget::User,
             move_type: PokemonType::NORMAL,
             flags: Flags {
                 ..Default::default()
@@ -11911,6 +11914,7 @@ pub static MOVES: LazyLock<HashMap<Choices, Choice>> = LazyLock::new(|| {
         Choices::PERISHSONG,
         Choice {
             move_id: Choices::PERISHSONG,
+            target: MoveTarget::User,
             move_type: PokemonType::NORMAL,
             flags: Flags {
                 sound: true,

@@ -22811,6 +22811,52 @@ fn test_drain_does_not_heal_a_user_that_fainted_from_destinybond() {
 }
 
 #[test]
+fn test_moves_without_a_target_are_not_blocked_by_goodasgold() {
+    for choice in [
+        Choices::BURNINGBULWARK,
+        Choices::CHILLYRECEPTION,
+        Choices::COURTCHANGE,
+        Choices::PERISHSONG,
+    ] {
+        let [blocked, expected] = [Abilities::GOODASGOLD, Abilities::NONE].map(|ability| {
+            let mut state = State::default();
+            state.side_one.side_conditions.spikes = 1;
+            state.side_two.get_active().ability = ability;
+            set_moves_on_pkmn_and_call_generate_instructions(&mut state, choice, Choices::SPLASH)
+        });
+        assert!(!expected[0].instruction_list.is_empty());
+        assert_eq!(expected, blocked);
+    }
+}
+
+#[test]
+fn test_courtchange_uses_two_pp_against_pressure() {
+    let mut state = State::default();
+    state.side_two.get_active().ability = Abilities::PRESSURE;
+    state
+        .side_one
+        .get_active()
+        .replace_move(PokemonMoveIndex::M0, Choices::COURTCHANGE);
+    state.side_one.get_active().moves.m0.pp = 5;
+
+    let vec_of_instructions = generate_instructions_with_state_assertion(
+        &mut state,
+        &MoveChoice::Move(PokemonMoveIndex::M0),
+        &MoveChoice::None,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![Instruction::DecrementPP(DecrementPPInstruction {
+            side_ref: SideReference::SideOne,
+            move_index: PokemonMoveIndex::M0,
+            amount: 2,
+        })],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[test]
 fn test_technician() {
     let mut state = State::default();
     state.side_one.get_active().ability = Abilities::TECHNICIAN;

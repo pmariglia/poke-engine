@@ -3543,6 +3543,9 @@ fn generate_instructions_from_move_with_applied_prefix(
                 || matches!(
                     choice.move_id,
                     Choices::HAZE
+                        | Choices::CHILLYRECEPTION
+                        | Choices::COURTCHANGE
+                        | Choices::PERISHSONG
                         | Choices::SUNNYDAY
                         | Choices::RAINDANCE
                         | Choices::SANDSTORM
