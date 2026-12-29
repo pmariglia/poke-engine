@@ -20541,6 +20541,20 @@ impl Choices {
             Choices::PSYSHOCK | Choices::PSYSTRIKE | Choices::SECRETSWORD
         )
     }
+    pub fn has_effect_after_hit(&self) -> bool {
+        self.breaks_screens()
+            || matches!(
+                self,
+                Choices::KNOCKOFF
+                    | Choices::THIEF
+                    | Choices::BUGBITE
+                    | Choices::PLUCK
+                    | Choices::DOUBLESHOCK
+                    | Choices::BURNUP
+                    | Choices::ICESPINNER
+                    | Choices::GLAIVERUSH
+            )
+    }
     pub fn breaks_screens(&self) -> bool {
         matches!(
             self,

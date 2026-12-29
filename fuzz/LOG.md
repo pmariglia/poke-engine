@@ -309,6 +309,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Mirror Armor reflects the stat drops from Gulp Missile and Cotton Down**, and the attacker's own Substitute does not block them.
 - **Unnerve prevents Lum Berry and Chesto Berry from curing a status right when it is inflicted.**
 - **A traced Intimidate activates once when both sides replace a fainted Pokemon.**
+- **Double Shock, Burn Up, Thief, Bug Bite, Ice Spinner and Glaive Rush have their effect when they break Disguise or Ice Face.**
 
 ## Existing tests that were changed
 

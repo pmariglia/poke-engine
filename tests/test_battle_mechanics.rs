@@ -23896,6 +23896,73 @@ fn test_trace_activates_when_a_traceable_pokemon_is_dragged_in() {
     }
 }
 
+#[cfg(feature = "gen9")]
+#[test]
+fn test_moves_have_their_effect_when_they_break_disguise() {
+    for move_id in [
+        Choices::DOUBLESHOCK,
+        Choices::BURNUP,
+        Choices::THIEF,
+        Choices::ICESPINNER,
+        Choices::GLAIVERUSH,
+    ] {
+        let mut state = State::default();
+        state.side_one.get_active().types = (PokemonType::ELECTRIC, PokemonType::FIRE);
+        state.side_two.get_active().id = PokemonName::MIMIKYU;
+        state.side_two.get_active().ability = Abilities::DISGUISE;
+        state.side_two.get_active().item = Items::LEFTOVERS;
+        state.terrain.terrain_type = Terrain::GRASSYTERRAIN;
+        state.terrain.turns_remaining = 3;
+
+        let vec_of_instructions =
+            set_moves_on_pkmn_and_call_generate_instructions(&mut state, move_id, Choices::SPLASH);
+
+        assert_eq!(1, vec_of_instructions.len());
+        state.apply_instructions(&vec_of_instructions[0].instruction_list);
+        assert_eq!(PokemonName::MIMIKYUBUSTED, state.side_two.get_active().id);
+        let types = state.side_one.get_active().types;
+        assert!(match move_id {
+            Choices::DOUBLESHOCK => types == (PokemonType::TYPELESS, PokemonType::FIRE),
+            Choices::BURNUP => types == (PokemonType::ELECTRIC, PokemonType::TYPELESS),
+            Choices::THIEF => state.side_one.get_active().item == Items::LEFTOVERS,
+            Choices::ICESPINNER => state.terrain.terrain_type == Terrain::NONE,
+            _ => state
+                .side_one
+                .volatile_statuses
+                .contains(&PokemonVolatileStatus::GLAIVERUSH),
+        });
+    }
+}
+
+#[cfg(feature = "gen9")]
+#[test]
+fn test_moves_without_a_target_have_no_effect_after_the_hit() {
+    for move_id in [
+        Choices::DOUBLESHOCK,
+        Choices::ICESPINNER,
+        Choices::GLAIVERUSH,
+    ] {
+        let mut state = State::default();
+        state.side_one.get_active().types.0 = PokemonType::ELECTRIC;
+        state.side_two.get_active().speed = 200;
+        state.terrain.terrain_type = Terrain::GRASSYTERRAIN;
+        state.terrain.turns_remaining = 3;
+
+        let vec_of_instructions =
+            set_moves_on_pkmn_and_call_generate_instructions(&mut state, move_id, Choices::MEMENTO);
+
+        assert_eq!(1, vec_of_instructions.len());
+        state.apply_instructions(&vec_of_instructions[0].instruction_list);
+        assert_eq!(0, state.side_two.get_active().hp);
+        assert_eq!(PokemonType::ELECTRIC, state.side_one.get_active().types.0);
+        assert_eq!(Terrain::GRASSYTERRAIN, state.terrain.terrain_type);
+        assert!(!state
+            .side_one
+            .volatile_statuses
+            .contains(&PokemonVolatileStatus::GLAIVERUSH));
+    }
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();
