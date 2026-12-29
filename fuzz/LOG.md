@@ -205,6 +205,7 @@ engine's approximated hit counts.
 - **Earth Eater does not absorb Spikes.**
 - **Bug Bite and Pluck eat the target's berry**, and the user gets its effect. Status, healing and stat berries are covered.
 - **Hyperspace Hole and Hyperspace Fury go through Substitute.**
+- **Truant makes a Pokemon loaf after a move whose target had already fainted.**
 
 ## Existing tests that were changed
 

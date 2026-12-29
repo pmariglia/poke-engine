@@ -3450,6 +3450,7 @@ fn generate_instructions_from_move_with_applied_prefix(
             == 0
     {
         let applied_len = incoming_instructions.instruction_list.len();
+        start_truant(state, &attacking_side, choice, &mut incoming_instructions);
         end_interrupted_locked_move(state, &attacking_side, &mut incoming_instructions);
         for instruction in incoming_instructions.instruction_list[applied_len..].iter() {
             state.apply_one_instruction(instruction);
