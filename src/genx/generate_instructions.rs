@@ -38,6 +38,8 @@ use crate::instruction::{
 use crate::pokemon::PokemonName;
 
 use super::damage_calc::calculate_futuresight_damage;
+#[cfg(feature = "fuzz")]
+use super::damage_calc::move_type_effectiveness;
 #[cfg(feature = "terastallization")]
 use super::damage_calc::terrain_modifier;
 use super::damage_calc::{calculate_damage, type_effectiveness_modifier, DamageRolls};
@@ -4030,11 +4032,9 @@ fn generate_instructions_from_move_with_applied_prefix(
     #[cfg(feature = "fuzz")]
     let hit_count = match damage {
         Some(calculated) if fixed_damage.is_none() => {
-            let effectiveness = type_effectiveness_modifier(
+            let effectiveness = move_type_effectiveness(
                 &choice.move_type,
-                state
-                    .get_side_immutable(&attacking_side.get_other_side())
-                    .get_active_immutable(),
+                state.get_side_immutable(&attacking_side.get_other_side()),
             );
             fuzz_hooks::hit_count(attacking_side, choice.move_id, calculated, effectiveness)
                 .unwrap_or(hit_count)
