@@ -42,6 +42,7 @@ engine's approximated hit counts.
 - **PP is no longer spent when the Pokemon is asleep, frozen, fully paralyzed or hits itself in confusion**, and a move called by Sleep Talk does not lose PP.
 - **Double switches resolve in speed order** (reversed by Trick Room) instead of side one always going first. When both sides replace a fainted Pokemon, both enter before hazards and abilities run.
 - **Losing or swapping a Choice item (Knock Off, Trick, Switcheroo) re-enables the locked moves.** They used to stay disabled until switching.
+- **Moves disabled by Outrage and similar are re-enabled when the lock ends**, unless a Choice item keeps them locked.
 
 ## Existing tests that were changed
 
@@ -56,6 +57,7 @@ engine's approximated hit counts.
 - `test_defog_clears_terrain`, `test_defog_clears_terrain_and_side_conditions`, `test_defog_does_not_change_terrain_if_terrain_is_none`: Defog now lowers evasion first.
 - Four `test_*sleeptalk*` tests: a non-Ghost Curse no longer applies the CURSE volatile.
 - `test_slowstart_activates_on_switch_in`: starts at 5 and does not tick on the turn of switching in.
+- `test_outrage_fatigue_causing_confusion`: moves are re-enabled when the lock ends.
 
 ## Reverted for slowdown
 

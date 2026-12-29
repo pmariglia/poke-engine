@@ -29,8 +29,9 @@ use crate::instruction::{DecrementPPInstruction, SetLastUsedMoveInstruction};
 use super::damage_calc::calculate_futuresight_damage;
 use super::damage_calc::{calculate_damage, type_effectiveness_modifier, DamageRolls};
 use super::items::{
-    berry_end_of_turn, item_before_move, item_end_of_turn, item_modify_attack_against,
-    item_modify_attack_being_used, item_on_residual_heal, item_on_switch_in, Items,
+    berry_end_of_turn, is_choice_item, item_before_move, item_end_of_turn,
+    item_modify_attack_against, item_modify_attack_being_used, item_on_residual_heal,
+    item_on_switch_in, Items,
 };
 use super::state::{MoveChoice, PokemonVolatileStatus, Terrain, Weather};
 use crate::choices::{Choice, MoveCategory};
@@ -3928,6 +3929,12 @@ fn add_end_of_turn_instructions(
                     side.volatile_statuses
                         .insert(PokemonVolatileStatus::CONFUSION);
                 }
+                if !is_choice_item(side.get_active_immutable().item) {
+                    state.re_enable_disabled_moves(
+                        side_ref,
+                        &mut incoming_instructions.instruction_list,
+                    );
+                }
             } else {
                 side.volatile_status_durations.lockedmove += 1;
                 incoming_instructions.instruction_list.push(
@@ -3942,6 +3949,7 @@ fn add_end_of_turn_instructions(
             }
         }
 
+        let side = state.get_side(side_ref);
         if side
             .volatile_statuses
             .contains(&PokemonVolatileStatus::YAWN)
