@@ -1973,6 +1973,27 @@ fn end_interrupted_locked_move(
     }
 }
 
+fn take_crash_damage(
+    state: &mut State,
+    crash_fraction: f32,
+    attacking_side_ref: &SideReference,
+    instructions: &mut StateInstructions,
+) {
+    let attacker = state.get_side(attacking_side_ref).get_active();
+    let damage_amount = cmp::min((attacker.maxhp as f32 * crash_fraction) as i16, attacker.hp);
+    attacker.hp -= damage_amount;
+    let fainted = damage_amount > 0 && attacker.hp == 0;
+    instructions
+        .instruction_list
+        .push(Instruction::Damage(DamageInstruction {
+            side_ref: *attacking_side_ref,
+            damage_amount,
+        }));
+    if fainted {
+        soulheart_after_indirect_faint(state, attacking_side_ref, instructions);
+    }
+}
+
 fn check_move_hit_or_miss(
     state: &mut State,
     choice: &Choice,
@@ -2023,17 +2044,22 @@ fn check_move_hit_or_miss(
         let mut move_missed_instruction = incoming_instructions.clone();
         move_missed_instruction.update_percentage(1.0 - percent_hit);
         if let Some(crash_fraction) = choice.crash {
-            let crash_amount = (attacking_pokemon.maxhp as f32 * crash_fraction) as i16;
-            let crash_instruction = Instruction::Damage(DamageInstruction {
-                side_ref: *attacking_side_ref,
-                damage_amount: cmp::min(crash_amount, attacking_pokemon.hp),
-            });
-
-            move_missed_instruction
-                .instruction_list
-                .push(crash_instruction);
+            take_crash_damage(
+                state,
+                crash_fraction,
+                attacking_side_ref,
+                &mut move_missed_instruction,
+            );
+            for instruction in move_missed_instruction.instruction_list[applied_len..]
+                .iter()
+                .rev()
+            {
+                state.reverse_one_instruction(instruction);
+            }
         }
 
+        let attacking_side = state.get_side_immutable(attacking_side_ref);
+        let attacking_pokemon = attacking_side.get_active_immutable();
         if Items::BLUNDERPOLICY == attacking_pokemon.item {
             let boost_amount = get_boost_amount(attacking_side, &PokemonBoostableStat::Speed, 2);
             move_missed_instruction
@@ -3873,17 +3899,16 @@ fn generate_instructions_from_move_with_applied_prefix(
         #[cfg(any(feature = "gen9", feature = "champions"))]
         use_up_charge(state, choice, &attacking_side, &mut incoming_instructions);
         if let Some(crash_fraction) = choice.crash {
-            let attacker = state.get_side(&attacking_side).get_active();
+            let attacker = state
+                .get_side_immutable(&attacking_side)
+                .get_active_immutable();
             if attacker.ability != Abilities::MAGICGUARD {
-                let damage_amount =
-                    cmp::min((attacker.maxhp as f32 * crash_fraction) as i16, attacker.hp);
-                attacker.hp -= damage_amount;
-                incoming_instructions
-                    .instruction_list
-                    .push(Instruction::Damage(DamageInstruction {
-                        side_ref: attacking_side,
-                        damage_amount,
-                    }));
+                take_crash_damage(
+                    state,
+                    crash_fraction,
+                    &attacking_side,
+                    &mut incoming_instructions,
+                );
             }
         }
         final_instructions.push_and_unwind(state, incoming_instructions);
@@ -6537,16 +6562,7 @@ fn run_move(
             state.apply_one_instruction(instruction);
         }
         if let Some(crash_fraction) = choice.crash {
-            let attacker = state.get_side(&attacking_side).get_active();
-            let damage_amount =
-                cmp::min((attacker.maxhp as f32 * crash_fraction) as i16, attacker.hp);
-            attacker.hp -= damage_amount;
-            instructions
-                .instruction_list
-                .push(Instruction::Damage(DamageInstruction {
-                    side_ref: attacking_side,
-                    damage_amount,
-                }));
+            take_crash_damage(state, crash_fraction, &attacking_side, &mut instructions);
         }
     }
 

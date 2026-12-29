@@ -24096,6 +24096,29 @@ fn test_curse_called_by_sleeptalk_uses_one_pp_against_pressure() {
     }
 }
 
+#[cfg(any(feature = "gen7", feature = "gen8", feature = "gen9"))]
+#[test]
+fn test_soulheart_activates_when_the_attacker_faints_to_crash_damage() {
+    for (move_id, defender_type, defender_move) in [
+        (Choices::SUPERCELLSLAM, PokemonType::GROUND, Choices::SPLASH),
+        (Choices::HIGHJUMPKICK, PokemonType::GHOST, Choices::SPLASH),
+        (Choices::HIGHJUMPKICK, PokemonType::NORMAL, Choices::PROTECT),
+    ] {
+        let mut state = State::default();
+        state.side_one.get_active().hp = 10;
+        state.side_two.get_active().ability = Abilities::SOULHEART;
+        state.side_two.get_active().types.0 = defender_type;
+
+        let vec_of_instructions =
+            set_moves_on_pkmn_and_call_generate_instructions(&mut state, move_id, defender_move);
+
+        assert_eq!(1, vec_of_instructions.len());
+        state.apply_instructions(&vec_of_instructions[0].instruction_list);
+        assert_eq!(0, state.side_one.get_active().hp);
+        assert_eq!(1, state.side_two.special_attack_boost);
+    }
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();

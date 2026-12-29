@@ -314,6 +314,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Counter, Mirror Coat, Metal Burst and Comeuppance only break Disguise or Ice Face if they have damage to return**, and then do no further damage.
 - **Freeze-Dry counts as super effective against Water for Solid Rock, Filter, Expert Belt, Weakness Policy and similar effects.**
 - **Sleep Talk uses one PP against Pressure when it calls Curse** and its user is not a Ghost type.
+- **Soul-Heart activates when the attacker faints to crash damage**, such as from High Jump Kick.
 
 ## Existing tests that were changed
 
