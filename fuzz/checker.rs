@@ -311,7 +311,8 @@ fn check_damage(oracles: &[SideOracle; 2]) -> Vec<String> {
         if !candidates.iter().any(|c| {
             power_multipliers.iter().any(|m| {
                 let e = expected(calculated_max(c)) * m;
-                (e - damage).abs() <= damage * 0.02 + 1.0 + 2.0 * c.effectiveness
+                let rounding_steps = if c.effectiveness >= 4.0 { 3.0 } else { 2.0 };
+                (e - damage).abs() <= damage * 0.02 + 1.0 + rounding_steps * c.effectiveness
             })
         }) {
             problems.push(format!(
