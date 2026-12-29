@@ -2761,6 +2761,20 @@ fn generate_instructions_from_existing_status_conditions(
                         let mut do_nothing_instructions = incoming_instructions.clone();
                         if attacker_choice.move_id == Choices::SLEEPTALK {
                             do_nothing_percentage = chance_to_wake;
+                            let sleep_talk_pp = state
+                                .get_side_immutable(attacking_side_ref)
+                                .get_active_immutable()
+                                .moves[&attacker_choice.move_index]
+                                .pp;
+                            if sleep_talk_pp < 10 {
+                                do_nothing_instructions.instruction_list.push(
+                                    Instruction::DecrementPP(DecrementPPInstruction {
+                                        side_ref: *attacking_side_ref,
+                                        move_index: attacker_choice.move_index,
+                                        amount: 1,
+                                    }),
+                                );
+                            }
                             do_nothing_instructions.instruction_list.push(
                                 Instruction::ChangeStatus(ChangeStatusInstruction {
                                     side_ref: *attacking_side_ref,

@@ -31392,3 +31392,79 @@ fn test_trick_between_two_choice_scarves_unlocks_both() {
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[cfg(not(any(feature = "gen4", feature = "gen5", feature = "champions")))]
+#[test]
+fn test_sleeptalk_uses_pp_when_waking_up() {
+    let mut state = State::default();
+    for index in [
+        PokemonMoveIndex::M1,
+        PokemonMoveIndex::M2,
+        PokemonMoveIndex::M3,
+    ] {
+        state
+            .side_one
+            .get_active()
+            .replace_move(index, Choices::NONE);
+    }
+    state
+        .side_one
+        .get_active()
+        .replace_move(PokemonMoveIndex::M1, Choices::SWORDSDANCE);
+    state.side_one.get_active().status = PokemonStatus::SLEEP;
+    state.side_one.get_active().sleep_turns = 1;
+    state.side_one.get_active().moves[&PokemonMoveIndex::M0].pp = 5;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SLEEPTALK,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![
+        StateInstructions {
+            percentage: 33.333336,
+            instruction_list: vec![
+                Instruction::DecrementPP(DecrementPPInstruction {
+                    side_ref: SideReference::SideOne,
+                    move_index: PokemonMoveIndex::M0,
+                    amount: 1,
+                }),
+                Instruction::ChangeStatus(ChangeStatusInstruction {
+                    side_ref: SideReference::SideOne,
+                    pokemon_index: PokemonIndex::P0,
+                    old_status: PokemonStatus::SLEEP,
+                    new_status: PokemonStatus::NONE,
+                }),
+                Instruction::SetSleepTurns(SetSleepTurnsInstruction {
+                    side_ref: SideReference::SideOne,
+                    pokemon_index: PokemonIndex::P0,
+                    new_turns: 0,
+                    previous_turns: 1,
+                }),
+            ],
+        },
+        StateInstructions {
+            percentage: 66.666664,
+            instruction_list: vec![
+                Instruction::SetSleepTurns(SetSleepTurnsInstruction {
+                    side_ref: SideReference::SideOne,
+                    pokemon_index: PokemonIndex::P0,
+                    new_turns: 2,
+                    previous_turns: 1,
+                }),
+                Instruction::DecrementPP(DecrementPPInstruction {
+                    side_ref: SideReference::SideOne,
+                    move_index: PokemonMoveIndex::M0,
+                    amount: 1,
+                }),
+                Instruction::Boost(BoostInstruction {
+                    side_ref: SideReference::SideOne,
+                    stat: PokemonBoostableStat::Attack,
+                    amount: 2,
+                }),
+            ],
+        },
+    ];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
