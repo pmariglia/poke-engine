@@ -32478,3 +32478,45 @@ fn test_boosterenergy_picks_the_highest_stat_when_the_terrain_ends() {
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[cfg(any(feature = "gen9", feature = "champions"))]
+#[test]
+fn test_snowscape_restores_iceface() {
+    let mut state = State::default();
+    state.side_two.get_active().id = PokemonName::EISCUENOICE;
+    state.side_two.get_active().ability = Abilities::ICEFACE;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SNOWSCAPE,
+        Choices::SPLASH,
+    );
+
+    assert!(vec_of_instructions[0]
+        .instruction_list
+        .contains(&Instruction::FormeChange(FormeChangeInstruction {
+            side_ref: SideReference::SideTwo,
+            name_change: PokemonName::EISCUE as i16 - PokemonName::EISCUENOICE as i16,
+        })));
+}
+
+#[cfg(feature = "gen8")]
+#[test]
+fn test_hail_restores_iceface() {
+    let mut state = State::default();
+    state.side_two.get_active().id = PokemonName::EISCUENOICE;
+    state.side_two.get_active().ability = Abilities::ICEFACE;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::HAIL,
+        Choices::SPLASH,
+    );
+
+    assert!(vec_of_instructions[0]
+        .instruction_list
+        .contains(&Instruction::FormeChange(FormeChangeInstruction {
+            side_ref: SideReference::SideTwo,
+            name_change: PokemonName::EISCUE as i16 - PokemonName::EISCUENOICE as i16,
+        })));
+}

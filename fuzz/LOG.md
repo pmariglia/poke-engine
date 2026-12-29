@@ -216,6 +216,7 @@ engine's approximated hit counts.
 - **Weather Ball and Solar Beam ignore weather that Cloud Nine or Air Lock suppresses.**
 - **A Pokemon whose Choice item is stolen by Magician or Thief can use its other moves again.**
 - **Booster Energy raises the stat that is highest when the terrain or sun ends**, not the one raised before.
+- **Ice Face is restored when snow or hail starts while Eiscue is active**, not only when it switches in.
 
 ## Existing tests that were changed
 

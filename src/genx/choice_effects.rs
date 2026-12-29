@@ -1,4 +1,4 @@
-use super::abilities::{ignores_target_ability, Abilities};
+use super::abilities::{ignores_target_ability, restore_ice_face, Abilities};
 use super::damage_calc::move_type_effectiveness;
 use super::generate_instructions::{
     add_remove_status_instructions, apply_boost_from_opponent, apply_boost_instruction,
@@ -2076,6 +2076,7 @@ pub fn choice_special_effect(
                     }));
                 state.weather.weather_type = Weather::HAIL;
                 state.weather.turns_remaining = 5;
+                restore_ice_face(state, instructions);
             }
         }
         Choices::SNOWSCAPE | Choices::CHILLYRECEPTION => {
@@ -2092,6 +2093,7 @@ pub fn choice_special_effect(
                     }));
                 state.weather.weather_type = Weather::SNOW;
                 state.weather.turns_remaining = 5;
+                restore_ice_face(state, instructions);
             }
         }
         Choices::ELECTRICTERRAIN => {

@@ -1743,6 +1743,28 @@ fn can_be_traced(ability: Abilities) -> bool {
     )
 }
 
+pub fn restore_ice_face(state: &mut State, instructions: &mut StateInstructions) {
+    if !state.weather_is_active(&Weather::HAIL) && !state.weather_is_active(&Weather::SNOW) {
+        return;
+    }
+    for side_ref in [SideReference::SideOne, SideReference::SideTwo] {
+        let active_pkmn = state.get_side(&side_ref).get_active();
+        if active_pkmn.id == PokemonName::EISCUENOICE
+            && active_pkmn.ability == Abilities::ICEFACE
+            && active_pkmn.hp > 0
+        {
+            instructions
+                .instruction_list
+                .push(Instruction::FormeChange(FormeChangeInstruction {
+                    side_ref,
+                    name_change: PokemonName::EISCUE as i16 - active_pkmn.id as i16,
+                }));
+            active_pkmn.id = PokemonName::EISCUE;
+            active_pkmn.recalculate_stats(&side_ref, instructions);
+        }
+    }
+}
+
 pub fn protosynthesis_and_quarkdrive_after_field_change(
     state: &mut State,
     instructions: &mut StateInstructions,
@@ -2261,6 +2283,7 @@ pub fn ability_on_switch_in(
                     }));
                 state.weather.weather_type = weather_type;
                 state.weather.turns_remaining = WEATHER_ABILITY_TURNS;
+                restore_ice_face(state, instructions);
             }
         }
         Abilities::PSYCHICSURGE => {
