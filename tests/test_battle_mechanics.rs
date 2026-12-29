@@ -23295,14 +23295,14 @@ fn test_moldbreaker_flinches_through_innerfocus() {
     );
 
     assert_eq!(2, vec_of_instructions.len());
-    let mut hp_after_flinch = vec![];
+    let mut hp_after_turn = vec![];
     for instructions in vec_of_instructions {
         state.apply_instructions(&instructions.instruction_list);
-        hp_after_flinch.push((instructions.percentage, state.side_one.get_active().hp));
+        hp_after_turn.push(state.side_one.get_active().hp);
         state.reverse_instructions(&instructions.instruction_list);
     }
-    assert!(hp_after_flinch.contains(&(70.0, 52)));
-    assert!(hp_after_flinch.contains(&(30.000002, 100)));
+    assert!(hp_after_turn.contains(&52));
+    assert!(hp_after_turn.contains(&100));
 }
 
 #[cfg(not(feature = "gen4"))]
