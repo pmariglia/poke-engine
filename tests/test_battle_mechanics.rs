@@ -30508,3 +30508,49 @@ fn test_encore_fails_when_bounced_by_magicbounce() {
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[cfg(any(feature = "gen8", feature = "gen9"))]
+#[test]
+fn test_iceface_blocks_heavyslam() {
+    let mut state = State::default();
+    state.side_two.get_active().id = PokemonName::EISCUE;
+    state.side_two.get_active().ability = Abilities::ICEFACE;
+    state.side_two.get_active().item = Items::NONE;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::HEAVYSLAM,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::FormeChange(FormeChangeInstruction {
+                side_ref: SideReference::SideTwo,
+                name_change: 1,
+            }),
+            Instruction::ChangeAttack(ChangeStatInstruction {
+                side_ref: SideReference::SideTwo,
+                amount: 117,
+            }),
+            Instruction::ChangeDefense(ChangeStatInstruction {
+                side_ref: SideReference::SideTwo,
+                amount: 97,
+            }),
+            Instruction::ChangeSpecialAttack(ChangeStatInstruction {
+                side_ref: SideReference::SideTwo,
+                amount: 87,
+            }),
+            Instruction::ChangeSpecialDefense(ChangeStatInstruction {
+                side_ref: SideReference::SideTwo,
+                amount: 57,
+            }),
+            Instruction::ChangeSpeed(ChangeStatInstruction {
+                side_ref: SideReference::SideTwo,
+                amount: 216,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}

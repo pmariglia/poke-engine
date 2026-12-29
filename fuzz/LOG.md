@@ -162,6 +162,7 @@ engine's approximated hit counts.
 - **Dark types do not stop hazards from a Prankster user.**
 - **Curse from a Pokemon that is not a Ghost type uses 1 PP against Pressure.**
 - **A reflected Encore fails**, because the user's last move is Encore itself.
+- **Ice Face and Disguise block moves whose power depends on weight or speed**, such as Heavy Slam.
 
 ## Existing tests that were changed
 
