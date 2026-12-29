@@ -1064,6 +1064,7 @@ pub fn ability_after_damage_hit(
         }
         Abilities::AFTERMATH => {
             if damage_dealt > 0
+                && attacking_pkmn.ability != Abilities::DAMP
                 && defending_side.get_active_immutable().hp == 0
                 && choice.flags.contact
             {

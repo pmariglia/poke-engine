@@ -107,6 +107,7 @@ engine's approximated hit counts.
 - **Poison Puppeteer confuses a target that its user poisons.**
 - **Yawn does not put a second Pokemon to sleep.**
 - **Outrage and similar moves end early, without confusion, when they miss, are blocked, hit an immune target, or when the user is fully paralyzed, flinches or hits itself in confusion.**
+- **Damp prevents Aftermath's damage.**
 
 ## Existing tests that were changed
 
