@@ -23486,6 +23486,33 @@ fn test_toxic_spikes_ignore_corrosion() {
     }
 }
 
+#[cfg(not(any(feature = "gen4", feature = "gen5", feature = "gen6")))]
+#[test]
+fn test_encored_priority_move_keeps_the_priority_of_the_chosen_move() {
+    let mut state = State::default();
+    state.terrain.terrain_type = Terrain::PSYCHICTERRAIN;
+    state.terrain.turns_remaining = 5;
+    state
+        .side_one
+        .volatile_statuses
+        .insert(PokemonVolatileStatus::ENCORE);
+    state.side_one.last_used_move = LastUsedMove::Move(PokemonMoveIndex::M1);
+    state
+        .side_one
+        .get_active()
+        .replace_move(PokemonMoveIndex::M1, Choices::QUICKATTACK);
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::TACKLE,
+        Choices::SPLASH,
+    );
+
+    assert_eq!(1, vec_of_instructions.len());
+    state.apply_instructions(&vec_of_instructions[0].instruction_list);
+    assert!(state.side_two.get_active().hp < 100);
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();

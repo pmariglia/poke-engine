@@ -3493,11 +3493,13 @@ fn generate_instructions_from_move_with_applied_prefix(
             LastUsedMove::Move(last_used_move) => {
                 if choice.move_index != last_used_move {
                     let first_move = choice.first_move;
+                    let priority = choice.priority;
                     *choice = MOVES
                         .get(&side.get_active_immutable().moves[&last_used_move].id)
                         .unwrap()
                         .clone();
                     choice.first_move = first_move;
+                    choice.priority = priority;
                     choice.move_index = last_used_move;
                 }
             }

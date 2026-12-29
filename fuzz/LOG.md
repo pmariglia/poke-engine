@@ -295,6 +295,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Counter, Mirror Coat, Metal Burst and Comeuppance hit the Substitute of their target.**
 - **Water Absorb, Dry Skin and similar abilities activate once when they absorb a multi-hit move.**
 - **Toxic Spikes do not poison Steel types, and Poison types remove them, when the opponent has Corrosion.**
+- **A move forced by Encore has the priority of the move that was chosen**, so Psychic Terrain does not block an encored Jet Punch.
 
 ## Existing tests that were changed
 
