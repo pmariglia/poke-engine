@@ -1529,6 +1529,11 @@ fn get_instructions_from_secondaries(
         }
 
         incoming_instructions.update_percentage(secondary_percent_hit);
+        let goes_through_substitute = secondary.target == MoveTarget::Opponent
+            && state
+                .get_side(&side_reference.get_other_side())
+                .volatile_statuses
+                .remove_with_check(&PokemonVolatileStatus::SUBSTITUTE);
         match &secondary.effect {
             Effect::VolatileStatus(volatile_status) => {
                 get_instructions_from_volatile_statuses(
@@ -1596,6 +1601,12 @@ fn get_instructions_from_secondaries(
                     }));
                 target_pkmn.item = Items::NONE;
             }
+        }
+        if goes_through_substitute {
+            state
+                .get_side(&side_reference.get_other_side())
+                .volatile_statuses
+                .insert(PokemonVolatileStatus::SUBSTITUTE);
         }
     }
 

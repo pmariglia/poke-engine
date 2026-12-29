@@ -211,6 +211,7 @@ engine's approximated hit counts.
 - **Mold Breaker's secondary effects lower stats through Clear Body** and similar abilities.
 - **Clear Smog resets boosts before abilities such as Stamina activate**, and does nothing to a Pokemon behind a Substitute.
 - **Giga Impact and Hyper Beam make their user recharge after breaking Ice Face or Disguise.**
+- **A move that goes through Substitute also applies its secondary status**, for example Relic Song and Infiltrator moves.
 
 ## Existing tests that were changed
 
