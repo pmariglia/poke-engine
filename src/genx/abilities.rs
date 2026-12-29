@@ -617,6 +617,27 @@ pub fn ability_before_move(
         }
         _ => {}
     }
+    if choice.flags.recharge
+        && hits_target
+        && choice.base_power == 0.0
+        && matches!(
+            defending_pkmn.ability,
+            Abilities::ICEFACE | Abilities::DISGUISE
+        )
+    {
+        attacking_side
+            .volatile_statuses
+            .insert(PokemonVolatileStatus::MUSTRECHARGE);
+        instructions
+            .instruction_list
+            .push(Instruction::ApplyVolatileStatus(
+                ApplyVolatileStatusInstruction {
+                    side_ref: *side_ref,
+                    volatile_status: PokemonVolatileStatus::MUSTRECHARGE,
+                },
+            ));
+    }
+    let active_pkmn = attacking_side.get_active();
     match active_pkmn.ability {
         Abilities::GULPMISSILE => {
             if hits_target

@@ -210,6 +210,7 @@ engine's approximated hit counts.
 - **The later turns of Outrage and the second turn of Solar Beam do not use PP.**
 - **Mold Breaker's secondary effects lower stats through Clear Body** and similar abilities.
 - **Clear Smog resets boosts before abilities such as Stamina activate**, and does nothing to a Pokemon behind a Substitute.
+- **Giga Impact and Hyper Beam make their user recharge after breaking Ice Face or Disguise.**
 
 ## Existing tests that were changed
 

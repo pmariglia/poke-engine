@@ -32230,3 +32230,26 @@ fn test_clearsmog_does_not_reset_boosts_behind_substitute() {
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[cfg(any(feature = "gen8", feature = "gen9", feature = "champions"))]
+#[test]
+fn test_gigaimpact_into_iceface_must_recharge() {
+    let mut state = State::default();
+    state.side_two.get_active().id = PokemonName::EISCUE;
+    state.side_two.get_active().ability = Abilities::ICEFACE;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::GIGAIMPACT,
+        Choices::SPLASH,
+    );
+
+    assert!(vec_of_instructions[vec_of_instructions.len() - 1]
+        .instruction_list
+        .contains(&Instruction::ApplyVolatileStatus(
+            ApplyVolatileStatusInstruction {
+                side_ref: SideReference::SideOne,
+                volatile_status: PokemonVolatileStatus::MUSTRECHARGE,
+            }
+        )));
+}

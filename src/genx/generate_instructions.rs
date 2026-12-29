@@ -1692,6 +1692,9 @@ fn start_truant(
         && !side
             .volatile_statuses
             .contains(&PokemonVolatileStatus::TRUANT)
+        && !side
+            .volatile_statuses
+            .contains(&PokemonVolatileStatus::MUSTRECHARGE)
     {
         instructions
             .instruction_list
