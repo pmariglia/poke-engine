@@ -1078,12 +1078,6 @@ pub fn choice_after_damage_hit(
                 attacker_active.item = defender_item;
             }
         }
-        Choices::CLEARSMOG => {
-            state.reset_boosts(
-                &attacking_side_ref.get_other_side(),
-                &mut instructions.instruction_list,
-            );
-        }
         Choices::ICESPINNER => {
             if state.terrain.terrain_type != Terrain::NONE && state.terrain.turns_remaining > 0 {
                 instructions

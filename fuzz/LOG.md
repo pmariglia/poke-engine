@@ -209,6 +209,7 @@ engine's approximated hit counts.
 - **Truant makes a Pokemon loaf after a move whose target had already fainted.**
 - **The later turns of Outrage and the second turn of Solar Beam do not use PP.**
 - **Mold Breaker's secondary effects lower stats through Clear Body** and similar abilities.
+- **Clear Smog resets boosts before abilities such as Stamina activate**, and does nothing to a Pokemon behind a Substitute.
 
 ## Existing tests that were changed
 

@@ -2257,6 +2257,12 @@ fn generate_instructions_from_damage(
         }
 
         if hit_pokemon {
+            if choice.move_id == Choices::CLEARSMOG {
+                state.reset_boosts(
+                    &attacking_side_ref.get_other_side(),
+                    &mut incoming_instructions.instruction_list,
+                );
+            }
             let had_lifeorb = state
                 .get_side_immutable(attacking_side_ref)
                 .get_active_immutable()
