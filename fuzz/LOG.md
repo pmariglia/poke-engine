@@ -140,6 +140,7 @@ engine's approximated hit counts.
 - **Parting Shot does not switch its user out when it fails to lower a stat** (gen 7+).
 - **Cramorant does not catch prey when Surf is absorbed or blocked.**
 - **A pivot move does not start a switch if its user faints**, and Soul-Heart activates when the attacker faints to its own move, item or the target's ability.
+- **A Pokemon still has to recharge after knocking out its target.** Replacing the fainted Pokemon used to end the recharge.
 
 ## Existing tests that were changed
 

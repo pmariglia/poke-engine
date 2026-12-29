@@ -2867,14 +2867,21 @@ struct MoveEntryConditions {
 impl MoveEntryConditions {
     fn from_state(state: &State, attacking_side: &SideReference) -> Self {
         let side = state.get_side_immutable(attacking_side);
+        let opponent_is_alive = state
+            .get_side_immutable(&attacking_side.get_other_side())
+            .get_active_immutable()
+            .hp
+            > 0;
         Self {
             damage_dealt: side.damage_dealt.clone(),
             must_recharge: side
                 .volatile_statuses
-                .contains(&PokemonVolatileStatus::MUSTRECHARGE),
+                .contains(&PokemonVolatileStatus::MUSTRECHARGE)
+                && opponent_is_alive,
             truant: side
                 .volatile_statuses
-                .contains(&PokemonVolatileStatus::TRUANT),
+                .contains(&PokemonVolatileStatus::TRUANT)
+                && opponent_is_alive,
         }
     }
 }
