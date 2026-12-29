@@ -2837,6 +2837,51 @@ pub fn ability_modify_attack_being_used(
     }
 }
 
+fn absorb_reflected_move(choice: &mut Choice, ability: Abilities) -> bool {
+    let mut boosts = StatBoosts {
+        attack: 0,
+        defense: 0,
+        special_attack: 0,
+        special_defense: 0,
+        speed: 0,
+        accuracy: 0,
+    };
+    let mut heal = None;
+    let mut volatile_status = None;
+    match (ability, choice.move_type) {
+        (Abilities::VOLTABSORB, PokemonType::ELECTRIC)
+        | (Abilities::WATERABSORB, PokemonType::WATER)
+        | (Abilities::DRYSKIN, PokemonType::WATER) => {
+            heal = Some(Heal {
+                target: MoveTarget::User,
+                amount: 0.25,
+            });
+        }
+        (Abilities::FLASHFIRE, PokemonType::FIRE) => {
+            volatile_status = Some(VolatileStatus {
+                target: MoveTarget::User,
+                volatile_status: PokemonVolatileStatus::FLASHFIRE,
+            });
+        }
+        (Abilities::LIGHTNINGROD, PokemonType::ELECTRIC)
+        | (Abilities::STORMDRAIN, PokemonType::WATER) => boosts.special_attack = 1,
+        (Abilities::MOTORDRIVE, PokemonType::ELECTRIC) => boosts.speed = 1,
+        (Abilities::SAPSIPPER, PokemonType::GRASS) => boosts.attack = 1,
+        _ => return false,
+    }
+    choice.remove_all_effects();
+    choice.target = MoveTarget::User;
+    if heal.is_none() && volatile_status.is_none() {
+        choice.boost = Some(Boost {
+            target: MoveTarget::User,
+            boosts,
+        });
+    }
+    choice.heal = heal;
+    choice.volatile_status = volatile_status;
+    true
+}
+
 pub fn ability_modify_attack_against(
     state: &State,
     attacker_choice: &mut Choice,
@@ -3192,6 +3237,11 @@ pub fn ability_modify_attack_against(
                 && attacker_choice.flags.powder
                 && (attacker.has_type(&PokemonType::GRASS)
                     || attacker.ability == Abilities::OVERCOAT);
+            if attacker_choice.flags.reflectable
+                && absorb_reflected_move(attacker_choice, attacker.ability)
+            {
+                return;
+            }
             if attacker_choice.flags.reflectable
                 && (attacker_choice.move_id == Choices::ENCORE || powder_immune)
             {

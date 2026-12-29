@@ -274,6 +274,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Guts only boosts physical moves.** It also made special moves 50% stronger.
 - **Berserk and Anger Shell do not activate when hit by a move that Sheer Force boosts.**
 - **A Sitrus Berry is eaten after the damage of Bad Dreams.**
+- **Volt Absorb, Sap Sipper, Flash Fire and similar abilities absorb a status move that Magic Bounce reflects.**
 
 ## Existing tests that were changed
 
