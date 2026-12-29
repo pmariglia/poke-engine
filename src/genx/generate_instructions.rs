@@ -4090,16 +4090,41 @@ fn add_end_of_turn_instructions(
                 {
                     damage = crate::fuzz_hooks::future_sight_damage(*side_ref, damage);
                 }
-                let defender = defending_side.get_active();
-                damage = cmp::min(damage, defender.hp);
-                let future_sight_damage_instruction = Instruction::Damage(DamageInstruction {
-                    side_ref: side_ref.get_other_side(),
-                    damage_amount: damage,
-                });
-                incoming_instructions
-                    .instruction_list
-                    .push(future_sight_damage_instruction);
-                defender.hp -= damage;
+                if defending_side
+                    .volatile_statuses
+                    .contains(&PokemonVolatileStatus::SUBSTITUTE)
+                {
+                    damage = cmp::min(damage, defending_side.substitute_health);
+                    defending_side.substitute_health -= damage;
+                    incoming_instructions
+                        .instruction_list
+                        .push(Instruction::DamageSubstitute(DamageInstruction {
+                            side_ref: side_ref.get_other_side(),
+                            damage_amount: damage,
+                        }));
+                    if defending_side.substitute_health == 0 {
+                        defending_side
+                            .volatile_statuses
+                            .remove(&PokemonVolatileStatus::SUBSTITUTE);
+                        incoming_instructions.instruction_list.push(
+                            Instruction::RemoveVolatileStatus(RemoveVolatileStatusInstruction {
+                                side_ref: side_ref.get_other_side(),
+                                volatile_status: PokemonVolatileStatus::SUBSTITUTE,
+                            }),
+                        );
+                    }
+                } else {
+                    let defender = defending_side.get_active();
+                    damage = cmp::min(damage, defender.hp);
+                    let future_sight_damage_instruction = Instruction::Damage(DamageInstruction {
+                        side_ref: side_ref.get_other_side(),
+                        damage_amount: damage,
+                    });
+                    incoming_instructions
+                        .instruction_list
+                        .push(future_sight_damage_instruction);
+                    defender.hp -= damage;
+                }
             }
             attacking_side.future_sight.0 -= 1;
             incoming_instructions
