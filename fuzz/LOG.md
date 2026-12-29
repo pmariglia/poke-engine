@@ -174,6 +174,7 @@ engine's approximated hit counts.
 - **Outrage ends without confusion if its target has already fainted.**
 - **Own Tempo prevents the confusion after Outrage and Petal Dance.**
 - **Encore fails against Dynamax Cannon.**
+- **Justified and Rattled activate for every hit of a multi-hit move.**
 
 ## Existing tests that were changed
 

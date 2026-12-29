@@ -953,6 +953,37 @@ pub fn ability_after_damage_hit(
                 }
             }
         }
+        Abilities::JUSTIFIED
+            if damage_dealt > 0
+                && defending_pkmn.hp > 0
+                && choice.move_type == PokemonType::DARK =>
+        {
+            apply_boost_instruction(
+                defending_side,
+                &PokemonBoostableStat::Attack,
+                &1,
+                &side_ref.get_other_side(),
+                &side_ref.get_other_side(),
+                instructions,
+            );
+        }
+        Abilities::RATTLED
+            if damage_dealt > 0
+                && defending_pkmn.hp > 0
+                && matches!(
+                    choice.move_type,
+                    PokemonType::BUG | PokemonType::DARK | PokemonType::GHOST
+                ) =>
+        {
+            apply_boost_instruction(
+                defending_side,
+                &PokemonBoostableStat::Speed,
+                &1,
+                &side_ref.get_other_side(),
+                &side_ref.get_other_side(),
+                instructions,
+            );
+        }
         Abilities::GOOEY | Abilities::TANGLINGHAIR => {
             if damage_dealt > 0 && choice.flags.contact {
                 apply_boost_through_substitute(
@@ -3118,22 +3149,6 @@ pub fn ability_modify_attack_against(
                 });
             }
         }
-        Abilities::JUSTIFIED if attacker_choice.category != MoveCategory::Status => {
-            if attacker_choice.move_type == PokemonType::DARK {
-                attacker_choice.add_or_create_secondaries(Secondary {
-                    chance: 100.0,
-                    target: MoveTarget::Opponent,
-                    effect: Effect::Boost(StatBoosts {
-                        attack: 1,
-                        defense: 0,
-                        special_attack: 0,
-                        special_defense: 0,
-                        speed: 0,
-                        accuracy: 0,
-                    }),
-                })
-            }
-        }
         Abilities::ICESCALES => {
             if attacker_choice.category == MoveCategory::Special {
                 attacker_choice.base_power *= 0.5;
@@ -3226,25 +3241,6 @@ pub fn ability_modify_attack_against(
                 .contains(&attacker_choice.move_id)
             {
                 attacker_choice.remove_all_effects();
-            }
-        }
-        Abilities::RATTLED if attacker_choice.category != MoveCategory::Status => {
-            if attacker_choice.move_type == PokemonType::BUG
-                || attacker_choice.move_type == PokemonType::DARK
-                || attacker_choice.move_type == PokemonType::GHOST
-            {
-                attacker_choice.add_or_create_secondaries(Secondary {
-                    chance: 100.0,
-                    target: MoveTarget::Opponent,
-                    effect: Effect::Boost(StatBoosts {
-                        attack: 0,
-                        defense: 0,
-                        special_attack: 0,
-                        special_defense: 0,
-                        speed: 1,
-                        accuracy: 0,
-                    }),
-                });
             }
         }
         Abilities::WATERBUBBLE => {
