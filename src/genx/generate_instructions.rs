@@ -2090,6 +2090,31 @@ fn generate_instructions_from_damage(
                     );
                 }
 
+                if !knocked_out
+                    && defending_side.get_active_immutable().status == PokemonStatus::FREEZE
+                {
+                    let thaws_target = !cfg!(any(feature = "gen4", feature = "gen5"))
+                        && matches!(
+                            choice.move_id,
+                            Choices::HYDROSTEAM
+                                | Choices::MATCHAGOTCHA
+                                | Choices::SCALD
+                                | Choices::SCORCHINGSANDS
+                                | Choices::STEAMERUPTION
+                        );
+                    if thaws_target || choice.move_type == PokemonType::FIRE {
+                        if thaws_target {
+                            choice.secondaries = None;
+                        }
+                        add_remove_status_instructions(
+                            &mut incoming_instructions,
+                            defending_side.active_index,
+                            attacking_side_ref.get_other_side(),
+                            defending_side,
+                        );
+                    }
+                }
+
                 ability_after_damage_hit(
                     &mut state,
                     choice,

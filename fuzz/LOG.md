@@ -126,6 +126,7 @@ engine's approximated hit counts.
 - **Magic Bounce reflects moves that lower stats, including Strength Sap.**
 - **Slow Start and Speed Boost do not advance on the turn their Pokemon switched in, even if the opponent pivots.** Teams with these abilities now track the last used move.
 - **Lum Berry is eaten as soon as Yawn puts its holder to sleep.**
+- **Damaging Fire moves thaw the target, and so do Scald, Steam Eruption, Scorching Sands, Hydro Steam and Matcha Gotcha** (the latter group since gen 6).
 
 ## Existing tests that were changed
 
