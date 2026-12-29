@@ -3859,9 +3859,53 @@ impl BranchOutput for Vec<StateInstructions> {
     }
 }
 
+const INLINE_BRANCH_LENS: usize = 16;
+
+struct BranchLens {
+    inline: [u16; INLINE_BRANCH_LENS],
+    spilled: Vec<u16>,
+    len: usize,
+}
+
+impl BranchLens {
+    fn new() -> Self {
+        Self {
+            inline: [0; INLINE_BRANCH_LENS],
+            spilled: Vec::new(),
+            len: 0,
+        }
+    }
+    fn push(&mut self, value: usize) {
+        if self.len < INLINE_BRANCH_LENS {
+            self.inline[self.len] = value as u16;
+        } else {
+            self.spilled.push(value as u16);
+        }
+        self.len += 1;
+    }
+    fn get(&self, index: usize) -> usize {
+        if index < INLINE_BRANCH_LENS {
+            self.inline[index] as usize
+        } else {
+            self.spilled[index - INLINE_BRANCH_LENS] as usize
+        }
+    }
+    fn remove(&mut self, index: usize) {
+        if index >= INLINE_BRANCH_LENS {
+            self.spilled.remove(index - INLINE_BRANCH_LENS);
+        } else {
+            self.inline.copy_within(index + 1.., index);
+            if !self.spilled.is_empty() {
+                self.inline[INLINE_BRANCH_LENS - 1] = self.spilled.remove(0);
+            }
+        }
+        self.len -= 1;
+    }
+}
+
 struct EndOfTurnOutput<'a> {
     out: &'a mut Vec<StateInstructions>,
-    unfinished_lens: Vec<usize>,
+    unfinished_lens: BranchLens,
     first_move_side_ref: SideReference,
     skip_end_of_turn: bool,
     switched_in: [bool; 2],
@@ -3964,9 +4008,9 @@ impl BranchOutput for EndOfTurnOutput<'_> {
         while i < self.out.len() {
             let mut j = i + 1;
             while j < self.out.len() {
-                if self.unfinished_lens[i] == self.unfinished_lens[j]
-                    && self.out[i].instruction_list[..self.unfinished_lens[i]]
-                        == self.out[j].instruction_list[..self.unfinished_lens[j]]
+                if self.unfinished_lens.get(i) == self.unfinished_lens.get(j)
+                    && self.out[i].instruction_list[..self.unfinished_lens.get(i)]
+                        == self.out[j].instruction_list[..self.unfinished_lens.get(j)]
                 {
                     self.out[i].percentage += self.out[j].percentage;
                     self.out.remove(j);
@@ -6371,11 +6415,12 @@ fn handle_both_moves(
         first_move_side_choice.category == MoveCategory::Switch;
     switched_in[second_move_side_ref as usize] |=
         second_move_side_choice.category == MoveCategory::Switch;
+    let mut unfinished_lens = BranchLens::new();
+    for i in state_instructions_vec.iter() {
+        unfinished_lens.push(i.instruction_list.len());
+    }
     let mut end_of_turn_output = EndOfTurnOutput {
-        unfinished_lens: state_instructions_vec
-            .iter()
-            .map(|i| i.instruction_list.len())
-            .collect(),
+        unfinished_lens,
         out: state_instructions_vec,
         first_move_side_ref,
         skip_end_of_turn,
@@ -13664,6 +13709,29 @@ mod tests {
                 "{}",
                 volatile_status
             );
+        }
+    }
+
+    #[test]
+    fn test_branch_lens_matches_a_vec_when_spilling() {
+        for removed_index in 0..20 {
+            let mut expected: Vec<usize> = (100..120).collect();
+            let mut lens = BranchLens::new();
+            for len in expected.iter() {
+                lens.push(*len);
+            }
+
+            expected.remove(removed_index);
+            lens.remove(removed_index);
+            expected.remove(0);
+            lens.remove(0);
+            expected.push(200);
+            lens.push(200);
+
+            assert_eq!(expected.len(), lens.len);
+            for (index, len) in expected.iter().enumerate() {
+                assert_eq!(*len, lens.get(index));
+            }
         }
     }
 
