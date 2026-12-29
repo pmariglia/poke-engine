@@ -1,3 +1,5 @@
+#[cfg(any(feature = "gen9", feature = "champions"))]
+use super::abilities::protosynthesis_and_quarkdrive_after_field_change;
 use super::abilities::{
     ability_after_damage_hit, ability_before_move, ability_end_of_turn,
     ability_modify_attack_against, ability_modify_attack_being_used, ability_on_residual_cure,
@@ -698,6 +700,8 @@ fn generate_instructions_from_switch_in_effects(
     }
 
     ability_on_switch_in(state, &switching_side_ref, incoming_instructions);
+    #[cfg(any(feature = "gen9", feature = "champions"))]
+    protosynthesis_and_quarkdrive_after_field_change(state, incoming_instructions);
     item_on_switch_in(state, &switching_side_ref, incoming_instructions);
 
     let other_side_ref = switching_side_ref.get_other_side();
@@ -3250,6 +3254,13 @@ fn generate_instructions_from_move_with_applied_prefix(
     }
     if !choice.blocked {
         choice_special_effect(state, choice, &attacking_side, &mut incoming_instructions);
+        #[cfg(any(feature = "gen9", feature = "champions"))]
+        if matches!(
+            incoming_instructions.instruction_list.last(),
+            Some(Instruction::ChangeWeather(_) | Instruction::ChangeTerrain(_))
+        ) {
+            protosynthesis_and_quarkdrive_after_field_change(state, &mut incoming_instructions);
+        }
     }
     let (attacker_side, defender_side) = state.get_both_sides_immutable(&attacking_side);
     let attacker = attacker_side.get_active_immutable();

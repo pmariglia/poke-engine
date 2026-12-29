@@ -134,6 +134,7 @@ engine's approximated hit counts.
 - **Encore fails against Sleep Talk, Metronome and other moves that call moves** (gen 5+).
 - **The charging turn of a move such as Meteor Beam is not blocked by Protect.**
 - **Beak Blast burns a Pokemon that makes contact before the move is used.**
+- **Protosynthesis and Quark Drive activate when sun or Electric Terrain starts while their Pokemon is already in battle.**
 
 ## Existing tests that were changed
 

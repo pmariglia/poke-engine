@@ -1612,6 +1612,55 @@ fn can_be_traced(ability: Abilities) -> bool {
     )
 }
 
+pub fn protosynthesis_and_quarkdrive_after_field_change(
+    state: &mut State,
+    instructions: &mut StateInstructions,
+) {
+    let sun_is_active = state.weather_is_active(&Weather::SUN);
+    let electric_terrain_is_active = state.terrain_is_active(&Terrain::ELECTRICTERRAIN);
+    if !sun_is_active && !electric_terrain_is_active {
+        return;
+    }
+    for side_ref in [SideReference::SideOne, SideReference::SideTwo] {
+        let side = state.get_side(&side_ref);
+        if side.get_active_immutable().hp <= 0 {
+            continue;
+        }
+        let volatile = match side.get_active_immutable().ability {
+            Abilities::PROTOSYNTHESIS
+                if sun_is_active && !has_protosynthesis_or_quarkdrive_volatile(side) =>
+            {
+                protosynthesis_volatile_from_side(side)
+            }
+            Abilities::QUARKDRIVE
+                if electric_terrain_is_active
+                    && !has_protosynthesis_or_quarkdrive_volatile(side) =>
+            {
+                quarkdrive_volatile_from_side(side)
+            }
+            _ => continue,
+        };
+        protosynthesus_or_quarkdrive_on_switch_in(true, volatile, instructions, side, &side_ref);
+    }
+}
+
+fn has_protosynthesis_or_quarkdrive_volatile(side: &Side) -> bool {
+    [
+        PokemonVolatileStatus::PROTOSYNTHESISATK,
+        PokemonVolatileStatus::PROTOSYNTHESISDEF,
+        PokemonVolatileStatus::PROTOSYNTHESISSPA,
+        PokemonVolatileStatus::PROTOSYNTHESISSPD,
+        PokemonVolatileStatus::PROTOSYNTHESISSPE,
+        PokemonVolatileStatus::QUARKDRIVEATK,
+        PokemonVolatileStatus::QUARKDRIVEDEF,
+        PokemonVolatileStatus::QUARKDRIVESPA,
+        PokemonVolatileStatus::QUARKDRIVESPD,
+        PokemonVolatileStatus::QUARKDRIVESPE,
+    ]
+    .iter()
+    .any(|v| side.volatile_statuses.contains(v))
+}
+
 pub fn ability_on_switch_in(
     state: &mut State,
     side_ref: &SideReference,
