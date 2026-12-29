@@ -23,6 +23,7 @@ pub struct CalculatedDamage {
     pub move_id: Choices,
     pub max: i16,
     pub max_crit: i16,
+    pub effectiveness: f32,
 }
 
 thread_local! {
@@ -48,13 +49,19 @@ fn with_side<T>(side_ref: SideReference, f: impl Fn(&SideOracle) -> T) -> T {
     })
 }
 
-pub fn hit_count(side_ref: SideReference, move_id: Choices, calculated: (i16, i16)) -> Option<i8> {
+pub fn hit_count(
+    side_ref: SideReference,
+    move_id: Choices,
+    calculated: (i16, i16),
+    effectiveness: f32,
+) -> Option<i8> {
     CALCULATED.with(|c| {
         c.borrow_mut().push(CalculatedDamage {
             side_ref,
             move_id,
             max: calculated.0,
             max_crit: calculated.1,
+            effectiveness,
         })
     });
     match with_side(side_ref, |s| {

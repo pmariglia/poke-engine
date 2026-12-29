@@ -278,7 +278,17 @@ fn check_damage(oracles: &[SideOracle; 2]) -> Vec<String> {
             continue;
         }
         let hit = &hits[0];
-        let expected = |max: i16| max as f32 * (100 - hit.roll) as f32 / 100.0;
+        let average_all_hits = hit.move_id == Choices::TRIPLEAXEL;
+        let (damage, roll) = if average_all_hits {
+            let n = hits.len() as f32;
+            (
+                hits.iter().map(|h| h.damage as f32).sum::<f32>() / n,
+                hits.iter().map(|h| h.roll as f32).sum::<f32>() / n,
+            )
+        } else {
+            (hit.damage as f32, hit.roll as f32)
+        };
+        let expected = |max: i16| max as f32 * (100.0 - roll) / 100.0;
         let calculated_max = |c: &&poke_engine::fuzz_hooks::CalculatedDamage| {
             if hit.crit {
                 c.max_crit
@@ -286,9 +296,17 @@ fn check_damage(oracles: &[SideOracle; 2]) -> Vec<String> {
                 c.max
             }
         };
+        let doubled = [1.0, 2.0];
+        let power_multipliers = if hit.move_id == Choices::FICKLEBEAM {
+            &doubled[..]
+        } else {
+            &doubled[..1]
+        };
         if !candidates.iter().any(|c| {
-            let e = expected(calculated_max(c));
-            (e - hit.damage as f32).abs() <= hit.damage as f32 * 0.02 + 1.5
+            power_multipliers.iter().any(|m| {
+                let e = expected(calculated_max(c)) * m;
+                (e - damage).abs() <= damage * 0.02 + 1.0 + 1.5 * c.effectiveness
+            })
         }) {
             problems.push(format!(
                 "s{} damage {:?}: ps={} pe={} crit={}",

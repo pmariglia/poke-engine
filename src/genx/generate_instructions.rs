@@ -2977,7 +2977,13 @@ fn generate_instructions_from_move_with_applied_prefix(
     #[cfg(feature = "fuzz")]
     let hit_count = match damage {
         Some(calculated) if fixed_damage.is_none() => {
-            crate::fuzz_hooks::hit_count(attacking_side, choice.move_id, calculated)
+            let effectiveness = type_effectiveness_modifier(
+                &choice.move_type,
+                state
+                    .get_side_immutable(&attacking_side.get_other_side())
+                    .get_active_immutable(),
+            );
+            crate::fuzz_hooks::hit_count(attacking_side, choice.move_id, calculated, effectiveness)
                 .unwrap_or(hit_count)
         }
         _ => hit_count,

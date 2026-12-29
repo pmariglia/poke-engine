@@ -25,6 +25,7 @@ Also checked: generating and reversing instructions restores the state, and perc
 
 Not checked: branch probabilities, the kill/crit damage split (`branch_on_damage`), and the
 engine's approximated hit counts.
+- **The damage check allows for Showdown's rounding steps.** On top of 2% + 1 HP it accepts one lost point of base damage, multiplied by STAB and type effectiveness (1.5 x effectiveness). Triple Axel compares the average hit, because poke-engine uses one power for all three. Fickle Beam may deal double damage (see Unresolved).
 
 ## Fixed
 
@@ -95,6 +96,8 @@ engine's approximated hit counts.
 - `test_protean_does_not_change_type_if_already_has_type`: uses a single-type user, because a dual-type one does change.
 - `test_outrage_locking`: the other moves are locked after the hit, when the volatile is applied.
 - `test_sitrus_berry_activate_after_taking_damage_when_faster`: the holder starts at half HP, so the berry is eaten after the first move.
+- `test_gen9_battlebond_boost`, `test_battlebond_gen9_does_not_overboost`, `test_dauntlessshield`, `test_intrepidsword`: the ability is marked as used in gen 9.
+- Four confusion unit tests in `src/genx/generate_instructions.rs`: each confused move increments the counter.
 
 ## Reverted for slowdown
 
