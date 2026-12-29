@@ -196,6 +196,7 @@ engine's approximated hit counts.
 - **Pressure has no effect after its Pokemon has fainted.**
 - **Throat Spray is not used up when Clangorous Soul fails** because its user has too little HP.
 - **Bad Dreams damages a Pokemon with Comatose.**
+- **Magic Bounce reflects Defog**, so the original user loses evasion and its screens.
 
 ## Existing tests that were changed
 

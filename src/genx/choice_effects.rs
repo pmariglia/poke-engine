@@ -1328,6 +1328,13 @@ pub fn choice_hazard_clear(
         Choices::DEFOG
             if defending_side.get_active_immutable().ability != Abilities::GOODASGOLD =>
         {
+            let user_side_ref =
+                if defending_side.get_active_immutable().ability == Abilities::MAGICBOUNCE {
+                    attacking_side_ref.get_other_side()
+                } else {
+                    *attacking_side_ref
+                };
+            let (attacking_side, defending_side) = state.get_both_sides(&user_side_ref);
             let behind_substitute = defending_side
                 .volatile_statuses
                 .contains(&PokemonVolatileStatus::SUBSTITUTE);
@@ -1343,14 +1350,14 @@ pub fn choice_hazard_clear(
                     state,
                     &PokemonBoostableStat::Evasion,
                     &-1,
-                    &attacking_side_ref.get_other_side(),
+                    &user_side_ref.get_other_side(),
                     false,
                     instructions,
                 );
             }
             if infiltrates {
                 state
-                    .get_side(&attacking_side_ref.get_other_side())
+                    .get_side(&user_side_ref.get_other_side())
                     .volatile_statuses
                     .insert(PokemonVolatileStatus::SUBSTITUTE);
             }
@@ -1381,7 +1388,7 @@ pub fn choice_hazard_clear(
                     let side_condition_num = state
                         .get_side_immutable(&side)
                         .get_side_condition(side_condition);
-                    let is_own_screen = side == *attacking_side_ref
+                    let is_own_screen = side == user_side_ref
                         && matches!(
                             side_condition,
                             PokemonSideCondition::Reflect
