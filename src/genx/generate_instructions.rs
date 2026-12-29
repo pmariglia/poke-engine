@@ -1153,6 +1153,41 @@ fn get_instructions_from_status_effects(
 
     if status_was_applied
         && status.target == MoveTarget::Opponent
+        && matches!(status.status, PokemonStatus::POISON | PokemonStatus::TOXIC)
+        && state
+            .get_side_immutable(attacking_side_reference)
+            .get_active_immutable()
+            .ability
+            == Abilities::POISONPUPPETEER
+    {
+        let target_side = state.get_side(&target_side_ref);
+        if target_side
+            .get_active_immutable()
+            .volatile_status_can_be_applied(
+                &PokemonVolatileStatus::CONFUSION,
+                &target_side.volatile_statuses,
+                false,
+            )
+        {
+            target_side
+                .volatile_statuses
+                .insert(PokemonVolatileStatus::CONFUSION);
+            incoming_instructions
+                .instruction_list
+                .push(Instruction::ApplyVolatileStatus(
+                    ApplyVolatileStatusInstruction {
+                        side_ref: target_side_ref,
+                        volatile_status: PokemonVolatileStatus::CONFUSION,
+                    },
+                ));
+        }
+    }
+
+    let target_pkmn = state
+        .get_side_immutable(&target_side_ref)
+        .get_active_immutable();
+    if status_was_applied
+        && status.target == MoveTarget::Opponent
         && !matches!(status.status, PokemonStatus::SLEEP | PokemonStatus::FREEZE)
         && target_pkmn.ability == Abilities::SYNCHRONIZE
     {
