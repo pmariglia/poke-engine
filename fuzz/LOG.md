@@ -28,6 +28,7 @@ engine's approximated hit counts.
 - **The damage check allows for Showdown's rounding steps.** On top of 2% + 1 HP it accepts one lost point of base damage, multiplied by STAB and type effectiveness (1.5 x effectiveness). Triple Axel compares the average hit, because poke-engine uses one power for all three. Fickle Beam may deal double damage (see Unresolved).
 - **Triple Axel's damage is only checked when all three hits land.** Known gaps are omitted, see below.
 - **Teams are seeded.** Before this fix the battle was seeded but the random teams were not, so a seed gave different teams on every run. Divergences found before this point cannot be replayed from their seed.
+- **No Retreat's extra `trapped` volatile in Showdown is ignored**, because poke-engine derives it from No Retreat itself.
 
 ## Fixed
 
@@ -117,6 +118,8 @@ engine's approximated hit counts.
 - `test_sitrus_berry_activate_after_taking_damage_when_faster`: the holder starts at half HP, so the berry is eaten after the first move.
 - `test_gen9_battlebond_boost`, `test_battlebond_gen9_does_not_overboost`, `test_dauntlessshield`, `test_intrepidsword`: the ability is marked as used in gen 9.
 - Four confusion unit tests in `src/genx/generate_instructions.rs`: each confused move increments the counter.
+- `test_encore_expires_at_2_turns`, `test_encore_counter_increment`, `test_fast_encore_into_using_a_different_move_from_lum`: Encore's counter now changes at the end of the turn (`onResidualOrder: 16`), so the same instructions come in a different order.
+- `test_encore_slow`, `test_encore_slow_into_substitute`, `test_slow_taunt_gets_applied_and_duration_does_not_increment`, `test_justified_not_activated_by_status_move`: the target had already moved, so the counter gets an extra -1 and +1. The end result is the same.
 
 ## Reverted for slowdown
 
@@ -128,6 +131,7 @@ Each of these needs a design decision or new state, so I left the engine as it i
 - **Disable and Cursed Body**: the DISABLE volatile exists, but it does not know which move is disabled or for how long. Cursed Body does nothing.
 - **Shed Skin** always cures instead of 33% of the time (existing comment in the code). A real chance needs branching at the end of the turn.
 - **Rage Fist** needs the number of times the user was hit.
+- **Stomping Tantrum and Temper Flare** need to know whether the user's previous move failed.
 - **Terapagos**: Tera Shift and Terastallizing raise max HP, and there is no instruction for that. Tera Shell, Teraform Zero and the Stellar type are missing too.
 - **Disguise and Ice Face** break even when the move misses (existing comment in the code).
 - **Fickle Beam** always deals normal damage. Showdown doubles it 30% of the time.
@@ -139,6 +143,6 @@ These steps are counted as `omitted` in the summary, never as matches. The rules
 
 - Steps where Harvest, Cud Chew or Cursed Body activates, or where a Pokemon has Disable.
 - Steps where Shed Skin fails to cure.
-- Rage Fist's damage number. The rest of the step is still checked.
+- The damage numbers of Rage Fist, Stomping Tantrum and Temper Flare. The rest of the step is still checked.
 - Steps with Terapagos active.
 - Missed moves against Disguise or Ice Face.
