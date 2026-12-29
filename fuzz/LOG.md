@@ -73,6 +73,7 @@ engine's approximated hit counts.
 - **Synchronize gives the attacker the same status** (Toxic becomes regular poison in gen 4).
 - **Oblivious blocks Attract and (gen 6+) Taunt. Own Tempo blocks confusion.**
 - **Glaive Rush makes the user take double damage and be hit by every move until it moves again.** The volatile existed but was never applied.
+- **Trace does not copy abilities that cannot be traced**, and activates later when a Pokemon with a traceable ability switches in.
 
 ## Existing tests that were changed
 

@@ -641,6 +641,14 @@ fn generate_instructions_from_switch_in_effects(
 
     ability_on_switch_in(state, &switching_side_ref, incoming_instructions);
     item_on_switch_in(state, &switching_side_ref, incoming_instructions);
+
+    let other_side_ref = switching_side_ref.get_other_side();
+    let other_active = state
+        .get_side_immutable(&other_side_ref)
+        .get_active_immutable();
+    if other_active.ability == Abilities::TRACE && other_active.hp > 0 {
+        ability_on_switch_in(state, &other_side_ref, incoming_instructions);
+    }
 }
 
 fn generate_instructions_from_increment_side_condition(

@@ -1487,6 +1487,47 @@ pub fn ability_end_of_turn(
     }
 }
 
+fn can_be_traced(ability: Abilities) -> bool {
+    !matches!(
+        ability,
+        Abilities::NONE
+            | Abilities::ASONEGLASTRIER
+            | Abilities::ASONESPECTRIER
+            | Abilities::BATTLEBOND
+            | Abilities::COMATOSE
+            | Abilities::COMMANDER
+            | Abilities::DISGUISE
+            | Abilities::EMBODYASPECTCORNERSTONE
+            | Abilities::EMBODYASPECTHEARTHFLAME
+            | Abilities::EMBODYASPECTTEAL
+            | Abilities::EMBODYASPECTWELLSPRING
+            | Abilities::FLOWERGIFT
+            | Abilities::FORECAST
+            | Abilities::HUNGERSWITCH
+            | Abilities::ICEFACE
+            | Abilities::ILLUSION
+            | Abilities::IMPOSTER
+            | Abilities::MULTITYPE
+            | Abilities::NEUTRALIZINGGAS
+            | Abilities::POISONPUPPETEER
+            | Abilities::POWERCONSTRUCT
+            | Abilities::POWEROFALCHEMY
+            | Abilities::PROTOSYNTHESIS
+            | Abilities::QUARKDRIVE
+            | Abilities::RECEIVER
+            | Abilities::RKSSYSTEM
+            | Abilities::SCHOOLING
+            | Abilities::SHIELDSDOWN
+            | Abilities::STANCECHANGE
+            | Abilities::TERAFORMZERO
+            | Abilities::TERASHELL
+            | Abilities::TERASHIFT
+            | Abilities::TRACE
+            | Abilities::ZENMODE
+            | Abilities::ZEROTOHERO
+    )
+}
+
 pub fn ability_on_switch_in(
     state: &mut State,
     side_ref: &SideReference,
@@ -1501,7 +1542,10 @@ pub fn ability_on_switch_in(
 
     // trace copying an ability needs to happen before the ability check to activate on switch-in
     // e.g. tracing intimidate will activate intimidate
-    if active_pkmn.ability == Abilities::TRACE && active_pkmn.ability != defending_pkmn.ability {
+    if active_pkmn.ability == Abilities::TRACE
+        && defending_pkmn.hp > 0
+        && can_be_traced(defending_pkmn.ability)
+    {
         instructions
             .instruction_list
             .push(Instruction::ChangeAbility(ChangeAbilityInstruction {
