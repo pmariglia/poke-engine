@@ -3236,6 +3236,7 @@ fn generate_instructions_from_move_with_applied_prefix(
         let pp_decrement_amount = if defender_side.get_active_immutable().ability
             == Abilities::PRESSURE
             && (choice.target == MoveTarget::Opponent
+                && (choice.move_id != Choices::CURSE || active.has_type(&PokemonType::GHOST))
                 || matches!(
                     choice.move_id,
                     Choices::SUNNYDAY
