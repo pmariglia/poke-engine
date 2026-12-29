@@ -29,6 +29,7 @@ engine's approximated hit counts.
 - **Triple Axel's damage is only checked when all three hits land.** Known gaps are omitted, see below.
 - **Teams are seeded.** Before this fix the battle was seeded but the random teams were not, so a seed gave different teams on every run. Divergences found before this point cannot be replayed from their seed.
 - **No Retreat's extra `trapped` volatile in Showdown is ignored**, because poke-engine derives it from No Retreat itself.
+- **Chilly Reception's volatile in Showdown is ignored**, because it only prints a message.
 
 ## Fixed
 
@@ -134,6 +135,7 @@ engine's approximated hit counts.
 - Four confusion unit tests in `src/genx/generate_instructions.rs`: each confused move increments the counter.
 - `test_encore_expires_at_2_turns`, `test_encore_counter_increment`, `test_fast_encore_into_using_a_different_move_from_lum`: Encore's counter now changes at the end of the turn (`onResidualOrder: 16`), so the same instructions come in a different order.
 - `test_encore_slow`, `test_encore_slow_into_substitute`, `test_slow_taunt_gets_applied_and_duration_does_not_increment`, `test_justified_not_activated_by_status_move`: the target had already moved, so the counter gets an extra -1 and +1. The end result is the same.
+- `test_gigaimpact_with_truant_only_sets_mustrecharge`: a missed Giga Impact now also makes a Truant user loaf.
 
 ## Reverted for slowdown
 

@@ -32,7 +32,7 @@ const VOLATILES = new Set([
 	'truant', 'unburden', 'uproar', 'yawn',
 ]);
 
-const DERIVED = new Set(['stall', 'choicelock', 'trapper', 'twoturnmove', 'perishsong', 'protosynthesis', 'quarkdrive']);
+const DERIVED = new Set(['stall', 'chillyreception', 'choicelock', 'trapper', 'twoturnmove', 'perishsong', 'protosynthesis', 'quarkdrive']);
 
 const types = list => [upper(list[0]), list[1] ? upper(list[1]) : 'TYPELESS'];
 
