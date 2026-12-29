@@ -1633,6 +1633,20 @@ pub fn choice_hazard_clear(
     }
 }
 
+pub fn disguise_was_broken(
+    pokemon: &Pokemon,
+    side_ref: &SideReference,
+    instructions: &StateInstructions,
+) -> bool {
+    matches!(
+        pokemon.id,
+        PokemonName::MIMIKYUBUSTED | PokemonName::EISCUENOICE
+    ) && instructions
+        .instruction_list
+        .iter()
+        .any(|i| matches!(i, Instruction::FormeChange(f) if f.side_ref == *side_ref))
+}
+
 fn return_damage(
     state: &mut State,
     choice: &mut Choice,
@@ -1672,6 +1686,9 @@ fn return_damage(
         return;
     }
     let target = target_side.get_active();
+    if disguise_was_broken(target, &target_side_ref, instructions) {
+        return;
+    }
     let damage_amount = cmp::min(damage, target.hp);
     if damage_amount <= 0 {
         return;

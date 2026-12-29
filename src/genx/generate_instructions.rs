@@ -10,8 +10,8 @@ use super::abilities::{
 };
 use super::choice_effects::{
     charge_choice_to_volatile, choice_after_damage_hit, choice_before_move,
-    choice_before_status_checks, choice_hazard_clear, choice_special_effect, focus_was_lost,
-    modify_choice, user_can_finish_move,
+    choice_before_status_checks, choice_hazard_clear, choice_special_effect, disguise_was_broken,
+    focus_was_lost, modify_choice, user_can_finish_move,
 };
 use crate::choices::{
     Boost, Choices, Effect, Heal, MoveTarget, MultiHitMove, Secondary, SideCondition, StatBoosts,
@@ -2825,8 +2825,17 @@ fn before_move(
                     modified_choice.move_type,
                     PokemonType::NORMAL | PokemonType::FIGHTING
                 ));
+        let has_no_damage_to_return = match choice.move_id {
+            Choices::COUNTER | Choices::MIRRORCOAT => {
+                defending_side.damage_dealt.damage == 0
+                    || defending_side.damage_dealt.move_category != choice.category
+            }
+            Choices::METALBURST | Choices::COMEUPPANCE => defending_side.damage_dealt.damage == 0,
+            _ => false,
+        };
         !hits_substitute
             && !is_immune
+            && !has_no_damage_to_return
             && !(choice.base_power > 0.0 && modified_choice.base_power == 0.0)
             && !modified_choice.blocked
             && !(choice.flags.protect
@@ -3890,12 +3899,11 @@ fn generate_instructions_from_move_with_applied_prefix(
     } else {
         choice.move_id.fixed_damage(attacker, defender)
     };
-    let broke_disguise = matches!(
-        defender.id,
-        PokemonName::MIMIKYUBUSTED | PokemonName::EISCUENOICE
-    ) && incoming_instructions.instruction_list.iter().any(|i| {
-            matches!(i, Instruction::FormeChange(f) if f.side_ref == attacking_side.get_other_side())
-        });
+    let broke_disguise = disguise_was_broken(
+        defender,
+        &attacking_side.get_other_side(),
+        &incoming_instructions,
+    );
     let damage = if broke_disguise {
         None
     } else if let Some(fixed_damage) = fixed_damage {

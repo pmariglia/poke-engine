@@ -24005,6 +24005,36 @@ fn test_berry_is_eaten_when_a_pokemon_with_unnerve_switches_out() {
     }
 }
 
+#[cfg(any(feature = "gen8", feature = "gen9"))]
+#[test]
+fn test_mirrorcoat_only_breaks_disguise_when_it_returns_damage() {
+    for (opponent_move, id, hp) in [
+        (Choices::SPLASH, PokemonName::MIMIKYU, 1000),
+        (Choices::TACKLE, PokemonName::MIMIKYU, 1000),
+        (Choices::EMBER, PokemonName::MIMIKYUBUSTED, 875),
+    ] {
+        let mut state = State::default();
+        state.use_damage_dealt = true;
+        state.side_two.get_active().id = PokemonName::MIMIKYU;
+        state.side_two.get_active().ability = Abilities::DISGUISE;
+        state.side_two.get_active().hp = 1000;
+        state.side_two.get_active().maxhp = 1000;
+
+        let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+            &mut state,
+            Choices::MIRRORCOAT,
+            opponent_move,
+        );
+
+        for instructions in &vec_of_instructions {
+            state.apply_instructions(&instructions.instruction_list);
+            assert_eq!(id, state.side_two.get_active().id);
+            assert_eq!(hp, state.side_two.get_active().hp);
+            state.reverse_instructions(&instructions.instruction_list);
+        }
+    }
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();
