@@ -82,6 +82,7 @@ those steps were not compared.
 ## Where to start
 
 - Seeds 27, 102 and 103 had no divergence in 100 games.
+- Seed 210 had no divergence in 1000 games. Seeds 200 to 209 were used to find the fixes.
 - Not from the fuzzer: `get_instructions_from_pursuit_hitting_switching_target` always puts
   `SideReference::SideOne` in `ToggleTerastallized`, also when side two uses Pursuit.
 - Not from the fuzzer: 26 of about 77,000 randomly altered states were not restored after generating
