@@ -22899,6 +22899,42 @@ fn test_mirrorcoat_activates_the_ability_of_its_target() {
 }
 
 #[test]
+fn test_sleeptalk_uses_one_pp_when_the_pokemon_with_pressure_switches_out() {
+    let mut state = State::default();
+    for index in [PokemonMoveIndex::M2, PokemonMoveIndex::M3] {
+        state
+            .side_one
+            .get_active()
+            .replace_move(index, Choices::NONE);
+    }
+    state
+        .side_one
+        .get_active()
+        .replace_move(PokemonMoveIndex::M0, Choices::SLEEPTALK);
+    state
+        .side_one
+        .get_active()
+        .replace_move(PokemonMoveIndex::M1, Choices::TACKLE);
+    state.side_one.get_active().status = PokemonStatus::SLEEP;
+    state.side_one.get_active().rest_turns = 3;
+    state.side_one.get_active().moves[&PokemonMoveIndex::M0].pp = 5;
+    state.side_two.get_active().ability = Abilities::PRESSURE;
+
+    let vec_of_instructions = generate_instructions_with_state_assertion(
+        &mut state,
+        &MoveChoice::Move(PokemonMoveIndex::M0),
+        &MoveChoice::Switch(PokemonIndex::P1),
+    );
+
+    assert_eq!(1, vec_of_instructions.len());
+    state.apply_instructions(&vec_of_instructions[0].instruction_list);
+    assert_eq!(
+        4,
+        state.side_one.get_active().moves[&PokemonMoveIndex::M0].pp
+    );
+}
+
+#[test]
 fn test_technician() {
     let mut state = State::default();
     state.side_one.get_active().ability = Abilities::TECHNICIAN;

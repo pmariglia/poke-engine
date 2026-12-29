@@ -3623,18 +3623,23 @@ fn generate_instructions_from_move_with_applied_prefix(
         .get_active_immutable();
     if choice.move_id == Choices::SLEEPTALK && attacker.status == PokemonStatus::SLEEP {
         let new_choices = attacker.get_sleep_talk_choices();
+        let opponent = state
+            .get_side_immutable(&attacking_side.get_other_side())
+            .get_active_immutable();
+        let opponent_has_pressure = opponent.ability == Abilities::PRESSURE && opponent.hp > 0;
         state.reverse_instructions(&incoming_instructions.instruction_list);
         let num_choices = new_choices.len() as f32;
         for mut new_choice in new_choices {
             new_choice.sleep_talk_move = true;
             let mut sleep_talk_instructions = incoming_instructions.clone();
-            let (side, opponent_side) = state.get_both_sides_immutable(&attacking_side);
-            let opponent = opponent_side.get_active_immutable();
-            let sleep_talk_pp = side.get_active_immutable().moves[&choice.move_index].pp;
+            let sleep_talk_pp = state
+                .get_side_immutable(&attacking_side)
+                .get_active_immutable()
+                .moves[&choice.move_index]
+                .pp;
             if sleep_talk_pp > 1
                 && sleep_talk_pp < 10
-                && opponent.ability == Abilities::PRESSURE
-                && opponent.hp > 0
+                && opponent_has_pressure
                 && new_choice.target == MoveTarget::Opponent
             {
                 sleep_talk_instructions
