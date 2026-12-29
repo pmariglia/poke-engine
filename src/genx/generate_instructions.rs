@@ -4,7 +4,8 @@ use super::abilities::{
     ability_after_damage_hit, ability_before_move, ability_end_of_turn,
     ability_modify_attack_against, ability_modify_attack_being_used, ability_on_residual_cure,
     ability_on_switch_in, ability_on_switch_out, ability_on_weather, ability_poison_heal,
-    ignores_target_ability, soulheart_after_indirect_faint, Abilities,
+    ignores_target_ability, protosynthesis_volatile_from_side, quarkdrive_volatile_from_side,
+    soulheart_after_indirect_faint, Abilities,
 };
 use super::choice_effects::{
     charge_choice_to_volatile, choice_after_damage_hit, choice_before_move,
@@ -4265,6 +4266,27 @@ fn on_weather_end(
                                     new_item: Items::NONE,
                                 }));
                             active.item = Items::NONE;
+                            let new_volatile_status = protosynthesis_volatile_from_side(side);
+                            if new_volatile_status != volatile_status {
+                                side.volatile_statuses.remove(&volatile_status);
+                                side.volatile_statuses.insert(new_volatile_status);
+                                incoming_instructions.instruction_list.push(
+                                    Instruction::RemoveVolatileStatus(
+                                        RemoveVolatileStatusInstruction {
+                                            side_ref: *side_ref,
+                                            volatile_status,
+                                        },
+                                    ),
+                                );
+                                incoming_instructions.instruction_list.push(
+                                    Instruction::ApplyVolatileStatus(
+                                        ApplyVolatileStatusInstruction {
+                                            side_ref: *side_ref,
+                                            volatile_status: new_volatile_status,
+                                        },
+                                    ),
+                                );
+                            }
                         } else {
                             incoming_instructions.instruction_list.push(
                                 Instruction::RemoveVolatileStatus(
@@ -4305,6 +4327,27 @@ fn on_terrain_end(
                                     new_item: Items::NONE,
                                 }));
                             active.item = Items::NONE;
+                            let new_volatile_status = quarkdrive_volatile_from_side(side);
+                            if new_volatile_status != volatile_status {
+                                side.volatile_statuses.remove(&volatile_status);
+                                side.volatile_statuses.insert(new_volatile_status);
+                                incoming_instructions.instruction_list.push(
+                                    Instruction::RemoveVolatileStatus(
+                                        RemoveVolatileStatusInstruction {
+                                            side_ref: *side_ref,
+                                            volatile_status,
+                                        },
+                                    ),
+                                );
+                                incoming_instructions.instruction_list.push(
+                                    Instruction::ApplyVolatileStatus(
+                                        ApplyVolatileStatusInstruction {
+                                            side_ref: *side_ref,
+                                            volatile_status: new_volatile_status,
+                                        },
+                                    ),
+                                );
+                            }
                         } else {
                             incoming_instructions.instruction_list.push(
                                 Instruction::RemoveVolatileStatus(

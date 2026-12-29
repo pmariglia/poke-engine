@@ -32430,3 +32430,51 @@ fn test_thief_releases_the_choice_lock_of_its_target() {
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[cfg(any(feature = "gen9", feature = "champions"))]
+#[test]
+fn test_boosterenergy_picks_the_highest_stat_when_the_terrain_ends() {
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::QUARKDRIVE;
+    state.side_one.get_active().item = Items::BOOSTERENERGY;
+    state
+        .side_one
+        .volatile_statuses
+        .insert(PokemonVolatileStatus::QUARKDRIVESPE);
+    state.side_one.attack_boost = 2;
+    state.terrain.terrain_type = Terrain::ELECTRICTERRAIN;
+    state.terrain.turns_remaining = 1;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SPLASH,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::DecrementTerrainTurnsRemaining,
+            Instruction::ChangeItem(ChangeItemInstruction {
+                side_ref: SideReference::SideOne,
+                current_item: Items::BOOSTERENERGY,
+                new_item: Items::NONE,
+            }),
+            Instruction::RemoveVolatileStatus(RemoveVolatileStatusInstruction {
+                side_ref: SideReference::SideOne,
+                volatile_status: PokemonVolatileStatus::QUARKDRIVESPE,
+            }),
+            Instruction::ApplyVolatileStatus(ApplyVolatileStatusInstruction {
+                side_ref: SideReference::SideOne,
+                volatile_status: PokemonVolatileStatus::QUARKDRIVEATK,
+            }),
+            Instruction::ChangeTerrain(ChangeTerrain {
+                new_terrain: Terrain::NONE,
+                new_terrain_turns_remaining: 0,
+                previous_terrain: Terrain::ELECTRICTERRAIN,
+                previous_terrain_turns_remaining: 0,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}

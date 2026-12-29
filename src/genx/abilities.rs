@@ -515,7 +515,7 @@ fn protosynthesus_or_quarkdrive_on_switch_in(
     }
 }
 
-fn protosynthesis_volatile_from_side(side: &Side) -> PokemonVolatileStatus {
+pub fn protosynthesis_volatile_from_side(side: &Side) -> PokemonVolatileStatus {
     match side.calculate_highest_stat() {
         PokemonBoostableStat::Attack => PokemonVolatileStatus::PROTOSYNTHESISATK,
         PokemonBoostableStat::Defense => PokemonVolatileStatus::PROTOSYNTHESISDEF,
@@ -526,7 +526,7 @@ fn protosynthesis_volatile_from_side(side: &Side) -> PokemonVolatileStatus {
     }
 }
 
-fn quarkdrive_volatile_from_side(side: &Side) -> PokemonVolatileStatus {
+pub fn quarkdrive_volatile_from_side(side: &Side) -> PokemonVolatileStatus {
     match side.calculate_highest_stat() {
         PokemonBoostableStat::Attack => PokemonVolatileStatus::QUARKDRIVEATK,
         PokemonBoostableStat::Defense => PokemonVolatileStatus::QUARKDRIVEDEF,

@@ -215,6 +215,7 @@ engine's approximated hit counts.
 - **A move that goes through Substitute also applies its secondary status**, for example Relic Song and Infiltrator moves.
 - **Weather Ball and Solar Beam ignore weather that Cloud Nine or Air Lock suppresses.**
 - **A Pokemon whose Choice item is stolen by Magician or Thief can use its other moves again.**
+- **Booster Energy raises the stat that is highest when the terrain or sun ends**, not the one raised before.
 
 ## Existing tests that were changed
 
