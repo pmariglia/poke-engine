@@ -782,6 +782,24 @@ pub fn choice_after_damage_hit(
     hit_sub: bool,
 ) {
     let (attacking_side, defending_side) = state.get_both_sides(attacking_side_ref);
+    if choice.move_id == Choices::GLAIVERUSH
+        && attacking_side.get_active_immutable().hp > 0
+        && !attacking_side
+            .volatile_statuses
+            .contains(&PokemonVolatileStatus::GLAIVERUSH)
+    {
+        attacking_side
+            .volatile_statuses
+            .insert(PokemonVolatileStatus::GLAIVERUSH);
+        instructions
+            .instruction_list
+            .push(Instruction::ApplyVolatileStatus(
+                ApplyVolatileStatusInstruction {
+                    side_ref: *attacking_side_ref,
+                    volatile_status: PokemonVolatileStatus::GLAIVERUSH,
+                },
+            ));
+    }
     let attacker_active = attacking_side.get_active();
     if choice.flags.recharge {
         let instruction = Instruction::ApplyVolatileStatus(ApplyVolatileStatusInstruction {

@@ -1508,6 +1508,14 @@ fn check_move_hit_or_miss(
         accuracy_boost = (accuracy_boost - defending_side.evasion_boost).min(6);
     }
     let mut percent_hit = ((choice.accuracy / 100.0) * boosted_accuracy(accuracy_boost)).min(1.0);
+    if choice.target == MoveTarget::Opponent
+        && !choice.blocked
+        && defending_side
+            .volatile_statuses
+            .contains(&PokemonVolatileStatus::GLAIVERUSH)
+    {
+        percent_hit = 1.0;
+    }
     if Some((0, 0)) == damage {
         percent_hit = 0.0;
     }
@@ -2519,6 +2527,19 @@ fn generate_instructions_from_move_with_applied_prefix(
     }
 
     let side = state.get_side(&attacking_side);
+    if side
+        .volatile_statuses
+        .remove_with_check(&PokemonVolatileStatus::GLAIVERUSH)
+    {
+        incoming_instructions
+            .instruction_list
+            .push(Instruction::RemoveVolatileStatus(
+                RemoveVolatileStatusInstruction {
+                    side_ref: attacking_side,
+                    volatile_status: PokemonVolatileStatus::GLAIVERUSH,
+                },
+            ));
+    }
     if side
         .volatile_statuses
         .contains(&PokemonVolatileStatus::ENCORE)
