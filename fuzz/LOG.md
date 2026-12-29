@@ -334,7 +334,7 @@ Each of these needs a design decision or new state, so I left the engine as it i
 - **Eviolite** boosts every holder, because the engine does not know which Pokemon can still evolve. It only matters when Trick gives it to a fully evolved Pokemon.
 - **Lash Out** doubles when the user's stats were lowered this turn, which is not tracked.
 - **Magnet Rise** never ends, because it has no duration.
-- **Outrage's lock and confusion** change at the end of the turn. In Showdown the lock ends and the confusion starts right after the last use, so a Lum Berry is gone before the opponent moves, and the user is already free if the opponent then uses a move like U-turn. A Choice item from Trick on that turn also keeps the other moves locked for one turn too long.
+- **Outrage's lock and confusion** change at the end of the turn. In Showdown the lock ends and the confusion starts right after the last use, so a Lum Berry is gone before the opponent moves, and the user is already free if the opponent then uses a move like U-turn. If the opponent then gives it a Choice item with Trick, the user should choose any move next turn, but the engine keeps the other moves disabled.
 - **Multi-hit moves that break Disguise or Ice Face** do no damage with their later hits.
 - **Cute Charm** does nothing, because Attract is not implemented.
 - **Alluring Voice and Burning Jealousy** do not confuse or burn a target whose stats rose this turn.
