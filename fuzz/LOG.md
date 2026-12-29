@@ -132,6 +132,7 @@ engine's approximated hit counts.
 - **Liquid Ooze turns Leech Seed's healing into damage.**
 - **Beat Up hits once per healthy party member.** It did nothing before in gen 5+. The state has no base stats, so each member's base Attack is worked out from its Attack stat.
 - **Encore fails against Sleep Talk, Metronome and other moves that call moves** (gen 5+).
+- **The charging turn of a move such as Meteor Beam is not blocked by Protect.**
 
 ## Existing tests that were changed
 

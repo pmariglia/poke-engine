@@ -2435,6 +2435,7 @@ fn before_move(
         choice.flags.drag = false;
     }
 
+    let mut is_charging = false;
     // Update Choice for `charge` moves
     if choice.flags.charge {
         let charge_volatile_status = charge_choice_to_volatile(&choice.move_id);
@@ -2442,6 +2443,7 @@ fn before_move(
             .volatile_statuses
             .contains(&charge_volatile_status)
         {
+            is_charging = true;
             choice.remove_all_effects();
             choice.volatile_status = Some(VolatileStatus {
                 target: MoveTarget::User,
@@ -2466,6 +2468,7 @@ fn before_move(
         || defending_side
             .volatile_statuses
             .contains(&PokemonVolatileStatus::SILKTRAP))
+        && !is_charging
         && blocked_by_protect
     {
         choice.remove_effects_for_protect();
