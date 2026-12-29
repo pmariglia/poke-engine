@@ -36,6 +36,7 @@ engine's approximated hit counts.
 - **Sheer Force boosted moves no longer take Life Orb recoil** (gen 5+). Moves without a secondary effect still do.
 - **Defog lowers the target's evasion**, unless it is behind a Substitute, and lowered evasion now makes moves more accurate. Raised evasion is still ignored, because the engine stores moves that never miss as 100% accurate.
 - **Rest fails at full HP** and when an ability (Insomnia, Vital Spirit, Sweet Veil, Purifying Salt, ...) or a terrain under a grounded user prevents sleep. Electric Terrain used to block it for ungrounded users too.
+- **Curse.** Non-Ghost users only get the boosts (they also received the CURSE volatile). Ghost users pay half their HP to curse the target, which then loses 1/4 of its HP every turn. Gens 1-3 are unchanged.
 
 ## Existing tests that were changed
 
@@ -48,6 +49,7 @@ engine's approximated hit counts.
 - `test_cannot_ohko_versus_study`: skipped in gen 4, where Sturdy only blocks OHKO moves.
 - `test_healblock_*`: now expect the turn counter instructions.
 - `test_defog_clears_terrain`, `test_defog_clears_terrain_and_side_conditions`, `test_defog_does_not_change_terrain_if_terrain_is_none`: Defog now lowers evasion first.
+- Four `test_*sleeptalk*` tests: a non-Ghost Curse no longer applies the CURSE volatile.
 
 ## Reverted for slowdown
 

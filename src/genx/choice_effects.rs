@@ -5,6 +5,7 @@ use super::items::{get_choice_move_disable_instructions, Items};
 use super::state::{PokemonVolatileStatus, Terrain, Weather};
 use crate::choices::{
     Boost, Choice, Choices, Effect, Heal, MoveCategory, MoveTarget, Secondary, StatBoosts,
+    VolatileStatus,
 };
 use crate::instruction::{
     ApplyVolatileStatusInstruction, BoostInstruction, ChangeItemInstruction,
@@ -76,6 +77,29 @@ pub fn modify_choice(
             if attacker.hp == attacker.maxhp {
                 attacker_choice.volatile_status = None
             }
+        }
+        Choices::CURSE
+            if attacking_side
+                .get_active_immutable()
+                .has_type(&PokemonType::GHOST) =>
+        {
+            attacker_choice.target = MoveTarget::Opponent;
+            attacker_choice.boost = None;
+            #[cfg(feature = "gen4")]
+            if defending_side
+                .volatile_statuses
+                .contains(&PokemonVolatileStatus::SUBSTITUTE)
+            {
+                return;
+            }
+            attacker_choice.volatile_status = Some(VolatileStatus {
+                target: MoveTarget::Opponent,
+                volatile_status: PokemonVolatileStatus::CURSE,
+            });
+        }
+        Choices::CURSE => {
+            attacker_choice.target = MoveTarget::User;
+            attacker_choice.volatile_status = None;
         }
         Choices::ELECTROSHOT => {
             if state.weather_is_active(&Weather::RAIN) {
@@ -1456,6 +1480,23 @@ pub fn choice_special_effect(
         Choices::HAZE => {
             state.reset_boosts(&SideReference::SideOne, &mut instructions.instruction_list);
             state.reset_boosts(&SideReference::SideTwo, &mut instructions.instruction_list);
+        }
+        Choices::CURSE
+            if choice.volatile_status.is_some()
+                && defending_side.get_active_immutable().hp > 0
+                && !defending_side
+                    .volatile_statuses
+                    .contains(&PokemonVolatileStatus::CURSE) =>
+        {
+            let attacker = attacking_side.get_active();
+            let damage_amount = cmp::min(attacker.maxhp / 2, attacker.hp);
+            attacker.hp -= damage_amount;
+            instructions
+                .instruction_list
+                .push(Instruction::Damage(DamageInstruction {
+                    side_ref: *attacking_side_ref,
+                    damage_amount,
+                }));
         }
         Choices::REST => {
             let terrain_prevents_sleep = state.terrain_is_active(&Terrain::ELECTRICTERRAIN)

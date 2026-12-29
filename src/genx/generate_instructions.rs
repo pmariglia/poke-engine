@@ -3445,7 +3445,6 @@ fn add_end_of_turn_instructions(
         }
     }
 
-    // grassy terrain healing
     if state.terrain.terrain_type == Terrain::GRASSYTERRAIN && state.terrain.turns_remaining > 0 {
         for side_ref in sides {
             let side = state.get_side(side_ref);
@@ -3636,7 +3635,26 @@ fn add_end_of_turn_instructions(
         ability_poison_heal(state, side_ref, &mut incoming_instructions);
     }
 
-    // partial trapping / salt cure
+    for side_ref in sides {
+        let side = state.get_side(side_ref);
+        if side
+            .volatile_statuses
+            .contains(&PokemonVolatileStatus::CURSE)
+        {
+            let active_pkmn = side.get_active();
+            if active_pkmn.hp > 0 && active_pkmn.ability != Abilities::MAGICGUARD {
+                let damage_amount = cmp::min(cmp::max(active_pkmn.maxhp / 4, 1), active_pkmn.hp);
+                active_pkmn.hp -= damage_amount;
+                incoming_instructions
+                    .instruction_list
+                    .push(Instruction::Damage(DamageInstruction {
+                        side_ref: *side_ref,
+                        damage_amount,
+                    }));
+            }
+        }
+    }
+
     for side_ref in sides {
         if state.get_side(side_ref).get_active().hp == 0 {
             continue;
