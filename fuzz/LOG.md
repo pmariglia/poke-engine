@@ -146,6 +146,7 @@ engine's approximated hit counts.
 - **A berry that Heal Block prevented is eaten as soon as Heal Block ends.**
 - **Substitute frees its user from Magma Storm, Whirlpool and similar moves.**
 - **Shed Tail fails if its user is the last Pokemon.**
+- **Defog does not remove Reflect, Light Screen or Aurora Veil from the user's own side.**
 
 ## Existing tests that were changed
 

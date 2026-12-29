@@ -8487,11 +8487,6 @@ mod tests {
                     previous_terrain_turns_remaining: 1,
                 }),
                 Instruction::ChangeSideCondition(ChangeSideConditionInstruction {
-                    side_ref: SideReference::SideOne,
-                    side_condition: PokemonSideCondition::Reflect,
-                    amount: -1,
-                }),
-                Instruction::ChangeSideCondition(ChangeSideConditionInstruction {
                     side_ref: SideReference::SideTwo,
                     side_condition: PokemonSideCondition::Reflect,
                     amount: -1,

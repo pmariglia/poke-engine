@@ -1350,7 +1350,14 @@ pub fn choice_hazard_clear(
                     let side_condition_num = state
                         .get_side_immutable(&side)
                         .get_side_condition(side_condition);
-                    if side_condition_num > 0 {
+                    let is_own_screen = side == *attacking_side_ref
+                        && matches!(
+                            side_condition,
+                            PokemonSideCondition::Reflect
+                                | PokemonSideCondition::LightScreen
+                                | PokemonSideCondition::AuroraVeil
+                        );
+                    if side_condition_num > 0 && !is_own_screen {
                         let i = Instruction::ChangeSideCondition(ChangeSideConditionInstruction {
                             side_ref: side,
                             side_condition: side_condition,
