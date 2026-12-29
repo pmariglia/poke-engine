@@ -272,6 +272,11 @@ fn generate_instructions_from_switch(
         false,
         incoming_instructions,
     );
+    activate_waiting_trace(
+        state,
+        switching_side_ref.get_other_side(),
+        incoming_instructions,
+    );
 }
 
 fn faster_side(state: &State) -> Option<SideReference> {
@@ -312,6 +317,7 @@ fn generate_instructions_from_double_switch(
                 incoming_instructions,
             );
         }
+        activate_waiting_trace(state, first, incoming_instructions);
         (first, faster.is_none())
     } else {
         let faster = faster_side(state);
@@ -751,13 +757,16 @@ fn generate_instructions_from_switch_in_effects(
     for side_ref in [SideReference::SideOne, SideReference::SideTwo] {
         use_white_herb(state, side_ref, incoming_instructions);
     }
+}
 
-    let other_side_ref = switching_side_ref.get_other_side();
-    let other_active = state
-        .get_side_immutable(&other_side_ref)
-        .get_active_immutable();
-    if other_active.ability == Abilities::TRACE && other_active.hp > 0 {
-        ability_on_switch_in(state, &other_side_ref, incoming_instructions);
+fn activate_waiting_trace(
+    state: &mut State,
+    side_ref: SideReference,
+    incoming_instructions: &mut StateInstructions,
+) {
+    let active = state.get_side_immutable(&side_ref).get_active_immutable();
+    if active.ability == Abilities::TRACE && active.hp > 0 {
+        ability_on_switch_in(state, &side_ref, incoming_instructions);
     }
 }
 
@@ -2087,6 +2096,11 @@ fn get_instructions_from_drag(
             state,
             dragged_side_ref,
             hazards_ignore_ability,
+            &mut cloned_instructions,
+        );
+        activate_waiting_trace(
+            state,
+            dragged_side_ref.get_other_side(),
             &mut cloned_instructions,
         );
         cloned_instructions.update_percentage(1.0 / num_alive_reserve as f32);

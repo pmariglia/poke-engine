@@ -23850,6 +23850,53 @@ fn test_unnerve_prevents_lumberry_from_curing_a_new_status() {
 }
 
 #[test]
+fn test_traced_intimidate_activates_once_when_both_pokemon_are_replaced() {
+    for (side_one_speed, side_two_speed) in [(50, 100), (100, 50)] {
+        let mut state = State::default();
+        state.side_one.get_active().hp = 0;
+        state.side_two.get_active().hp = 0;
+        state.side_one.pokemon[PokemonIndex::P1].ability = Abilities::TRACE;
+        state.side_one.pokemon[PokemonIndex::P1].speed = side_one_speed;
+        state.side_two.pokemon[PokemonIndex::P1].ability = Abilities::INTIMIDATE;
+        state.side_two.pokemon[PokemonIndex::P1].speed = side_two_speed;
+
+        let vec_of_instructions = generate_instructions_with_state_assertion(
+            &mut state,
+            &MoveChoice::Switch(PokemonIndex::P1),
+            &MoveChoice::Switch(PokemonIndex::P1),
+        );
+
+        assert_eq!(1, vec_of_instructions.len());
+        state.apply_instructions(&vec_of_instructions[0].instruction_list);
+        assert_eq!(Abilities::INTIMIDATE, state.side_one.get_active().ability);
+        assert_eq!(-1, state.side_one.attack_boost);
+        assert_eq!(-1, state.side_two.attack_boost);
+    }
+}
+
+#[test]
+fn test_trace_activates_when_a_traceable_pokemon_is_dragged_in() {
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::TRACE;
+    for pokemon in state.side_two.pokemon.pkmn.iter_mut().skip(1) {
+        pokemon.ability = Abilities::SHARPNESS;
+    }
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::WHIRLWIND,
+        Choices::SPLASH,
+    );
+
+    assert_eq!(5, vec_of_instructions.len());
+    for instructions in &vec_of_instructions {
+        state.apply_instructions(&instructions.instruction_list);
+        assert_eq!(Abilities::SHARPNESS, state.side_one.get_active().ability);
+        state.reverse_instructions(&instructions.instruction_list);
+    }
+}
+
+#[test]
 fn test_technician() {
     let mut state = State::default();
     state.side_one.get_active().ability = Abilities::TECHNICIAN;

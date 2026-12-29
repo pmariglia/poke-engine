@@ -308,6 +308,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Dancer does not copy a dance while a Choice item locks its Pokemon into another move.**
 - **Mirror Armor reflects the stat drops from Gulp Missile and Cotton Down**, and the attacker's own Substitute does not block them.
 - **Unnerve prevents Lum Berry and Chesto Berry from curing a status right when it is inflicted.**
+- **A traced Intimidate activates once when both sides replace a fainted Pokemon.**
 
 ## Existing tests that were changed
 
