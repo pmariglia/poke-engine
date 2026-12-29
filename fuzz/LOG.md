@@ -56,6 +56,7 @@ engine's approximated hit counts.
 - **Wind Rider raises Attack when Tailwind starts and when switching in while it is active.**
 - **Mirror Armor reflects stat drops caused by the opponent**, including Intimidate, Defog and Sticky Web.
 - **Alluring Voice confuses and Burning Jealousy burns a target that raised its own stats earlier in the turn.** Boosts from items or abilities in the same turn are not tracked.
+- **Cheek Pouch heals 1/3 of max HP after eating a Sitrus, Lum or single-status berry.**
 
 ## Existing tests that were changed
 

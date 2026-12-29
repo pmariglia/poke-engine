@@ -398,6 +398,25 @@ fn lum_berry(
             new_item: Items::NONE,
         }));
     active_pkmn.item = Items::NONE;
+    cheek_pouch(side_ref, attacking_side, instructions);
+}
+
+fn cheek_pouch(side_ref: &SideReference, side: &mut Side, instructions: &mut StateInstructions) {
+    let healing_is_blocked = side.healing_is_blocked();
+    let active_pkmn = side.get_active();
+    if active_pkmn.ability != Abilities::CHEEKPOUCH || active_pkmn.hp <= 0 || healing_is_blocked {
+        return;
+    }
+    let heal_amount = cmp::min(active_pkmn.maxhp / 3, active_pkmn.maxhp - active_pkmn.hp);
+    if heal_amount > 0 {
+        active_pkmn.hp += heal_amount;
+        instructions
+            .instruction_list
+            .push(Instruction::Heal(HealInstruction {
+                side_ref: *side_ref,
+                heal_amount,
+            }));
+    }
 }
 
 fn sitrus_berry(
@@ -422,6 +441,7 @@ fn sitrus_berry(
             new_item: Items::NONE,
         }));
     active_pkmn.item = Items::NONE;
+    cheek_pouch(side_ref, attacking_side, instructions);
 }
 
 // A single-status-cure berry (Cheri/Chesto/Aspear/Pecha/Rawst): consume the berry and
@@ -444,6 +464,7 @@ fn status_cure_berry(
         }));
     active_pkmn.item = Items::NONE;
     add_remove_status_instructions(instructions, active_index, *side_ref, attacking_side);
+    cheek_pouch(side_ref, attacking_side, instructions);
 }
 
 fn boost_berry(
