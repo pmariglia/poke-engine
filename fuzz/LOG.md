@@ -366,7 +366,7 @@ Each of these needs a design decision or new state, so I left the engine as it i
 - **Confusion** cannot end on the turn its Pokemon wakes up.
 - **Encore** works on a Pokemon that has not moved yet because of paralysis, sleep or flinching. The engine records the chosen move even if it was not used. For the same reason Encore can fail when it should work: a sleeping Sableye that chose Encore was encored into its last used move.
 - **Knock Off into Pickpocket**: Pickpocket should steal the attacker's item after Knock Off removes its own.
-- **Dancer** does not copy dances that do damage, such as Revelation Dance.
+- **Dancer** does not copy dances that do damage, such as Revelation Dance. A copied dance also always works, while confusion or paralysis can stop it in Showdown. That needs a branch after the move of the opponent.
 - **Magic Bounce** does not reflect Whirlwind and Roar.
 - **Anger Shell** should not activate if a multi-hit move triggers a Sitrus Berry that heals above half HP.
 - **Sitrus Berry** is eaten after the last hit of a multi-hit move, not between hits.
