@@ -15660,6 +15660,41 @@ fn test_embodyaspect_speed_boost_applies_to_the_turn_order() {
     assert_eq!(Some(SideReference::SideTwo), first_damage);
 }
 
+#[cfg(not(any(feature = "gen4", feature = "gen5")))]
+#[test]
+fn test_bounced_partingshot_switches_out_the_holder_of_magicbounce() {
+    let mut state = State::default();
+    state.side_two.get_active().ability = Abilities::MAGICBOUNCE;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::PARTINGSHOT,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::Boost(BoostInstruction {
+                side_ref: SideReference::SideOne,
+                stat: PokemonBoostableStat::Attack,
+                amount: -1,
+            }),
+            Instruction::Boost(BoostInstruction {
+                side_ref: SideReference::SideOne,
+                stat: PokemonBoostableStat::SpecialAttack,
+                amount: -1,
+            }),
+            Instruction::ToggleSideTwoForceSwitch,
+            Instruction::SetSideOneMoveSecondSwitchOutMove(SetSecondMoveSwitchOutMoveInstruction {
+                new_choice: Choices::NONE,
+                previous_choice: Choices::NONE,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
 #[test]
 fn test_iceface_eiscue_taking_physical_hit() {
     let mut state = State::default();

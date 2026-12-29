@@ -250,6 +250,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Psychic Terrain does not block entry hazards from a Prankster user**, because they target the side and not the Pokemon.
 - **Trace does not copy Gulp Missile**, which cannot be suppressed.
 - **The turn order uses the speed after terastallizing or mega evolving** (gen 7+), such as the boost from Embody Aspect.
+- **A Parting Shot reflected by Magic Bounce switches out the Pokemon that reflected it.**
 
 ## Existing tests that were changed
 

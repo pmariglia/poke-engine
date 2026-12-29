@@ -6333,7 +6333,15 @@ fn run_move(
     // U-turn, Volt Switch, Baton Pass, etc.
     // This deals with a bunch of flags that are required for the next turn to run properly
     if choice.flags.pivot && survives_own_secondaries(state, choice, &attacking_side) {
-        match attacking_side {
+        let is_bounced =
+            choice.move_id == Choices::PARTINGSHOT && choice.target == MoveTarget::User;
+        let pivoting_side = if is_bounced {
+            attacking_side.get_other_side()
+        } else {
+            attacking_side
+        };
+        let saves_second_move = choice.first_move && !is_bounced;
+        match pivoting_side {
             SideReference::SideOne => {
                 if state.side_one.visible_alive_pkmn() > 1 {
                     if choice.move_id == Choices::BATONPASS {
@@ -6360,7 +6368,7 @@ fn run_move(
                         .instruction_list
                         .push(Instruction::ToggleSideOneForceSwitch);
 
-                    if choice.first_move && state.side_two.get_active_immutable().hp > 0 {
+                    if saves_second_move && state.side_two.get_active_immutable().hp > 0 {
                         instructions.instruction_list.push(
                             Instruction::SetSideTwoMoveSecondSwitchOutMove(
                                 SetSecondMoveSwitchOutMoveInstruction {
@@ -6413,7 +6421,7 @@ fn run_move(
                         .instruction_list
                         .push(Instruction::ToggleSideTwoForceSwitch);
 
-                    if choice.first_move && state.side_one.get_active_immutable().hp > 0 {
+                    if saves_second_move && state.side_one.get_active_immutable().hp > 0 {
                         instructions.instruction_list.push(
                             Instruction::SetSideOneMoveSecondSwitchOutMove(
                                 SetSecondMoveSwitchOutMoveInstruction {
