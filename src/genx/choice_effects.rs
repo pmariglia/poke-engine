@@ -18,6 +18,7 @@ use crate::instruction::{
     StateInstructions, ToggleTrickRoomInstruction,
 };
 use crate::pokemon::PokemonName;
+use crate::state::VolatileStatusBitset;
 use crate::state::{
     pokemon_index_iter, LastUsedMove, Pokemon, PokemonBoostableStat, PokemonSideCondition,
     PokemonStatus, PokemonType, Side, SideReference, State,
@@ -443,6 +444,28 @@ pub fn modify_choice(
         Choices::STEELROLLER => {
             if state.terrain.terrain_type == Terrain::NONE {
                 attacker_choice.base_power = 0.0;
+            }
+        }
+        Choices::PARTINGSHOT => {
+            let target = defending_side.get_active_immutable();
+            let limit = if target.ability == Abilities::CONTRARY {
+                6
+            } else {
+                -6
+            };
+            let no_volatiles = VolatileStatusBitset::default();
+            let boost_fails = |stat: PokemonBoostableStat, current_boost: i8| {
+                current_boost == limit
+                    || target.immune_to_stats_lowered_by_opponent(&stat, &no_volatiles)
+            };
+            if target.ability != Abilities::MIRRORARMOR
+                && boost_fails(PokemonBoostableStat::Attack, defending_side.attack_boost)
+                && boost_fails(
+                    PokemonBoostableStat::SpecialAttack,
+                    defending_side.special_attack_boost,
+                )
+            {
+                attacker_choice.flags.pivot = false;
             }
         }
         Choices::STRENGTHSAP

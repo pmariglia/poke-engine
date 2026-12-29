@@ -136,6 +136,7 @@ engine's approximated hit counts.
 - **Beak Blast burns a Pokemon that makes contact before the move is used.**
 - **Protosynthesis and Quark Drive activate when sun or Electric Terrain starts while their Pokemon is already in battle.**
 - **Download does not activate when the opponent has fainted.**
+- **Parting Shot does not switch its user out when it fails to lower a stat** (gen 7+).
 
 ## Existing tests that were changed
 

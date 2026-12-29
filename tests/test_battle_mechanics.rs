@@ -29452,3 +29452,22 @@ fn test_download_does_not_activate_against_a_fainted_pokemon() {
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[cfg(not(any(feature = "gen4", feature = "gen5", feature = "gen6")))]
+#[test]
+fn test_partingshot_does_not_switch_when_the_stat_drops_fail() {
+    let mut state = State::default();
+    state.side_two.get_active().ability = Abilities::CLEARBODY;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::PARTINGSHOT,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
