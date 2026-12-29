@@ -45,14 +45,20 @@ const CHOICE_THAWS_USER: [Choices; 10] = [
 
 // heavy metal doubles a pokemon's weight and light metal halves it
 fn weight_kg(pkmn: &Pokemon, ignore_ability: bool) -> f32 {
+    let weight = match pkmn.id {
+        PokemonName::MINIORMETEOR => 40.0,
+        PokemonName::PALAFINHERO => 97.4,
+        _ if pkmn.ability == Abilities::SHIELDSDOWN => 0.3,
+        _ => pkmn.weight_kg,
+    };
     if ignore_ability {
-        return pkmn.weight_kg;
+        return weight;
     }
     match pkmn.ability {
-        Abilities::HEAVYMETAL => pkmn.weight_kg * 2.0,
+        Abilities::HEAVYMETAL => weight * 2.0,
         // PS works in hectograms and truncates
-        Abilities::LIGHTMETAL => ((pkmn.weight_kg * 10.0 / 2.0).trunc() / 10.0).max(0.1),
-        _ => pkmn.weight_kg,
+        Abilities::LIGHTMETAL => ((weight * 10.0 / 2.0).trunc() / 10.0).max(0.1),
+        _ => weight,
     }
 }
 

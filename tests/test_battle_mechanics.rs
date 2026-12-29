@@ -23542,6 +23542,34 @@ fn test_destinybond_ends_when_its_user_attacks_without_a_target() {
         .contains(&PokemonVolatileStatus::DESTINYBOND));
 }
 
+#[cfg(any(feature = "gen7", feature = "gen8", feature = "gen9"))]
+#[test]
+fn test_grassknot_uses_the_weight_of_minior_meteor() {
+    let mut hp = vec![];
+    for (id, ability, weight) in [
+        (PokemonName::MINIORMETEOR, Abilities::SHIELDSDOWN, 0.3),
+        (PokemonName::NONE, Abilities::NONE, 40.0),
+    ] {
+        let mut state = State::default();
+        state.side_two.get_active().id = id;
+        state.side_two.get_active().ability = ability;
+        state.side_two.get_active().weight_kg = weight;
+        state.side_two.get_active().hp = 400;
+        state.side_two.get_active().maxhp = 400;
+
+        let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+            &mut state,
+            Choices::GRASSKNOT,
+            Choices::SPLASH,
+        );
+
+        assert_eq!(1, vec_of_instructions.len());
+        state.apply_instructions(&vec_of_instructions[0].instruction_list);
+        hp.push(state.side_two.get_active().hp);
+    }
+    assert_eq!(hp[0], hp[1]);
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();
