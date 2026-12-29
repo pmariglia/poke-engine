@@ -168,7 +168,7 @@ function convertSide(battle, side, order) {
 		lastUsed,
 		false,
 	].join('=');
-	return { serialized, saved, active };
+	return { serialized, saved, active, item: active.item };
 }
 
 function convert(battle, orders) {

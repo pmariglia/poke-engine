@@ -141,7 +141,7 @@ async function play(game) {
 			count(stats.skipped, verdict);
 			continue;
 		}
-		const omission = omissions.find(o => o.test({ verdict, details, log, battle, active: pre.value.sides.map(s => s.active), choices }));
+		const omission = omissions.find(o => o.test({ verdict, details, log, battle, active: pre.value.sides.map(s => s.active), items: pre.value.sides.map(s => s.item), choices }));
 		if (omission) {
 			count(stats.omitted, omission.id);
 			continue;
