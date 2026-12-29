@@ -2306,7 +2306,7 @@ fn use_up_charge(
 }
 
 fn move_has_no_effect(state: &State, choice: &Choice, attacking_side_ref: &SideReference) -> bool {
-    let (_attacking_side, defending_side) = state.get_both_sides_immutable(attacking_side_ref);
+    let (attacking_side, defending_side) = state.get_both_sides_immutable(attacking_side_ref);
     let defender = defending_side.get_active_immutable();
 
     #[cfg(not(any(feature = "gen4", feature = "gen5")))]
@@ -2325,6 +2325,10 @@ fn move_has_no_effect(state: &State, choice: &Choice, attacking_side_ref: &SideR
                 defender.ability,
                 Abilities::LIGHTNINGROD | Abilities::MOTORDRIVE | Abilities::VOLTABSORB
             ))
+    {
+        return true;
+    } else if matches!(choice.move_id, Choices::HEALINGWISH | Choices::LUNARDANCE)
+        && attacking_side.visible_alive_pkmn() <= 1
     {
         return true;
     } else if choice.move_id == Choices::ENCORE {

@@ -189,6 +189,7 @@ engine's approximated hit counts.
 - **Trick between two Pokemon with the same Choice item unlocks their moves.**
 - **Sleep Talk uses 1 PP on the turn its user wakes up**, although it fails.
 - **Charge is used up even if the Electric move is stopped by sleep, freeze, paralysis or flinching.**
+- **Healing Wish and Lunar Dance fail if their user is the last Pokemon.**
 
 ## Existing tests that were changed
 
