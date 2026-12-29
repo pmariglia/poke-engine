@@ -59,6 +59,7 @@ engine's approximated hit counts.
 - **Cheek Pouch heals 1/3 of max HP after eating a Sitrus, Lum or single-status berry.**
 - **Shields Down changes Minior's forme on switching in and out**, not only at the end of the turn, and knows the base stats of every colour. The core forme always returns as `MINIOR`, so the fuzzer ignores the colour.
 - **Yawn checks for terrains and abilities that prevent sleep when it triggers**, and it can be applied to a Comatose Pokemon without effect.
+- **Status moves of a Pokemon with Mycelium Might go last in their priority bracket.**
 
 ## Existing tests that were changed
 

@@ -39,7 +39,7 @@ use crate::instruction::{
     ChangeStatusInstruction, DamageInstruction, Instruction, StateInstructions, SwitchInstruction,
 };
 use crate::state::{
-    DamageDealt, LastUsedMove, PokemonBoostableStat, PokemonIndex, PokemonMoveIndex,
+    DamageDealt, LastUsedMove, Pokemon, PokemonBoostableStat, PokemonIndex, PokemonMoveIndex,
     PokemonSideCondition, PokemonStatus, PokemonType, Side, SideMovesFirst, SideReference, State,
 };
 use std::cmp;
@@ -3179,6 +3179,10 @@ fn modify_choice_priority(state: &State, side_reference: &SideReference, choice:
     }
 }
 
+fn moves_last_in_priority_bracket(pokemon: &Pokemon, choice: &Choice) -> bool {
+    pokemon.ability == Abilities::MYCELIUMMIGHT && choice.category == MoveCategory::Status
+}
+
 fn moves_first(
     state: &State,
     side_one_choice: &Choice,
@@ -3215,6 +3219,16 @@ fn moves_first(
     let side_one_active = state.side_one.get_active_immutable();
     let side_two_active = state.side_two.get_active_immutable();
     if side_one_choice.priority == side_two_choice.priority {
+        let side_one_moves_last = moves_last_in_priority_bracket(side_one_active, side_one_choice);
+        let side_two_moves_last = moves_last_in_priority_bracket(side_two_active, side_two_choice);
+        if side_one_moves_last != side_two_moves_last {
+            return if side_one_moves_last {
+                SideMovesFirst::SideTwo
+            } else {
+                SideMovesFirst::SideOne
+            };
+        }
+
         if side_one_active.item == Items::CUSTAPBERRY
             && side_one_active.hp < side_one_active.maxhp / 4
         {
