@@ -161,6 +161,7 @@ engine's approximated hit counts.
 - **Rocky Helmet damages the attacker once per hit**, and not at all with Magic Guard.
 - **Dark types do not stop hazards from a Prankster user.**
 - **Curse from a Pokemon that is not a Ghost type uses 1 PP against Pressure.**
+- **A reflected Encore fails**, because the user's last move is Encore itself.
 
 ## Existing tests that were changed
 

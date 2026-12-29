@@ -3044,7 +3044,9 @@ pub fn ability_modify_attack_against(
             }
         }
         Abilities::MAGICBOUNCE => {
-            if attacker_choice.flags.reflectable {
+            if attacker_choice.flags.reflectable && attacker_choice.move_id == Choices::ENCORE {
+                attacker_choice.remove_all_effects();
+            } else if attacker_choice.flags.reflectable {
                 if attacker_choice.move_id == Choices::STRENGTHSAP {
                     attacker_choice.heal = if attacking_side.attack_boost == -6 {
                         None
