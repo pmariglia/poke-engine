@@ -3317,12 +3317,18 @@ fn generate_instructions_from_move_with_applied_prefix(
         return;
     }
 
+    let mut continues_move = state
+        .get_side_immutable(&attacking_side)
+        .volatile_statuses
+        .contains(&PokemonVolatileStatus::LOCKEDMOVE);
+
     // If the move is a charge move, remove the volatile status if damage was done
     if choice.flags.charge {
         let side = state.get_side(&attacking_side);
         let volatile_status = charge_choice_to_volatile(&choice.move_id);
         if side.volatile_statuses.contains(&volatile_status) {
             choice.flags.charge = false;
+            continues_move = true;
             let instruction = Instruction::RemoveVolatileStatus(RemoveVolatileStatusInstruction {
                 side_ref: attacking_side,
                 volatile_status: volatile_status,
@@ -3392,6 +3398,7 @@ fn generate_instructions_from_move_with_applied_prefix(
     let kept_asleep = active.status == PokemonStatus::SLEEP && choice.move_id != Choices::SLEEPTALK;
     if active.moves[&choice.move_index].pp < 10
         && !kept_asleep
+        && !continues_move
         && !choice.sleep_talk_move
         && incoming_instructions.percentage > 0.0
     {
