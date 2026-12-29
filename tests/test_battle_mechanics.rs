@@ -24212,6 +24212,31 @@ fn test_eiscuenoice_takes_damage_after_a_pokemon_changed_forme_while_switching_o
     assert!(state.side_two.get_active().hp < 100);
 }
 
+#[cfg(not(feature = "gen4"))]
+#[test]
+fn test_baddreams_damages_before_chestoberry_cures_sleep_from_yawn() {
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::BADDREAMS;
+    state.side_two.get_active().item = Items::CHESTOBERRY;
+    state
+        .side_two
+        .volatile_statuses
+        .insert(PokemonVolatileStatus::YAWN);
+    state.side_two.volatile_status_durations.yawn = 1;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SPLASH,
+        Choices::SPLASH,
+    );
+
+    assert_eq!(1, vec_of_instructions.len());
+    state.apply_instructions(&vec_of_instructions[0].instruction_list);
+    assert_eq!(88, state.side_two.get_active().hp);
+    assert_eq!(PokemonStatus::NONE, state.side_two.get_active().status);
+    assert_eq!(Items::NONE, state.side_two.get_active().item);
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();

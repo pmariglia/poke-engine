@@ -5664,7 +5664,9 @@ fn end_of_turn_volatiles(
                                 old_status: PokemonStatus::NONE,
                                 new_status: PokemonStatus::SLEEP,
                             }));
-                        berry_end_of_turn(state, side_ref, &mut incoming_instructions);
+                        if !will_be_hurt_by_bad_dreams(state, side_ref) {
+                            berry_end_of_turn(state, side_ref, &mut incoming_instructions);
+                        }
                     }
                 }
                 _ => panic!(
@@ -6130,6 +6132,14 @@ fn add_end_of_turn_instructions(
         }
         item_end_of_turn(state, side_ref, &mut incoming_instructions);
     }
+}
+
+fn will_be_hurt_by_bad_dreams(state: &State, side_ref: &SideReference) -> bool {
+    let (side, other_side) = state.get_both_sides_immutable(side_ref);
+    let opponent = other_side.get_active_immutable();
+    opponent.ability == Abilities::BADDREAMS
+        && opponent.hp > 0
+        && side.get_active_immutable().ability != Abilities::MAGICGUARD
 }
 
 #[cfg(not(feature = "gen4"))]
