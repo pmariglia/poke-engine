@@ -360,7 +360,7 @@ Each of these needs a design decision or new state, so I left the engine as it i
 - **Cute Charm** does nothing, because Attract is not implemented.
 - **Alluring Voice and Burning Jealousy** do not confuse or burn a target whose stats rose this turn.
 - **Confusion** cannot end on the turn its Pokemon wakes up.
-- **Encore** works on a Pokemon that has not moved yet because of paralysis, sleep or flinching. The engine records the chosen move even if it was not used.
+- **Encore** works on a Pokemon that has not moved yet because of paralysis, sleep or flinching. The engine records the chosen move even if it was not used. For the same reason Encore can fail when it should work: a sleeping Sableye that chose Encore was encored into its last used move.
 - **Knock Off into Pickpocket**: Pickpocket should steal the attacker's item after Knock Off removes its own.
 - **Dancer** does not copy dances that do damage, such as Revelation Dance.
 - **Magic Bounce** does not reflect Whirlwind and Roar.
