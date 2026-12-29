@@ -15,6 +15,7 @@ use crate::instruction::{
     ChangeItemInstruction, ChangeSideConditionInstruction, ChangeTerrain, ChangeType,
     ChangeVolatileStatusDurationInstruction, ChangeWeather, DamageInstruction,
     FormeChangeInstruction, HealInstruction, Instruction, StateInstructions,
+    ToggleAbilityTriggeredInstruction,
 };
 use crate::pokemon::PokemonName;
 use crate::state::{
@@ -712,6 +713,22 @@ fn crossed_half_hp(pkmn: &Pokemon, damage_dealt: i16) -> bool {
         && (pkmn.hp + damage_dealt) * 2 > pkmn.maxhp
 }
 
+#[cfg(any(feature = "gen9", feature = "champions"))]
+fn use_once_per_battle_ability(
+    side: &mut Side,
+    side_ref: &SideReference,
+    instructions: &mut StateInstructions,
+) {
+    side.get_active().ability_triggered = true;
+    instructions
+        .instruction_list
+        .push(Instruction::ToggleAbilityTriggered(
+            ToggleAbilityTriggeredInstruction {
+                side_ref: *side_ref,
+            },
+        ));
+}
+
 pub fn ability_after_damage_hit(
     state: &mut State,
     choice: &mut Choice,
@@ -740,7 +757,12 @@ pub fn ability_after_damage_hit(
             }
         }
         Abilities::BATTLEBOND => {
-            if damage_dealt > 0 && defending_side.get_active_immutable().hp == 0 {
+            if damage_dealt > 0
+                && defending_side.get_active_immutable().hp == 0
+                && !attacking_side.get_active_immutable().ability_triggered
+            {
+                #[cfg(any(feature = "gen9", feature = "champions"))]
+                use_once_per_battle_ability(attacking_side, side_ref, instructions);
                 apply_boost_instruction(
                     attacking_side,
                     &PokemonBoostableStat::Attack,
@@ -1678,7 +1700,9 @@ pub fn ability_on_switch_in(
                 instructions,
             );
         }
-        Abilities::INTREPIDSWORD => {
+        Abilities::INTREPIDSWORD if !active_pkmn.ability_triggered => {
+            #[cfg(any(feature = "gen9", feature = "champions"))]
+            use_once_per_battle_ability(attacking_side, side_ref, instructions);
             // no need to check for boost at +6 because we are switching in
             attacking_side.attack_boost += 1;
             instructions
@@ -1855,7 +1879,9 @@ pub fn ability_on_switch_in(
                 );
             }
         }
-        Abilities::DAUNTLESSSHIELD => {
+        Abilities::DAUNTLESSSHIELD if !active_pkmn.ability_triggered => {
+            #[cfg(any(feature = "gen9", feature = "champions"))]
+            use_once_per_battle_ability(attacking_side, side_ref, instructions);
             // no need to check for boost at +6 because we are switching in
             attacking_side.defense_boost += 1;
             instructions

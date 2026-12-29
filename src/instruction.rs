@@ -90,6 +90,7 @@ pub enum Instruction {
     ToggleSideOneForceSwitch,
     ToggleSideTwoForceSwitch,
     ToggleTerastallized(ToggleTerastallizedInstruction),
+    ToggleAbilityTriggered(ToggleAbilityTriggeredInstruction),
     ToggleMegaEvolved(ToggleMegaEvolvedInstruction),
     TeamPreviewFaintIndex(SideReference, PokemonIndex),
     ToggleTeamPreview,
@@ -289,6 +290,9 @@ impl fmt::Debug for Instruction {
             }
             Instruction::ToggleShedTailing(s) => {
                 write!(f, "ToggleShedTailing {:?}", s.side_ref)
+            }
+            Instruction::ToggleAbilityTriggered(s) => {
+                write!(f, "ToggleAbilityTriggered {:?}", s.side_ref)
             }
             Instruction::ToggleTerastallized(s) => {
                 write!(f, "ToggleTerastallized {:?}", s.side_ref)
@@ -563,6 +567,11 @@ pub struct ToggleTrickRoomInstruction {
     pub currently_active: bool,
     pub new_trickroom_turns_remaining: i8,
     pub previous_trickroom_turns_remaining: i8,
+}
+
+#[derive(Debug, PartialEq, Clone)]
+pub struct ToggleAbilityTriggeredInstruction {
+    pub side_ref: SideReference,
 }
 
 #[derive(Debug, PartialEq, Clone)]

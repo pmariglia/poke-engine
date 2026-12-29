@@ -10,6 +10,8 @@ use poke_engine::engine::generate_instructions::{
 use poke_engine::engine::items::Items;
 use poke_engine::engine::state::{MoveChoice, PokemonVolatileStatus, Terrain, Weather};
 use poke_engine::instruction::Instruction::ToggleSideOneForceSwitch;
+#[cfg(any(feature = "gen9", feature = "champions"))]
+use poke_engine::instruction::ToggleAbilityTriggeredInstruction;
 use poke_engine::instruction::{
     ApplyVolatileStatusInstruction, BoostInstruction, ChangeAbilityInstruction,
     ChangeDamageDealtDamageInstruction, ChangeDamageDealtMoveCategoryInstruction,
@@ -1888,6 +1890,9 @@ fn test_gen9_battlebond_boost() {
                 side_ref: SideReference::SideTwo,
                 damage_amount: 1,
             }),
+            Instruction::ToggleAbilityTriggered(ToggleAbilityTriggeredInstruction {
+                side_ref: SideReference::SideOne,
+            }),
             Instruction::Boost(BoostInstruction {
                 side_ref: SideReference::SideOne,
                 stat: PokemonBoostableStat::Attack,
@@ -1928,6 +1933,9 @@ fn test_battlebond_gen9_does_not_overboost() {
             Instruction::Damage(DamageInstruction {
                 side_ref: SideReference::SideTwo,
                 damage_amount: 1,
+            }),
+            Instruction::ToggleAbilityTriggered(ToggleAbilityTriggeredInstruction {
+                side_ref: SideReference::SideOne,
             }),
             Instruction::Boost(BoostInstruction {
                 side_ref: SideReference::SideOne,
@@ -18151,6 +18159,10 @@ fn test_dauntlessshield() {
                 previous_index: PokemonIndex::P0,
                 next_index: PokemonIndex::P1,
             }),
+            #[cfg(any(feature = "gen9", feature = "champions"))]
+            Instruction::ToggleAbilityTriggered(ToggleAbilityTriggeredInstruction {
+                side_ref: SideReference::SideOne,
+            }),
             Instruction::Boost(BoostInstruction {
                 side_ref: SideReference::SideOne,
                 stat: PokemonBoostableStat::Defense,
@@ -18179,6 +18191,10 @@ fn test_intrepidsword() {
                 side_ref: SideReference::SideOne,
                 previous_index: PokemonIndex::P0,
                 next_index: PokemonIndex::P1,
+            }),
+            #[cfg(any(feature = "gen9", feature = "champions"))]
+            Instruction::ToggleAbilityTriggered(ToggleAbilityTriggeredInstruction {
+                side_ref: SideReference::SideOne,
             }),
             Instruction::Boost(BoostInstruction {
                 side_ref: SideReference::SideOne,
@@ -26853,4 +26869,63 @@ fn test_taunted_pokemon_still_wakes_up() {
         ],
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[cfg(any(feature = "gen9", feature = "champions"))]
+#[test]
+fn test_dauntlessshield_only_activates_once_per_battle() {
+    let mut state = State::default();
+    state.side_one.pokemon[PokemonIndex::P1].ability = Abilities::DAUNTLESSSHIELD;
+    state.side_one.pokemon[PokemonIndex::P1].ability_triggered = true;
+
+    let vec_of_instructions = generate_instructions_with_state_assertion(
+        &mut state,
+        &MoveChoice::Switch(PokemonIndex::P1),
+        &MoveChoice::None,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![Instruction::Switch(SwitchInstruction {
+            side_ref: SideReference::SideOne,
+            previous_index: PokemonIndex::P0,
+            next_index: PokemonIndex::P1,
+        })],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[cfg(any(feature = "gen9", feature = "champions"))]
+#[test]
+fn test_battlebond_only_activates_once_per_battle() {
+    let mut state = State::default();
+    state.side_two.get_active().hp = 1;
+    state.side_one.get_active().ability = Abilities::BATTLEBOND;
+    state.side_one.get_active().ability_triggered = true;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::TACKLE,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![Instruction::Damage(DamageInstruction {
+            side_ref: SideReference::SideTwo,
+            damage_amount: 1,
+        })],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[test]
+fn test_ability_triggered_survives_serialization() {
+    let mut state = State::default();
+    state.side_one.pokemon[PokemonIndex::P1].ability_triggered = true;
+
+    let deserialized = State::deserialize(&state.serialize());
+
+    assert!(deserialized.side_one.pokemon[PokemonIndex::P1].ability_triggered);
+    assert!(!deserialized.side_one.pokemon[PokemonIndex::P0].ability_triggered);
 }

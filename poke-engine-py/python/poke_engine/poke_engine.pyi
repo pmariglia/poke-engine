@@ -209,6 +209,8 @@ class Pokemon:
     :type terastallized: bool
     :param tera_type: Tera type
     :type tera_type: str
+    :param ability_triggered: if a once-per-battle ability (Dauntless Shield, Intrepid Sword, Battle Bond) has already activated
+    :type ability_triggered: bool
     :param moves: List of moves
     :type moves: list[Move]
     :param times_attacked: The number of times this Pokemon has been attacked
@@ -240,6 +242,7 @@ class Pokemon:
     mega_evolved: bool
     terastallized: bool
     tera_type: str
+    ability_triggered: bool
     moves: List[Move]
     times_attacked: int
     stellar_boosted_types: Optional[list[str]]
@@ -270,6 +273,7 @@ class Pokemon:
         mega_evolved: bool = False,
         terastallized: bool = False,
         tera_type: str = "typeless",
+        ability_triggered: bool = False,
         times_attacked: int = 0,
         stellar_boosted_types: Optional[list[str]] = None,
     ) -> None: ...

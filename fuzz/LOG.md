@@ -84,6 +84,7 @@ engine's approximated hit counts.
 - **Relic Song switches Meloetta between its two formes.**
 - **Electromorphosis and Wind Power apply Charge**, and in gen 9 an Electric move uses Charge up.
 - **A sleeping Pokemon can wake up on a turn when Taunt, Heal Block or Throat Chop stops its move.**
+- **Dauntless Shield, Intrepid Sword and Battle Bond activate once per battle in gen 9.** State format: each Pokemon has a new last field, `ability_triggered`. States without it still parse. The Python bindings have the same field, defaulting to `False`.
 
 ## Existing tests that were changed
 

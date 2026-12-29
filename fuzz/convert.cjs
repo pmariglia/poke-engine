@@ -77,6 +77,7 @@ function convertPokemon(pokemon) {
 		false,
 		!!pokemon.terastallized,
 		upper(pokemon.teraType),
+		!!(pokemon.shieldBoost || pokemon.swordBoost || pokemon.bondTriggered),
 	].join(',');
 }
 

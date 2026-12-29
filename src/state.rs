@@ -898,6 +898,7 @@ pub struct Pokemon {
     pub mega_evolved: bool,
     pub terastallized: bool,
     pub tera_type: PokemonType,
+    pub ability_triggered: bool,
     pub moves: PokemonMoves,
 }
 
@@ -927,6 +928,7 @@ impl Default for Pokemon {
             mega_evolved: false,
             terastallized: false,
             tera_type: PokemonType::NORMAL,
+            ability_triggered: false,
             moves: PokemonMoves {
                 m0: Default::default(),
                 m1: Default::default(),
@@ -989,7 +991,7 @@ impl Pokemon {
             self.evs.0, self.evs.1, self.evs.2, self.evs.3, self.evs.4, self.evs.5
         );
         format!(
-            "{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}",
+            "{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}",
             self.id,
             self.level,
             self.types.0.to_string(),
@@ -1019,6 +1021,7 @@ impl Pokemon {
             self.mega_evolved,
             self.terastallized,
             self.tera_type.to_string(),
+            self.ability_triggered,
         )
     }
 
@@ -1073,6 +1076,7 @@ impl Pokemon {
             mega_evolved: split[26].parse::<bool>().unwrap(),
             terastallized: split[27].parse::<bool>().unwrap(),
             tera_type: PokemonType::from_str(split[28]).unwrap(),
+            ability_triggered: split.get(29).map_or(false, |x| x.parse::<bool>().unwrap()),
         }
     }
 }
@@ -1979,6 +1983,11 @@ impl State {
                 SideReference::SideOne => self.side_one.shed_tailing = !self.side_one.shed_tailing,
                 SideReference::SideTwo => self.side_two.shed_tailing = !self.side_two.shed_tailing,
             },
+            Instruction::ToggleAbilityTriggered(instruction) => {
+                self.get_side(&instruction.side_ref)
+                    .get_active()
+                    .ability_triggered ^= true
+            }
             Instruction::ToggleTerastallized(instruction) => match instruction.side_ref {
                 SideReference::SideOne => self.side_one.get_active().terastallized ^= true,
                 SideReference::SideTwo => self.side_two.get_active().terastallized ^= true,
@@ -2181,6 +2190,11 @@ impl State {
                 SideReference::SideOne => self.side_one.shed_tailing = !self.side_one.shed_tailing,
                 SideReference::SideTwo => self.side_two.shed_tailing = !self.side_two.shed_tailing,
             },
+            Instruction::ToggleAbilityTriggered(instruction) => {
+                self.get_side(&instruction.side_ref)
+                    .get_active()
+                    .ability_triggered ^= true
+            }
             Instruction::ToggleTerastallized(instruction) => match instruction.side_ref {
                 SideReference::SideOne => self.side_one.get_active().terastallized ^= true,
                 SideReference::SideTwo => self.side_two.get_active().terastallized ^= true,
@@ -2359,7 +2373,10 @@ impl State {
     /// "false,",
     ///
     /// // tera_type
-    /// "Normal=",
+    /// "Normal,",
+    ///
+    /// // ability_triggered (optional, defaults to false)
+    /// "false=",
     ///
     /// // all remaining Pokémon shown in 1 line for brevity
     /// "skarmory,100,Steel,Flying,Steel,Flying,271,271,STURDY,STURDY,CUSTAPBERRY,SERIOUS,,259,316,104,177,262,None,0,0,25.5,STEALTHROCK;false;32,SPIKES;false;32,BRAVEBIRD;false;24,THIEF;false;40,false,false,Normal=",
