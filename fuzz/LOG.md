@@ -102,6 +102,7 @@ engine's approximated hit counts.
 - **Lum Berry cures confusion**, also the confusion at the end of Outrage, and resets the Rest and Toxic counters.
 - **Unaware ignores the opponent's accuracy and evasion changes.**
 - **Draining from a Substitute rounds up**, and Liquid Ooze damage is rounded instead of cut off.
+- **The 60 power minimum for Terastallized STAB moves is applied after Sheer Force, Technician and similar abilities, after terrain, and after doubling moves such as Acrobatics.** Grassy Terrain also halves Bulldoze and Magnitude.
 
 ## Existing tests that were changed
 

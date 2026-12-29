@@ -243,7 +243,7 @@ fn burn_modifier(choice: &Choice, attacker: &Pokemon) -> f32 {
     1.0
 }
 
-fn terrain_modifier(
+pub fn terrain_modifier(
     terrain: &Terrain,
     attacker: &Pokemon,
     defender: &Pokemon,
@@ -266,7 +266,10 @@ fn terrain_modifier(
         Terrain::GRASSYTERRAIN => {
             if choice.move_type == PokemonType::GRASS && attacker.is_grounded() {
                 terrain_boost
-            } else if choice.move_id == Choices::EARTHQUAKE {
+            } else if matches!(
+                choice.move_id,
+                Choices::EARTHQUAKE | Choices::BULLDOZE | Choices::MAGNITUDE
+            ) {
                 0.5
             } else {
                 1.0

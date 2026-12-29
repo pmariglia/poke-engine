@@ -28,6 +28,8 @@ use crate::instruction::{DecrementPPInstruction, SetLastUsedMoveInstruction};
 use crate::pokemon::PokemonName;
 
 use super::damage_calc::calculate_futuresight_damage;
+#[cfg(feature = "terastallization")]
+use super::damage_calc::terrain_modifier;
 use super::damage_calc::{calculate_damage, type_effectiveness_modifier, DamageRolls};
 use super::items::{
     berry_end_of_turn, get_choice_move_disable_instructions, is_choice_item, item_before_move,
@@ -2078,9 +2080,24 @@ fn cannot_use_move(state: &State, choice: &Choice, attacking_side_ref: &SideRefe
 }
 
 #[cfg(feature = "terastallization")]
+const BASE_POWER_ABILITIES: [Abilities; 10] = [
+    Abilities::SHEERFORCE,
+    Abilities::TECHNICIAN,
+    Abilities::TOUGHCLAWS,
+    Abilities::IRONFIST,
+    Abilities::STRONGJAW,
+    Abilities::RECKLESS,
+    Abilities::SHARPNESS,
+    Abilities::MEGALAUNCHER,
+    Abilities::PUNKROCK,
+    Abilities::SANDFORCE,
+];
+
+#[cfg(feature = "terastallization")]
 fn terastallized_base_power_floor(
     state: &mut State,
     choice: &mut Choice,
+    defender_choice: &Choice,
     attacking_side: &SideReference,
 ) {
     let attacker = state
@@ -2089,12 +2106,33 @@ fn terastallized_base_power_floor(
 
     if attacker.terastallized
         && choice.move_type == attacker.tera_type
-        && choice.base_power < 60.0
+        && choice.base_power > 0.0
+        && choice.base_power < 120.0
         && choice.priority <= 0
         && choice.multi_hit() == MultiHitMove::None
         && choice.multi_accuracy() == MultiAccuracyMove::None
     {
-        choice.base_power = 60.0;
+        let mut modified_choice = choice.clone();
+        modify_choice(state, &mut modified_choice, defender_choice, attacking_side);
+        if BASE_POWER_ABILITIES.contains(&attacker.ability) {
+            ability_modify_attack_being_used(
+                state,
+                &mut modified_choice,
+                defender_choice,
+                attacking_side,
+            );
+        }
+        let (attacker_side, defender_side) = state.get_both_sides_immutable(attacking_side);
+        let modified_base_power = modified_choice.base_power
+            * terrain_modifier(
+                &state.terrain.terrain_type,
+                attacker_side.get_active_immutable(),
+                defender_side.get_active_immutable(),
+                choice,
+            );
+        if modified_base_power > 0.0 && modified_base_power < 60.0 {
+            choice.base_power *= 60.0 / modified_base_power;
+        }
     }
 }
 
@@ -2106,7 +2144,7 @@ fn before_move(
     incoming_instructions: &mut StateInstructions,
 ) {
     #[cfg(feature = "terastallization")]
-    terastallized_base_power_floor(state, choice, attacking_side);
+    terastallized_base_power_floor(state, choice, defender_choice, attacking_side);
 
     let defending_side = state.get_side_immutable(&attacking_side.get_other_side());
     let hits_target = if matches!(

@@ -27738,3 +27738,85 @@ fn test_liquidooze_rounds_damage_like_a_drain() {
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[cfg(feature = "terastallization")]
+#[test]
+fn test_tera_base_power_floor_is_checked_after_sheerforce() {
+    let mut state = State::default();
+    state.side_one.get_active().terastallized = true;
+    state.side_one.get_active().tera_type = PokemonType::GRASS;
+    state.side_two.get_active().hp = 400;
+    state.side_two.get_active().maxhp = 400;
+    state.side_one.get_active().ability = Abilities::SHEERFORCE;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::TRAILBLAZE,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![Instruction::Damage(DamageInstruction {
+            side_ref: SideReference::SideTwo,
+            damage_amount: 77,
+        })],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[cfg(feature = "terastallization")]
+#[test]
+fn test_tera_base_power_floor_is_checked_after_acrobatics() {
+    let mut state = State::default();
+    state.side_one.get_active().terastallized = true;
+    state.side_one.get_active().tera_type = PokemonType::FLYING;
+    state.side_two.get_active().hp = 400;
+    state.side_two.get_active().maxhp = 400;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::ACROBATICS,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![Instruction::Damage(DamageInstruction {
+            side_ref: SideReference::SideTwo,
+            damage_amount: 130,
+        })],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[cfg(feature = "gen9")]
+#[test]
+fn test_grassyterrain_halves_bulldoze() {
+    let mut state = State::default();
+    state.terrain.terrain_type = Terrain::GRASSYTERRAIN;
+    state.terrain.turns_remaining = 5;
+    state.side_two.get_active().ability = Abilities::CLEARBODY;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::BULLDOZE,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideTwo,
+                damage_amount: 24,
+            }),
+            Instruction::Heal(HealInstruction {
+                side_ref: SideReference::SideTwo,
+                heal_amount: 6,
+            }),
+            Instruction::DecrementTerrainTurnsRemaining,
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
