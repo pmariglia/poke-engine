@@ -48,6 +48,7 @@ engine's approximated hit counts.
 - **Clear Body, Full Metal Body and similar only block stat drops.** They used to block Weakness Policy boosts caused by the opponent's move.
 - **Sticky Web counts as a drop caused by the opponent**: it triggers Defiant and Competitive and is blocked by Clear Body and Clear Amulet.
 - **Soul-Heart raises Special Attack when the holder knocks out the opponent.** Opponents fainting to residual damage still do not trigger it.
+- **Strength Sap fails against a Substitute.**
 
 ## Existing tests that were changed
 

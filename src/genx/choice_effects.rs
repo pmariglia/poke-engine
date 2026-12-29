@@ -409,6 +409,13 @@ pub fn modify_choice(
                 attacker_choice.base_power = 0.0;
             }
         }
+        Choices::STRENGTHSAP
+            if defending_side
+                .volatile_statuses
+                .contains(&PokemonVolatileStatus::SUBSTITUTE) =>
+        {
+            attacker_choice.remove_all_effects();
+        }
         Choices::STRENGTHSAP => {
             attacker_choice.boost = Some(Boost {
                 target: MoveTarget::Opponent,
