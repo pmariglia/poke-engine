@@ -244,6 +244,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Psyshock, Psystrike and Secret Sword use the Defense modifiers of the target** (Protosynthesis, Quark Drive, Marvel Scale, Grass Pelt, Sword of Ruin) and not the Special Defense ones (Beads of Ruin).
 - **Cloud Nine and Air Lock stop suppressing the weather once their Pokemon has fainted.**
 - **Charge doubles the base power instead of the final damage**, which was up to 4% too high.
+- **The 60 base power floor of a terastallized Pokemon includes boosting items.** Earthquake in Grassy Terrain from a holder of Earth Plate did 20% too much damage.
 
 ## Existing tests that were changed
 

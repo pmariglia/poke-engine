@@ -2547,6 +2547,17 @@ fn terastallized_base_power_floor(
     {
         let mut modified_choice = choice.clone();
         modify_choice(state, &mut modified_choice, defender_choice, attacking_side);
+        if !matches!(
+            attacker.item,
+            Items::CHOICEBAND
+                | Items::CHOICESPECS
+                | Items::EXPERTBELT
+                | Items::LIFEORB
+                | Items::LIGHTBALL
+                | Items::THICKCLUB
+        ) {
+            item_modify_attack_being_used(state, &mut modified_choice, attacking_side);
+        }
         if BASE_POWER_ABILITIES.contains(&attacker.ability) {
             ability_modify_attack_being_used(
                 state,

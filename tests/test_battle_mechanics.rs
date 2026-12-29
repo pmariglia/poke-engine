@@ -15493,6 +15493,30 @@ fn test_charge_doubles_base_power() {
     assert_eq!(expected_instructions, vec_of_instructions);
 }
 
+#[cfg(feature = "terastallization")]
+#[test]
+fn test_terastallized_base_power_floor_includes_items() {
+    let mut state = State::default();
+    state.side_one.get_active().terastallized = true;
+    state.side_one.get_active().tera_type = PokemonType::GRASS;
+    state.side_one.get_active().item = Items::MIRACLESEED;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::VINEWHIP,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![Instruction::Damage(DamageInstruction {
+            side_ref: SideReference::SideTwo,
+            damage_amount: 72,
+        })],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
 #[test]
 fn test_iceface_eiscue_taking_physical_hit() {
     let mut state = State::default();
