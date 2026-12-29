@@ -199,6 +199,7 @@ engine's approximated hit counts.
 - **Magic Bounce reflects Defog**, so the original user loses evasion and its screens.
 - **A powder move reflected by Magic Bounce does not affect a Grass type or a Pokemon with Overcoat.**
 - **Truant ends when its Pokemon would have moved, not while the opponent is still choosing a replacement** after Parting Shot or U-turn.
+- **Destiny Bond ends if its user is stopped by sleep, freeze, paralysis, confusion or flinching.**
 
 ## Existing tests that were changed
 
