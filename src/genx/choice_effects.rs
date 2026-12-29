@@ -1140,6 +1140,19 @@ pub fn choice_hazard_clear(
         Choices::DEFOG
             if defending_side.get_active_immutable().ability != Abilities::GOODASGOLD =>
         {
+            if !defending_side
+                .volatile_statuses
+                .contains(&PokemonVolatileStatus::SUBSTITUTE)
+            {
+                apply_boost_instruction(
+                    defending_side,
+                    &PokemonBoostableStat::Evasion,
+                    &-1,
+                    attacking_side_ref,
+                    &attacking_side_ref.get_other_side(),
+                    instructions,
+                );
+            }
             if state.terrain.terrain_type != Terrain::NONE {
                 instructions
                     .instruction_list
