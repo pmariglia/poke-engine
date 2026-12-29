@@ -706,11 +706,14 @@ fn generate_instructions_from_switch_in_effects(
     }
 
     #[cfg(any(feature = "gen9", feature = "champions"))]
-    let first_new_instruction = incoming_instructions.instruction_list.len();
+    let field_before_switch_in =
+        boosting_field_is_present(state).then(|| incoming_instructions.instruction_list.len());
     ability_on_switch_in(state, &switching_side_ref, incoming_instructions);
     #[cfg(any(feature = "gen9", feature = "champions"))]
     {
-        end_field_abilities_after_change(state, first_new_instruction, incoming_instructions);
+        if let Some(first_new_instruction) = field_before_switch_in {
+            end_field_abilities_after_change(state, first_new_instruction, incoming_instructions);
+        }
         if state.weather.weather_type == Weather::SUN && !state.weather_is_active(&Weather::SUN) {
             end_protosynthesis(
                 state,
@@ -4446,6 +4449,12 @@ fn get_active_quarkdrive(side: &Side) -> Option<PokemonVolatileStatus> {
 }
 
 #[cfg(any(feature = "gen9", feature = "champions"))]
+fn boosting_field_is_present(state: &State) -> bool {
+    state.weather.weather_type == Weather::SUN
+        || state.terrain.terrain_type == Terrain::ELECTRICTERRAIN
+}
+
+#[cfg(any(feature = "gen9", feature = "champions"))]
 fn end_field_abilities_after_change(
     state: &mut State,
     first_new_instruction: usize,
@@ -6157,7 +6166,8 @@ fn run_move(
     let mut attacker_is_alive = true;
     let mut hit_sub = false;
     #[cfg(any(feature = "gen9", feature = "champions"))]
-    let first_new_instruction = instructions.instruction_list.len();
+    let field_before_move =
+        boosting_field_is_present(state).then(|| instructions.instruction_list.len());
     let halved_at_full_hp = hit_count > 1 && is_halved_at_full_hp(state, choice, &attacking_side);
     for _hit in 0..hit_count {
         let damage_amount =
@@ -6249,7 +6259,9 @@ fn run_move(
         }
     } // end multi-hit
     #[cfg(any(feature = "gen9", feature = "champions"))]
-    end_field_abilities_after_change(state, first_new_instruction, &mut instructions);
+    if let Some(first_new_instruction) = field_before_move {
+        end_field_abilities_after_change(state, first_new_instruction, &mut instructions);
+    }
 
     // this is wrong, but I am deciding it is good enough for this engine (for now)
     // each multi-hit move should trigger a chance for a secondary effect,
