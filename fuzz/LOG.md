@@ -33,6 +33,8 @@ engine's approximated hit counts.
 - **The damage check allows one more rounding step for 4x weaknesses.** Mach Punch from a Guts user into Bastiodon was 12 HP off, because Showdown rounds the boosted attack stat down.
 - **Supreme Overlord after Revival Blessing, and Power Herb without a target, are omitted.** See Unresolved. Critical hits also get one more rounding step.
 - **The rounding allowance is doubled when Fickle Beam deals double damage**, because the checker doubles the calculated damage and its rounding error with it.
+- **A Pokemon that still has to recharge when its opponent pivots is converted as already recharged.** The engine ends `MUSTRECHARGE` before the replacement comes in, which gives the same state once the turn continues.
+- **A sleeping Pokemon that tries to dance is omitted with the other Dancer cases.** Showdown counts the failed dance as a turn asleep. See Unresolved.
 - **Hazard order, berries after Unnerve leaves, and Soul-Heart at -5 are omitted.** See Unresolved. The damage check also uses the real effectiveness of Freeze-Dry against Water.
 
 ## Result

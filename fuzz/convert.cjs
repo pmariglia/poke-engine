@@ -94,8 +94,13 @@ function convertSide(battle, side, order) {
 	if (active.addedType) skip('added type');
 	if (side.slotConditions[0].revivalblessing) skip('revival blessing');
 
+	const switchingAlive = s => battle.requestState === 'switch' && !!s.active[0].switchFlag && s.active[0].hp > 0;
+	const queued = battle.queue.list.find(a => a.choice === 'move' && a.pokemon === active);
+	const willRecharge = switchingAlive(side.foe) && queued?.move.id === 'recharge';
+
 	const names = [];
 	for (const id in volatiles) {
+		if (id === 'mustrecharge' && willRecharge) continue;
 		if (id === 'trapped' && volatiles.noretreat) continue;
 		if (id === 'truant' && volatiles.mustrecharge) continue;
 		if (id === 'partiallytrapped' && !volatiles.partiallytrapped.source.isActive) continue;
@@ -130,11 +135,9 @@ function convertSide(battle, side, order) {
 	const wish = side.slotConditions[0].wish;
 	const future = side.foe.slotConditions[0].futuremove;
 
-	const switchingAlive = s => battle.requestState === 'switch' && !!s.active[0].switchFlag && s.active[0].hp > 0;
 	const forceSwitch = switchingAlive(side);
 	if (forceSwitch && residualsDone) skip('switch forced after residuals');
-	const queued = battle.queue.list.find(a => a.choice === 'move' && a.pokemon === active);
-	const saved = switchingAlive(side.foe) && queued && active.hp > 0 ? upper(queued.move.id) : 'NONE';
+	const saved = switchingAlive(side.foe) && queued && !willRecharge && active.hp > 0 ? upper(queued.move.id) : 'NONE';
 
 	const lastId = volatiles.encore ? volatiles.encore.move : active.lastMove?.id;
 	const lastIndex = active.moveSlots.findIndex(m => m.id === lastId);

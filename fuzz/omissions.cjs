@@ -27,7 +27,7 @@ module.exports = [
 	{ id: 'outrage and lum berry', why: 'the confusion from Outrage starts at the end of the turn', test: c => logged('[fatigue]')(c) && (logged('|Lum Berry|')(c) || !logged('|turn|')(c)) },
 	{ id: 'protect counter in the middle of a turn', why: 'the counter is reset at the end of the turn', test: c => onlyState(/ protect:/)(c) && !logged('|turn|')(c) },
 	{ id: 'encore after a turn without moving', why: 'the chosen move is recorded even if its user could not move', test: c => c.log.some(l => l.startsWith('|cant|')) && logged('|Encore||[still]')(c) },
-	{ id: 'dancer', why: 'Dancer does not copy moves that do damage', test: c => logged('[from] ability: Dancer')(c) },
+	{ id: 'dancer', why: 'Dancer does not copy moves that do damage', test: c => logged('[from] ability: Dancer')(c) || (logged('|ability: Dancer')(c) && logged('|cant|')(c)) },
 	{ id: 'bounced whirlwind', why: 'Magic Bounce does not reflect Whirlwind, Roar or Dragon Tail', test: c => /\|(Whirlwind|Roar)\|[^|]*\|\[from\] ability: Magic Bounce/.test(c.log.join('\n')) },
 	{ id: 'trapped by a fainted pokemon', why: 'trapping ends when the trapper is replaced', test: c => onlyState(/ volatiles:.*TRAPPED/)(c) && c.battle.sides.some(s => s.active[0].fainted) },
 	{ id: 'locked into a move without pp', why: 'Showdown updates disabled moves at the start of a turn', test: c => onlyState(/ disabled:/)(c) && !logged('|move|')(c) },
