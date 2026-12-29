@@ -83,6 +83,9 @@ impl Node {
         let mut choice = 0;
         let mut best_ucb1 = f32::MIN;
         for (index, node) in side_map.iter().enumerate() {
+            if node.visits == 0 {
+                return index;
+            }
             let this_ucb1 = node.ucb1(exploration_numerator);
             if this_ucb1 > best_ucb1 {
                 best_ucb1 = this_ucb1;
