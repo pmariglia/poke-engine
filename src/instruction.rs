@@ -8,17 +8,28 @@ use crate::state::{
 use std::fmt;
 use std::fmt::Formatter;
 
-#[derive(PartialEq, Clone)]
+#[derive(PartialEq)]
 pub struct StateInstructions {
     pub percentage: f32,
     pub instruction_list: Vec<Instruction>,
+}
+
+impl Clone for StateInstructions {
+    fn clone(&self) -> StateInstructions {
+        let mut instruction_list = Vec::with_capacity(self.instruction_list.len() + 5);
+        instruction_list.extend_from_slice(&self.instruction_list);
+        StateInstructions {
+            percentage: self.percentage,
+            instruction_list,
+        }
+    }
 }
 
 impl Default for StateInstructions {
     fn default() -> StateInstructions {
         StateInstructions {
             percentage: 100.0,
-            instruction_list: Vec::with_capacity(4),
+            instruction_list: Vec::with_capacity(9),
         }
     }
 }
