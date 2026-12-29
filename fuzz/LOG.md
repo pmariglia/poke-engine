@@ -173,6 +173,7 @@ engine's approximated hit counts.
 - **Truant makes its user loaf next turn even if it flinched, was fully paralyzed or hit itself in confusion.**
 - **Outrage ends without confusion if its target has already fainted.**
 - **Own Tempo prevents the confusion after Outrage and Petal Dance.**
+- **Encore fails against Dynamax Cannon.**
 
 ## Existing tests that were changed
 

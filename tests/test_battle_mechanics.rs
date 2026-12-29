@@ -30926,3 +30926,39 @@ fn test_owntempo_prevents_confusion_after_petaldance() {
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[cfg(any(feature = "gen8", feature = "gen9"))]
+#[test]
+fn test_encore_fails_against_dynamaxcannon() {
+    let mut state = State::default();
+    state.use_last_used_move = true;
+    state.side_two.last_used_move = LastUsedMove::Move(PokemonMoveIndex::M1);
+    state.side_one.get_active().speed = 200;
+    state
+        .side_two
+        .get_active()
+        .replace_move(PokemonMoveIndex::M1, Choices::DYNAMAXCANNON);
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::ENCORE,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::SetLastUsedMove(SetLastUsedMoveInstruction {
+                side_ref: SideReference::SideOne,
+                last_used_move: LastUsedMove::Move(PokemonMoveIndex::M0),
+                previous_last_used_move: LastUsedMove::None,
+            }),
+            Instruction::SetLastUsedMove(SetLastUsedMoveInstruction {
+                side_ref: SideReference::SideTwo,
+                last_used_move: LastUsedMove::Move(PokemonMoveIndex::M0),
+                previous_last_used_move: LastUsedMove::Move(PokemonMoveIndex::M1),
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}

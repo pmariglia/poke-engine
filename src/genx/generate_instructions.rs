@@ -2325,6 +2325,7 @@ fn move_has_no_effect(state: &State, choice: &Choice, attacking_side_ref: &SideR
                             last_move.id,
                             Choices::ASSIST
                                 | Choices::COPYCAT
+                                | Choices::DYNAMAXCANNON
                                 | Choices::MEFIRST
                                 | Choices::METRONOME
                                 | Choices::NATUREPOWER
