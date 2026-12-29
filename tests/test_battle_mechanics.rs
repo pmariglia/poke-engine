@@ -14817,6 +14817,72 @@ fn test_charge_is_used_up_by_an_electric_move_without_a_target() {
     assert_eq!(expected_instructions, vec_of_instructions);
 }
 
+#[cfg(not(feature = "gen4"))]
+#[test]
+fn test_custap_berry_is_eaten_when_the_opponent_switches() {
+    let mut state = State::default();
+    state.side_one.get_active().hp = 25;
+    state.side_one.get_active().item = Items::CUSTAPBERRY;
+    state
+        .side_one
+        .get_active()
+        .replace_move(PokemonMoveIndex::M0, Choices::SPLASH);
+
+    let vec_of_instructions = generate_instructions_with_state_assertion(
+        &mut state,
+        &MoveChoice::Move(PokemonMoveIndex::M0),
+        &MoveChoice::Switch(PokemonIndex::P1),
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::Switch(SwitchInstruction {
+                side_ref: SideReference::SideTwo,
+                previous_index: PokemonIndex::P0,
+                next_index: PokemonIndex::P1,
+            }),
+            Instruction::ChangeItem(ChangeItemInstruction {
+                side_ref: SideReference::SideOne,
+                current_item: Items::CUSTAPBERRY,
+                new_item: Items::NONE,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[test]
+fn test_custap_berry_is_not_eaten_after_the_opponent_pivots() {
+    let mut state = State::default();
+    state.side_one.get_active().hp = 25;
+    state.side_one.get_active().item = Items::CUSTAPBERRY;
+    state
+        .side_one
+        .get_active()
+        .replace_move(PokemonMoveIndex::M0, Choices::SPLASH);
+    state.side_two.force_switch = true;
+
+    let vec_of_instructions = generate_instructions_with_state_assertion(
+        &mut state,
+        &MoveChoice::Move(PokemonMoveIndex::M0),
+        &MoveChoice::Switch(PokemonIndex::P1),
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::ToggleSideTwoForceSwitch,
+            Instruction::Switch(SwitchInstruction {
+                side_ref: SideReference::SideTwo,
+                previous_index: PokemonIndex::P0,
+                next_index: PokemonIndex::P1,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
 #[test]
 fn test_iceface_eiscue_taking_physical_hit() {
     let mut state = State::default();

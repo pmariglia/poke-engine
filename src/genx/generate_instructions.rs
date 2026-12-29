@@ -43,7 +43,8 @@ use super::damage_calc::{calculate_damage, type_effectiveness_modifier, DamageRo
 use super::items::{
     berry_end_of_turn, is_choice_item, is_end_of_turn_item, is_residual_heal_item,
     item_before_move, item_end_of_turn, item_modify_attack_against, item_modify_attack_being_used,
-    item_on_residual_heal, item_on_switch_in, rocky_helmet_after_damage_hit, Items,
+    item_on_residual_heal, item_on_switch_in, prevents_eating_berries,
+    rocky_helmet_after_damage_hit, Items,
 };
 use super::state::{MoveChoice, PokemonVolatileStatus, Terrain, Weather};
 use crate::choices::{Choice, MoveCategory};
@@ -4139,6 +4140,39 @@ fn moves_last_in_priority_bracket(pokemon: &Pokemon, choice: &Choice) -> bool {
     pokemon.ability == Abilities::MYCELIUMMIGHT && choice.category == MoveCategory::Status
 }
 
+fn eat_custap_berry(
+    state: &State,
+    side_ref: SideReference,
+    choice: &Choice,
+    opponent_choice: &Choice,
+    incoming_instructions: &mut StateInstructions,
+) -> bool {
+    let (side, opponent_side) = state.get_both_sides_immutable(&side_ref);
+    let active = side.get_active_immutable();
+    let opponent = opponent_side.get_active_immutable();
+    if active.item != Items::CUSTAPBERRY
+        || active.hp <= 0
+        || active.hp > active.maxhp / 4
+        || choice.category == MoveCategory::Switch
+        || choice.move_id == Choices::NONE
+        || moves_last_in_priority_bracket(active, choice)
+        || opponent_side.force_switch
+        || opponent.hp <= 0
+        || prevents_eating_berries(opponent)
+        || (cfg!(feature = "gen4") && opponent_choice.category == MoveCategory::Switch)
+    {
+        return false;
+    }
+    incoming_instructions
+        .instruction_list
+        .push(Instruction::ChangeItem(ChangeItemInstruction {
+            side_ref,
+            current_item: Items::CUSTAPBERRY,
+            new_item: Items::NONE,
+        }));
+    true
+}
+
 fn moves_first(
     state: &State,
     side_one_choice: &Choice,
@@ -4147,6 +4181,21 @@ fn moves_first(
 ) -> SideMovesFirst {
     let side_one_effective_speed = get_effective_speed(&state, &SideReference::SideOne);
     let side_two_effective_speed = get_effective_speed(&state, &SideReference::SideTwo);
+
+    let side_one_eats_custap = eat_custap_berry(
+        state,
+        SideReference::SideOne,
+        side_one_choice,
+        side_two_choice,
+        incoming_instructions,
+    );
+    let side_two_eats_custap = eat_custap_berry(
+        state,
+        SideReference::SideTwo,
+        side_two_choice,
+        side_one_choice,
+        incoming_instructions,
+    );
 
     if side_one_choice.category == MoveCategory::Switch
         && side_two_choice.category == MoveCategory::Switch
@@ -4185,28 +4234,12 @@ fn moves_first(
             };
         }
 
-        if side_one_active.item == Items::CUSTAPBERRY
-            && side_one_active.hp < side_one_active.maxhp / 4
-        {
-            incoming_instructions
-                .instruction_list
-                .push(Instruction::ChangeItem(ChangeItemInstruction {
-                    side_ref: SideReference::SideOne,
-                    new_item: Items::NONE,
-                    current_item: Items::CUSTAPBERRY,
-                }));
-            return SideMovesFirst::SideOne;
-        } else if side_two_active.item == Items::CUSTAPBERRY
-            && side_two_active.hp < side_two_active.maxhp / 4
-        {
-            incoming_instructions
-                .instruction_list
-                .push(Instruction::ChangeItem(ChangeItemInstruction {
-                    side_ref: SideReference::SideTwo,
-                    new_item: Items::NONE,
-                    current_item: Items::CUSTAPBERRY,
-                }));
-            return SideMovesFirst::SideTwo;
+        if side_one_eats_custap != side_two_eats_custap {
+            return if side_one_eats_custap {
+                SideMovesFirst::SideOne
+            } else {
+                SideMovesFirst::SideTwo
+            };
         }
 
         if side_one_effective_speed == side_two_effective_speed {

@@ -593,7 +593,7 @@ pub fn eat_stolen_berry(
     cheek_pouch(side_ref, side, instructions);
 }
 
-fn prevents_eating_berries(pokemon: &Pokemon) -> bool {
+pub fn prevents_eating_berries(pokemon: &Pokemon) -> bool {
     pokemon.hp > 0
         && matches!(
             pokemon.ability,

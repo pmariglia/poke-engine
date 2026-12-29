@@ -227,6 +227,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Status moves from a Pokemon with Infiltrator, and status moves that are sounds, go through Substitute** (gen 6+), for example Toxic and Leech Seed.
 - **Early Bird halves the time its Pokemon sleeps**, also after Rest. The sleep counters still count turns spent asleep.
 - **Charge is used up by an Electric move whose target has already fainted.**
+- **Custap Berry is eaten at the start of the turn, at exactly 1/4 HP too, even if the opponent switches or uses a move with another priority.** Unnerve prevents it. In gen 4 it is not eaten if the opponent switches.
 
 ## Existing tests that were changed
 
