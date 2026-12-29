@@ -2435,6 +2435,24 @@ fn before_move(
         choice.flags.drag = false;
     }
 
+    #[cfg(not(any(feature = "gen4", feature = "gen5", feature = "gen6")))]
+    if defender_choice.move_id == Choices::BEAKBLAST
+        && choice.first_move
+        && choice.flags.contact
+        && !choice.blocked
+        && choice.category != MoveCategory::Status
+        && !matches!(
+            defending_side.get_active_immutable().status,
+            PokemonStatus::SLEEP | PokemonStatus::FREEZE
+        )
+    {
+        choice.add_or_create_secondaries(Secondary {
+            chance: 100.0,
+            target: MoveTarget::User,
+            effect: Effect::Status(PokemonStatus::BURN),
+        });
+    }
+
     let mut is_charging = false;
     // Update Choice for `charge` moves
     if choice.flags.charge {
