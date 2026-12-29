@@ -101,6 +101,7 @@ engine's approximated hit counts.
 - **Belly Drum fails when Attack is already at +6.**
 - **Lum Berry cures confusion**, also the confusion at the end of Outrage, and resets the Rest and Toxic counters.
 - **Unaware ignores the opponent's accuracy and evasion changes.**
+- **Draining from a Substitute rounds up**, and Liquid Ooze damage is rounded instead of cut off.
 
 ## Existing tests that were changed
 

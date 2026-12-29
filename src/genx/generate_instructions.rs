@@ -1956,10 +1956,17 @@ fn generate_instructions_from_damage(
             .drain
             .filter(|fraction| *fraction < 0.0 || !healing_is_blocked)
         {
-            let drain_amount = if damage_dealt > 0 && drain_fraction > 0.0 {
-                cmp::max(round_hp(damage_dealt as f32 * drain_fraction), 1)
+            let drain_amount = if damage_dealt <= 0 {
+                0
+            } else if hit_sub && !cfg!(feature = "gen4") {
+                (damage_dealt as f32 * drain_fraction.abs()).ceil() as i16
             } else {
-                truncate_hp(damage_dealt as f32 * drain_fraction)
+                cmp::max(round_hp(damage_dealt as f32 * drain_fraction.abs()), 1)
+            };
+            let drain_amount = if drain_fraction < 0.0 {
+                -1 * cmp::min(drain_amount, attacking_pokemon.hp)
+            } else {
+                drain_amount
             };
             let heal_amount =
                 cmp::min(drain_amount, attacking_pokemon.maxhp - attacking_pokemon.hp);
