@@ -170,6 +170,7 @@ engine's approximated hit counts.
 - **Life Orb does no damage after Pickpocket steals it.**
 - **Speed Boost activates when the opponent pivots on the turn after its Pokemon switched in.**
 - **Hyperspace Fury, Hyperspace Hole and Feint remove Protect**, so the next Protect cannot fail.
+- **Truant makes its user loaf next turn even if it flinched, was fully paralyzed or hit itself in confusion.**
 
 ## Existing tests that were changed
 

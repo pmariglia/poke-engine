@@ -2650,6 +2650,12 @@ fn generate_instructions_from_existing_status_conditions(
             let applied_len = incoming_instructions.instruction_list.len();
             let mut fully_paralyzed_instruction = incoming_instructions.clone();
             fully_paralyzed_instruction.update_percentage(FULLY_PARALYZED_CHANCE);
+            start_truant(
+                state,
+                attacking_side_ref,
+                attacker_choice,
+                &mut fully_paralyzed_instruction,
+            );
             end_interrupted_locked_move(
                 state,
                 attacking_side_ref,
@@ -2905,6 +2911,12 @@ fn generate_instructions_from_existing_status_conditions(
         hit_yourself_instruction
             .instruction_list
             .push(damage_instruction);
+        start_truant(
+            state,
+            attacking_side_ref,
+            attacker_choice,
+            &mut hit_yourself_instruction,
+        );
         end_interrupted_locked_move(state, attacking_side_ref, &mut hit_yourself_instruction);
 
         final_instructions.push_partial(state, hit_yourself_instruction, applied_len);
@@ -3229,6 +3241,7 @@ fn generate_instructions_from_move_with_applied_prefix(
             }
         }
         let applied_len = incoming_instructions.instruction_list.len();
+        start_truant(state, &attacking_side, choice, &mut incoming_instructions);
         end_interrupted_locked_move(state, &attacking_side, &mut incoming_instructions);
         for instruction in incoming_instructions.instruction_list[applied_len..].iter() {
             state.apply_one_instruction(instruction);
