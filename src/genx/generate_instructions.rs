@@ -1593,6 +1593,31 @@ fn boosted_accuracy(accuracy_boost: i8) -> f32 {
     }
 }
 
+fn start_truant(
+    state: &State,
+    side_ref: &SideReference,
+    choice: &Choice,
+    instructions: &mut StateInstructions,
+) {
+    let side = state.get_side_immutable(side_ref);
+    if side.get_active_immutable().ability == Abilities::TRUANT
+        && choice.move_id != Choices::NONE
+        && side.get_active_immutable().hp > 0
+        && !side
+            .volatile_statuses
+            .contains(&PokemonVolatileStatus::TRUANT)
+    {
+        instructions
+            .instruction_list
+            .push(Instruction::ApplyVolatileStatus(
+                ApplyVolatileStatusInstruction {
+                    side_ref: *side_ref,
+                    volatile_status: PokemonVolatileStatus::TRUANT,
+                },
+            ));
+    }
+}
+
 fn end_interrupted_locked_move(
     state: &State,
     side_ref: &SideReference,
@@ -1726,6 +1751,12 @@ fn check_move_hit_or_miss(
         }
 
         end_interrupted_locked_move(state, attacking_side_ref, &mut move_missed_instruction);
+        start_truant(
+            state,
+            attacking_side_ref,
+            choice,
+            &mut move_missed_instruction,
+        );
 
         frozen_instructions.push_partial(state, move_missed_instruction, applied_len);
     }
@@ -5205,6 +5236,14 @@ fn run_move(
 
     if choice.move_id == Choices::RELICSONG && !choice.blocked && does_damage {
         change_meloetta_forme(state, &attacking_side, &mut instructions);
+    }
+
+    if !does_damage {
+        let applied_len = instructions.instruction_list.len();
+        start_truant(state, &attacking_side, choice, &mut instructions);
+        for instruction in instructions.instruction_list[applied_len..].iter() {
+            state.apply_one_instruction(instruction);
+        }
     }
 
     if choice.blocked {
