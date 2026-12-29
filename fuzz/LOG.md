@@ -70,6 +70,7 @@ engine's approximated hit counts.
 - **Dancer copies Swords Dance, Dragon Dance, Quiver Dance, Victory Dance and Feather Dance.** Damaging dances are not copied.
 - **Shed Tail costs half of max HP rounded up.**
 - **Pain Split does not heal above max HP.**
+- **Synchronize gives the attacker the same status** (Toxic becomes regular poison in gen 4).
 
 ## Existing tests that were changed
 

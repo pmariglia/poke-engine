@@ -1076,7 +1076,32 @@ fn get_instructions_from_status_effects(
             new_status: status.status,
         })
     };
+    let status_was_applied = matches!(instruction, Instruction::ChangeStatus(_));
     incoming_instructions.instruction_list.push(instruction);
+
+    if status_was_applied
+        && status.target == MoveTarget::Opponent
+        && !matches!(status.status, PokemonStatus::SLEEP | PokemonStatus::FREEZE)
+        && target_pkmn.ability == Abilities::SYNCHRONIZE
+    {
+        #[cfg(feature = "gen4")]
+        let copied_status = match status.status {
+            PokemonStatus::TOXIC => PokemonStatus::POISON,
+            other => other,
+        };
+        #[cfg(not(feature = "gen4"))]
+        let copied_status = status.status;
+        get_instructions_from_status_effects(
+            state,
+            &Status {
+                target: MoveTarget::User,
+                status: copied_status,
+            },
+            attacking_side_reference,
+            incoming_instructions,
+            false,
+        );
+    }
 }
 
 pub fn get_boost_amount(side: &Side, boost: &PokemonBoostableStat, amount: i8) -> i8 {
