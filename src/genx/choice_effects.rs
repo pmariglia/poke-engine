@@ -609,6 +609,27 @@ pub fn modify_choice(
             }
         }
 
+        #[cfg(not(feature = "gen4"))]
+        Choices::BEATUP => {
+            let (mut total, mut hits) = (0.0, 0.0);
+            for pkmn in attacking_side.pokemon.into_iter() {
+                if pkmn.hp <= 0
+                    || (pkmn.status != PokemonStatus::NONE
+                        && pkmn.id != attacking_side.get_active_immutable().id)
+                {
+                    continue;
+                }
+                let base_attack = ((pkmn.attack as f32 - 5.0) * 100.0 / pkmn.level as f32
+                    - 31.0
+                    - pkmn.evs.1 as f32 / 4.0)
+                    / 2.0;
+                total += 5.0 + (base_attack / 10.0).max(0.0).floor();
+                hits += 1.0;
+            }
+            if hits > 0.0 {
+                attacker_choice.base_power = total / hits;
+            }
+        }
         Choices::ACROBATICS => {
             if attacking_side.get_active_immutable().item == Items::NONE {
                 attacker_choice.base_power *= 2.0;

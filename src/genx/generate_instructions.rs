@@ -1619,6 +1619,15 @@ fn boosted_accuracy(accuracy_boost: i8) -> f32 {
     }
 }
 
+#[cfg(not(feature = "gen4"))]
+fn beatup_hit_count(side: &Side) -> i8 {
+    side.pokemon
+        .into_iter()
+        .filter(|p| p.hp > 0 && p.status == PokemonStatus::NONE)
+        .count() as i8
+        + (side.get_active_immutable().status != PokemonStatus::NONE) as i8
+}
+
 fn start_truant(
     state: &State,
     side_ref: &SideReference,
@@ -3268,6 +3277,10 @@ fn generate_instructions_from_move_with_applied_prefix(
     // start multi-hit
     let hit_count;
     match choice.multi_hit() {
+        #[cfg(not(feature = "gen4"))]
+        _ if choice.move_id == Choices::BEATUP => {
+            hit_count = beatup_hit_count(state.get_side_immutable(&attacking_side));
+        }
         MultiHitMove::None => {
             hit_count = 1;
         }
