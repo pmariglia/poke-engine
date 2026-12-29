@@ -792,6 +792,13 @@ fn get_instructions_from_volatile_statuses(
         return;
     }
     let side = state.get_side(&target_side);
+    if volatile_status.volatile_status == PokemonVolatileStatus::SPARKLINGARIA {
+        if side.get_active_immutable().status == PokemonStatus::BURN {
+            let active_index = side.active_index;
+            add_remove_status_instructions(incoming_instructions, active_index, target_side, side);
+        }
+        return;
+    }
     let affected_pkmn = side.get_active_immutable();
     if affected_pkmn.volatile_status_can_be_applied(
         &volatile_status.volatile_status,

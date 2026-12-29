@@ -79,6 +79,7 @@ engine's approximated hit counts.
 - **Light Clay and Scope Lens exist.** They were silently turned into no item. Light Clay makes Reflect, Light Screen and Aurora Veil last 8 turns and Scope Lens raises the crit chance used by damage branches. The item enum is now exactly full at 256 entries: one more needs a wider type, which would grow `Instruction` past its 6 bytes. Leppa Berry is still missing for that reason (gen 9 random battles only give it to Pawmot with Nuzzle).
 - **Yawn can make a Pokemon drowsy while a teammate is asleep.** The sleep clause is only checked when it would fall asleep.
 - **Anger Shell exists**, and Berserk also activates when HP lands exactly on half.
+- **Sparkling Aria cures the target's burn** and no longer leaves a volatile status behind.
 
 ## Existing tests that were changed
 
