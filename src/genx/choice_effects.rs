@@ -1050,6 +1050,9 @@ pub fn choice_after_damage_hit(
             }
         }
         Choices::THIEF => {
+            let defender_is_locked = defending_side
+                .volatile_statuses
+                .contains(&PokemonVolatileStatus::LOCKEDMOVE);
             let attacker_active = attacking_side.get_active();
             let defender_active = defending_side.get_active();
             if defender_active.item_can_be_removed()
@@ -1074,6 +1077,12 @@ pub fn choice_after_damage_hit(
                 });
                 instructions.instruction_list.push(instruction);
                 attacker_active.item = defender_item;
+                if is_choice_item(defender_item) && !defender_is_locked {
+                    state.re_enable_disabled_moves(
+                        &attacking_side_ref.get_other_side(),
+                        &mut instructions.instruction_list,
+                    );
+                }
             }
         }
         Choices::ICESPINNER => {

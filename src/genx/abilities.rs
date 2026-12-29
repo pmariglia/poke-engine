@@ -812,6 +812,9 @@ pub fn ability_after_damage_hit(
             }
         }
         Abilities::MAGICIAN => {
+            let defender_is_locked = defending_side
+                .volatile_statuses
+                .contains(&PokemonVolatileStatus::LOCKEDMOVE);
             let defending_pkmn = defending_side.get_active();
             if damage_dealt > 0
                 && defending_pkmn.item_can_be_removed()
@@ -832,7 +835,15 @@ pub fn ability_after_damage_hit(
                         new_item: Items::NONE,
                     },
                 ));
+                let released_choice_lock =
+                    is_choice_item(defending_pkmn.item) && !defender_is_locked;
                 defending_pkmn.item = Items::NONE;
+                if released_choice_lock {
+                    state.re_enable_disabled_moves(
+                        &side_ref.get_other_side(),
+                        &mut instructions.instruction_list,
+                    );
+                }
             }
         }
         Abilities::MOXIE | Abilities::CHILLINGNEIGH | Abilities::ASONEGLASTRIER => {

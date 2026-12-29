@@ -32354,3 +32354,79 @@ fn test_cloudnine_suppresses_the_weather_for_solarbeam() {
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[cfg(not(any(feature = "gen4", feature = "gen5")))]
+#[test]
+fn test_magician_releases_the_choice_lock_of_its_target() {
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::MAGICIAN;
+    state.side_two.get_active().item = Items::CHOICEBAND;
+    state.side_two.get_active().moves[&PokemonMoveIndex::M1].disabled = true;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::TACKLE,
+        Choices::NONE,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideTwo,
+                damage_amount: 48,
+            }),
+            Instruction::ChangeItem(ChangeItemInstruction {
+                side_ref: SideReference::SideOne,
+                current_item: Items::NONE,
+                new_item: Items::CHOICEBAND,
+            }),
+            Instruction::ChangeItem(ChangeItemInstruction {
+                side_ref: SideReference::SideTwo,
+                current_item: Items::CHOICEBAND,
+                new_item: Items::NONE,
+            }),
+            Instruction::EnableMove(EnableMoveInstruction {
+                side_ref: SideReference::SideTwo,
+                move_index: PokemonMoveIndex::M1,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[cfg(not(any(feature = "gen4", feature = "gen5")))]
+#[test]
+fn test_thief_releases_the_choice_lock_of_its_target() {
+    let mut state = State::default();
+    state.side_two.get_active().item = Items::CHOICEBAND;
+    state.side_two.get_active().moves[&PokemonMoveIndex::M1].disabled = true;
+
+    let vec_of_instructions =
+        set_moves_on_pkmn_and_call_generate_instructions(&mut state, Choices::THIEF, Choices::NONE);
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideTwo,
+                damage_amount: 48,
+            }),
+            Instruction::ChangeItem(ChangeItemInstruction {
+                side_ref: SideReference::SideTwo,
+                current_item: Items::CHOICEBAND,
+                new_item: Items::NONE,
+            }),
+            Instruction::ChangeItem(ChangeItemInstruction {
+                side_ref: SideReference::SideOne,
+                current_item: Items::NONE,
+                new_item: Items::CHOICEBAND,
+            }),
+            Instruction::EnableMove(EnableMoveInstruction {
+                side_ref: SideReference::SideTwo,
+                move_index: PokemonMoveIndex::M1,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
