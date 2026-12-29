@@ -897,6 +897,22 @@ fn get_instructions_from_volatile_statuses(
     {
         return;
     }
+    if volatile_status.volatile_status == PokemonVolatileStatus::FLINCH
+        && state
+            .get_side_immutable(&target_side)
+            .get_active_immutable()
+            .ability
+            == Abilities::INNERFOCUS
+        && !ignores_target_ability(
+            state
+                .get_side_immutable(attacking_side_reference)
+                .get_active_immutable(),
+            attacker_choice,
+            &Abilities::INNERFOCUS,
+        )
+    {
+        return;
+    }
     let side = state.get_side(&target_side);
     if volatile_status.volatile_status == PokemonVolatileStatus::SPARKLINGARIA {
         if side.get_active_immutable().status == PokemonStatus::BURN {

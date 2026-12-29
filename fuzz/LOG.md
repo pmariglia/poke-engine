@@ -288,6 +288,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Berries are eaten as soon as entry hazards damage or poison a Pokemon that switches in**, before an opponent with Unnerve switches in.
 - **Magic Guard blocks the damage of Bad Dreams, Rough Skin, Iron Barbs, Aftermath, Innards Out, Gulp Missile, Black Sludge and Spiky Shield, and the recoil and crash damage of moves**, including Steel Beam, Chloroblast and Mind Blown.
 - **Entry hazards ignore the ability of a Pokemon dragged in by Mold Breaker** and similar abilities (gen 5+), so Spikes damage a Pokemon with Levitate.
+- **Mold Breaker and similar abilities make a Pokemon with Inner Focus flinch.**
 
 ## Existing tests that were changed
 

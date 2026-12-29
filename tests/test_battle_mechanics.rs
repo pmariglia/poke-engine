@@ -23282,6 +23282,30 @@ fn test_spikes_do_not_damage_a_levitating_pokemon_that_is_dragged_in() {
 }
 
 #[test]
+fn test_moldbreaker_flinches_through_innerfocus() {
+    let mut state = State::default();
+    state.side_one.get_active().speed = 150;
+    state.side_one.get_active().ability = Abilities::MOLDBREAKER;
+    state.side_two.get_active().ability = Abilities::INNERFOCUS;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::IRONHEAD,
+        Choices::TACKLE,
+    );
+
+    assert_eq!(2, vec_of_instructions.len());
+    let mut hp_after_flinch = vec![];
+    for instructions in vec_of_instructions {
+        state.apply_instructions(&instructions.instruction_list);
+        hp_after_flinch.push((instructions.percentage, state.side_one.get_active().hp));
+        state.reverse_instructions(&instructions.instruction_list);
+    }
+    assert!(hp_after_flinch.contains(&(70.0, 52)));
+    assert!(hp_after_flinch.contains(&(30.000002, 100)));
+}
+
+#[test]
 fn test_technician() {
     let mut state = State::default();
     state.side_one.get_active().ability = Abilities::TECHNICIAN;

@@ -773,12 +773,7 @@ impl Pokemon {
                 true
             }
             PokemonVolatileStatus::SUBSTITUTE => self.hp > self.maxhp / 4,
-            PokemonVolatileStatus::FLINCH => {
-                if !first_move || [Abilities::INNERFOCUS].contains(&self.ability) {
-                    return false;
-                }
-                true
-            }
+            PokemonVolatileStatus::FLINCH => first_move,
             PokemonVolatileStatus::PROTECT => first_move,
             #[cfg(not(any(feature = "gen4", feature = "gen5")))]
             PokemonVolatileStatus::TAUNT if self.ability == Abilities::OBLIVIOUS => false,
