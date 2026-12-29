@@ -197,6 +197,7 @@ engine's approximated hit counts.
 - **Throat Spray is not used up when Clangorous Soul fails** because its user has too little HP.
 - **Bad Dreams damages a Pokemon with Comatose.**
 - **Magic Bounce reflects Defog**, so the original user loses evasion and its screens.
+- **A powder move reflected by Magic Bounce does not affect a Grass type or a Pokemon with Overcoat.**
 
 ## Existing tests that were changed
 

@@ -3075,7 +3075,14 @@ pub fn ability_modify_attack_against(
             }
         }
         Abilities::MAGICBOUNCE => {
-            if attacker_choice.flags.reflectable && attacker_choice.move_id == Choices::ENCORE {
+            let attacker = attacking_side.get_active_immutable();
+            let powder_immune = !cfg!(any(feature = "gen4", feature = "gen5"))
+                && attacker_choice.flags.powder
+                && (attacker.has_type(&PokemonType::GRASS)
+                    || attacker.ability == Abilities::OVERCOAT);
+            if attacker_choice.flags.reflectable
+                && (attacker_choice.move_id == Choices::ENCORE || powder_immune)
+            {
                 attacker_choice.remove_all_effects();
             } else if attacker_choice.flags.reflectable {
                 if attacker_choice.move_id == Choices::STRENGTHSAP {
