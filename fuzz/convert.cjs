@@ -102,13 +102,16 @@ function convertSide(battle, side, order) {
 	if (volatiles.perishsong) names.push(`PERISH${volatiles.perishsong.duration}`);
 	if (active.hp && active.types.join() !== active.species.types.join()) names.push('TYPECHANGE');
 
+	const slowStart = active.ability === 'slowstart' && active.abilityState.counter || 0;
+	if (slowStart) names.push('SLOWSTART');
+
 	const elapsed = id => (volatiles[id] ? 3 - volatiles[id].duration : 0);
 	const lock = volatiles.lockedmove;
 	const durations = [
 		0,
 		elapsed('encore'),
 		lock ? (lock.trueDuration <= 1 ? 2 : 0) : 0,
-		volatiles.slowstart?.duration || 0,
+		slowStart,
 		elapsed('taunt'),
 		volatiles.yawn ? 2 - volatiles.yawn.duration : 0,
 		volatiles.healblock?.duration || 0,

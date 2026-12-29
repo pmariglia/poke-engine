@@ -18233,12 +18233,7 @@ fn test_slowstart_activates_on_switch_in() {
             Instruction::ChangeVolatileStatusDuration(ChangeVolatileStatusDurationInstruction {
                 side_ref: SideReference::SideOne,
                 volatile_status: PokemonVolatileStatus::SLOWSTART,
-                amount: 6,
-            }),
-            Instruction::ChangeVolatileStatusDuration(ChangeVolatileStatusDurationInstruction {
-                side_ref: SideReference::SideOne,
-                volatile_status: PokemonVolatileStatus::SLOWSTART,
-                amount: -1,
+                amount: 5,
             }),
         ],
     }];
@@ -24573,4 +24568,45 @@ fn test_justified_activated_by_dark_attack() {
         ],
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[test]
+fn test_speedboost_does_not_activate_on_the_turn_of_switching_in() {
+    let mut state = State::default();
+    state.side_one.pokemon[PokemonIndex::P1].ability = Abilities::SPEEDBOOST;
+
+    let vec_of_instructions = generate_instructions_with_state_assertion(
+        &mut state,
+        &MoveChoice::Switch(PokemonIndex::P1),
+        &MoveChoice::None,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![Instruction::Switch(SwitchInstruction {
+            side_ref: SideReference::SideOne,
+            previous_index: PokemonIndex::P0,
+            next_index: PokemonIndex::P1,
+        })],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[test]
+fn test_speedboost_after_opponent_pivots_on_the_turn_of_switching_in() {
+    let mut state = State::default();
+    state.use_last_used_move = true;
+    state.side_one.get_active().ability = Abilities::SPEEDBOOST;
+    state.side_one.last_used_move = LastUsedMove::Switch(PokemonIndex::P0);
+    state.side_two.force_switch = true;
+
+    let vec_of_instructions = generate_instructions_with_state_assertion(
+        &mut state,
+        &MoveChoice::None,
+        &MoveChoice::Switch(PokemonIndex::P1),
+    );
+    assert!(!vec_of_instructions[0]
+        .instruction_list
+        .iter()
+        .any(|i| matches!(i, Instruction::Boost(_))));
 }

@@ -1349,9 +1349,12 @@ pub fn ability_poison_heal(
     }
 }
 
+const SLOW_START_TURNS: i8 = 5;
+
 pub fn ability_end_of_turn(
     state: &mut State,
     side_ref: &SideReference,
+    switched_in: bool,
     instructions: &mut StateInstructions,
 ) {
     let (attacking_side, defending_side) = state.get_both_sides(side_ref);
@@ -1441,7 +1444,7 @@ pub fn ability_end_of_turn(
                 defender.hp -= damage_dealt;
             }
         }
-        Abilities::SPEEDBOOST => {
+        Abilities::SPEEDBOOST if !switched_in => {
             if attacking_side.speed_boost < 6 {
                 let ins = Instruction::Boost(BoostInstruction {
                     side_ref: side_ref.clone(),
@@ -1587,13 +1590,14 @@ pub fn ability_on_switch_in(
                     ChangeVolatileStatusDurationInstruction {
                         side_ref: *side_ref,
                         volatile_status: PokemonVolatileStatus::SLOWSTART,
-                        amount: 6 - attacking_side.volatile_status_durations.slowstart,
+                        amount: SLOW_START_TURNS
+                            - attacking_side.volatile_status_durations.slowstart,
                     },
                 ));
             attacking_side
                 .volatile_statuses
                 .insert(PokemonVolatileStatus::SLOWSTART);
-            attacking_side.volatile_status_durations.slowstart = 6;
+            attacking_side.volatile_status_durations.slowstart = SLOW_START_TURNS;
         }
         Abilities::DROUGHT | Abilities::ORICHALCUMPULSE => {
             if state.weather.weather_type != Weather::SUN

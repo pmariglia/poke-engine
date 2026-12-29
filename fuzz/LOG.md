@@ -38,6 +38,7 @@ engine's approximated hit counts.
 - **Rest fails at full HP** and when an ability (Insomnia, Vital Spirit, Sweet Veil, Purifying Salt, ...) or a terrain under a grounded user prevents sleep. Electric Terrain used to block it for ungrounded users too.
 - **Curse.** Non-Ghost users only get the boosts (they also received the CURSE volatile). Ghost users pay half their HP to curse the target, which then loses 1/4 of its HP every turn. Gens 1-3 are unchanged.
 - **Justified, Rattled, Water Compaction, Steam Engine and Thermal Exchange only trigger on damaging moves.** Taunt used to raise Justified's Attack.
+- **Speed Boost does not activate, and Slow Start does not count down, on the turn the Pokemon switches in.** After an opponent's pivot this relies on `last_used_move` being tracked (`use_last_used_move`).
 
 ## Existing tests that were changed
 
@@ -51,6 +52,7 @@ engine's approximated hit counts.
 - `test_healblock_*`: now expect the turn counter instructions.
 - `test_defog_clears_terrain`, `test_defog_clears_terrain_and_side_conditions`, `test_defog_does_not_change_terrain_if_terrain_is_none`: Defog now lowers evasion first.
 - Four `test_*sleeptalk*` tests: a non-Ghost Curse no longer applies the CURSE volatile.
+- `test_slowstart_activates_on_switch_in`: starts at 5 and does not tick on the turn of switching in.
 
 ## Reverted for slowdown
 

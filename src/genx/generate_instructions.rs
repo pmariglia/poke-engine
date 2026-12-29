@@ -2849,13 +2849,19 @@ struct EndOfTurnOutput<'a> {
     unfinished_lens: Vec<usize>,
     first_move_side_ref: SideReference,
     skip_end_of_turn: bool,
+    switched_in: [bool; 2],
 }
 
 impl EndOfTurnOutput<'_> {
     fn finish(&self, state: &mut State, instructions: &mut StateInstructions) {
         after_move_finish_applied(state, instructions);
         if !(self.skip_end_of_turn || state.side_one.force_switch || state.side_two.force_switch) {
-            add_end_of_turn_instructions(state, instructions, &self.first_move_side_ref);
+            add_end_of_turn_instructions(
+                state,
+                instructions,
+                &self.first_move_side_ref,
+                self.switched_in,
+            );
         }
     }
 }
@@ -3277,6 +3283,7 @@ fn add_end_of_turn_instructions(
     state: &mut State,
     mut incoming_instructions: &mut StateInstructions,
     first_move_side: &SideReference,
+    switched_in: [bool; 2],
 ) {
     if state.side_one.force_switch || state.side_two.force_switch {
         return;
@@ -3775,6 +3782,7 @@ fn add_end_of_turn_instructions(
         if side
             .volatile_statuses
             .contains(&PokemonVolatileStatus::SLOWSTART)
+            && !switched_in[*side_ref as usize]
         {
             incoming_instructions
                 .instruction_list
@@ -4175,7 +4183,12 @@ fn add_end_of_turn_instructions(
         if state.get_side(side_ref).get_active().hp == 0 {
             continue;
         }
-        ability_end_of_turn(state, side_ref, &mut incoming_instructions);
+        ability_end_of_turn(
+            state,
+            side_ref,
+            switched_in[*side_ref as usize],
+            &mut incoming_instructions,
+        );
     }
 
     for side_ref in sides {
@@ -4439,6 +4452,18 @@ fn after_move_finish_applied(state: &mut State, state_instructions: &mut StateIn
     }
 }
 
+fn switched_in_this_turn(state: &State, side_ref: &SideReference) -> bool {
+    let waiting_on_other_side = state
+        .get_side_immutable(&side_ref.get_other_side())
+        .force_switch;
+    waiting_on_other_side
+        && state.use_last_used_move
+        && matches!(
+            state.get_side_immutable(side_ref).last_used_move,
+            LastUsedMove::Switch(_)
+        )
+}
+
 fn handle_both_moves(
     state: &mut State,
     first_move_side_choice: &mut Choice,
@@ -4462,6 +4487,14 @@ fn handle_both_moves(
     second_move_side_choice.first_move = false;
     let second_move_side_ref = first_move_side_ref.get_other_side();
     let entry_conditions = MoveEntryConditions::from_state(state, &second_move_side_ref);
+    let mut switched_in = [
+        switched_in_this_turn(state, &SideReference::SideOne),
+        switched_in_this_turn(state, &SideReference::SideTwo),
+    ];
+    switched_in[first_move_side_ref as usize] |=
+        first_move_side_choice.category == MoveCategory::Switch;
+    switched_in[second_move_side_ref as usize] |=
+        second_move_side_choice.category == MoveCategory::Switch;
     let mut end_of_turn_output = EndOfTurnOutput {
         unfinished_lens: state_instructions_vec
             .iter()
@@ -4470,6 +4503,7 @@ fn handle_both_moves(
         out: state_instructions_vec,
         first_move_side_ref,
         skip_end_of_turn,
+        switched_in,
     };
     for mut state_instruction in first_move_instructions {
         state.apply_instructions(&state_instruction.instruction_list);
@@ -4989,9 +5023,16 @@ fn get_instructions_from_pursuit_hitting_switching_target(
         i += 1;
     }
 
+    let mut switched_in = [false; 2];
+    switched_in[switching_side_ref as usize] = true;
     for state_instruction in state_instructions_vec.iter_mut() {
         state.apply_instructions(&state_instruction.instruction_list);
-        add_end_of_turn_instructions(state, state_instruction, &SideReference::SideOne);
+        add_end_of_turn_instructions(
+            state,
+            state_instruction,
+            &SideReference::SideOne,
+            switched_in,
+        );
         state.reverse_instructions(&state_instruction.instruction_list);
     }
 }
@@ -5138,6 +5179,19 @@ mod tests {
         Move, PokemonBoostableStat, PokemonIndex, PokemonMoveIndex, PokemonSideCondition,
         PokemonStatus, SideReference, State,
     };
+
+    fn add_end_of_turn_instructions(
+        state: &mut State,
+        incoming_instructions: &mut StateInstructions,
+        first_move_side: &SideReference,
+    ) {
+        super::add_end_of_turn_instructions(
+            state,
+            incoming_instructions,
+            first_move_side,
+            [false; 2],
+        );
+    }
 
     #[test]
     fn test_drag_move_as_second_move_exits_early_if_opponent_used_drag_move() {
