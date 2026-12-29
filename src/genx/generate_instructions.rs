@@ -628,12 +628,22 @@ fn generate_instructions_from_switch_in_effects(
         let switched_in_pkmn = side.get_active_immutable();
         let mut toxic_spike_instruction: Option<Instruction> = None;
         if side.side_conditions.toxic_spikes > 0 && switched_in_pkmn.is_grounded() {
-            if !immune_to_status(
-                &state,
-                &MoveTarget::User,
-                &switching_side_ref,
-                &PokemonStatus::POISON,
-            ) {
+            if switched_in_pkmn.has_type(&PokemonType::POISON) {
+                toxic_spike_instruction = Some(Instruction::ChangeSideCondition(
+                    ChangeSideConditionInstruction {
+                        side_ref: switching_side_ref,
+                        side_condition: PokemonSideCondition::ToxicSpikes,
+                        amount: -1 * side.side_conditions.toxic_spikes,
+                    },
+                ))
+            } else if !switched_in_pkmn.has_type(&PokemonType::STEEL)
+                && !immune_to_status(
+                    &state,
+                    &MoveTarget::User,
+                    &switching_side_ref,
+                    &PokemonStatus::POISON,
+                )
+            {
                 if side.side_conditions.toxic_spikes == 1 {
                     toxic_spike_instruction =
                         Some(Instruction::ChangeStatus(ChangeStatusInstruction {
@@ -651,14 +661,6 @@ fn generate_instructions_from_switch_in_effects(
                             new_status: PokemonStatus::TOXIC,
                         }))
                 }
-            } else if switched_in_pkmn.has_type(&PokemonType::POISON) {
-                toxic_spike_instruction = Some(Instruction::ChangeSideCondition(
-                    ChangeSideConditionInstruction {
-                        side_ref: switching_side_ref,
-                        side_condition: PokemonSideCondition::ToxicSpikes,
-                        amount: -1 * side.side_conditions.toxic_spikes,
-                    },
-                ))
             }
 
             if let Some(i) = toxic_spike_instruction {

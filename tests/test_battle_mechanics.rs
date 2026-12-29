@@ -23459,6 +23459,33 @@ fn test_waterabsorb_heals_once_from_a_multi_hit_move() {
     assert_eq!(expected_instructions, vec_of_instructions);
 }
 
+#[cfg(any(feature = "gen7", feature = "gen8", feature = "gen9"))]
+#[test]
+fn test_toxic_spikes_ignore_corrosion() {
+    for (switched_in_type, layers_after_switch) in
+        [(PokemonType::STEEL, 2), (PokemonType::POISON, 0)]
+    {
+        let mut state = State::default();
+        state.side_one.side_conditions.toxic_spikes = 2;
+        state.side_one.pokemon[PokemonIndex::P1].types.0 = switched_in_type;
+        state.side_two.get_active().ability = Abilities::CORROSION;
+
+        let vec_of_instructions = generate_instructions_with_state_assertion(
+            &mut state,
+            &MoveChoice::Switch(PokemonIndex::P1),
+            &MoveChoice::None,
+        );
+
+        assert_eq!(1, vec_of_instructions.len());
+        state.apply_instructions(&vec_of_instructions[0].instruction_list);
+        assert_eq!(PokemonStatus::NONE, state.side_one.get_active().status);
+        assert_eq!(
+            layers_after_switch,
+            state.side_one.side_conditions.toxic_spikes
+        );
+    }
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();

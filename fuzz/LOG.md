@@ -294,6 +294,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Ceaseless Edge, Stone Axe, Rapid Spin, Mortal Spin and Ice Spinner still affect hazards and terrain if their user faints from Destiny Bond.**
 - **Counter, Mirror Coat, Metal Burst and Comeuppance hit the Substitute of their target.**
 - **Water Absorb, Dry Skin and similar abilities activate once when they absorb a multi-hit move.**
+- **Toxic Spikes do not poison Steel types, and Poison types remove them, when the opponent has Corrosion.**
 
 ## Existing tests that were changed
 
