@@ -2009,6 +2009,7 @@ fn generate_instructions_from_damage(
         let (attacking_side, defending_side) = state.get_both_sides(attacking_side_ref);
         let attacking_pokemon = attacking_side.get_active();
         let mut damage_dealt;
+        let mut hit_pokemon = false;
         if defending_side
             .volatile_statuses
             .contains(&PokemonVolatileStatus::SUBSTITUTE)
@@ -2153,20 +2154,7 @@ fn generate_instructions_from_damage(
                     }
                 }
 
-                ability_after_damage_hit(
-                    &mut state,
-                    choice,
-                    attacking_side_ref,
-                    damage_dealt,
-                    &mut incoming_instructions,
-                );
-                rocky_helmet_after_damage_hit(
-                    &mut state,
-                    attacking_side_ref,
-                    choice,
-                    damage_dealt,
-                    &mut incoming_instructions,
-                );
+                hit_pokemon = true;
             }
         }
 
@@ -2201,6 +2189,23 @@ fn generate_instructions_from_damage(
                     .instruction_list
                     .push(drain_instruction);
             }
+        }
+
+        if hit_pokemon {
+            ability_after_damage_hit(
+                &mut state,
+                choice,
+                attacking_side_ref,
+                damage_dealt,
+                &mut incoming_instructions,
+            );
+            rocky_helmet_after_damage_hit(
+                &mut state,
+                attacking_side_ref,
+                choice,
+                damage_dealt,
+                &mut incoming_instructions,
+            );
         }
 
         let attacking_pokemon = state.get_side(attacking_side_ref).get_active();

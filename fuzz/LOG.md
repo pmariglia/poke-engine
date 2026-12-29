@@ -163,6 +163,7 @@ engine's approximated hit counts.
 - **Curse from a Pokemon that is not a Ghost type uses 1 PP against Pressure.**
 - **A reflected Encore fails**, because the user's last move is Encore itself.
 - **Ice Face and Disguise block moves whose power depends on weight or speed**, such as Heavy Slam.
+- **Drain moves heal before Rough Skin, Rocky Helmet and similar effects do damage.**
 
 ## Existing tests that were changed
 
