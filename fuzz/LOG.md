@@ -245,6 +245,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Cloud Nine and Air Lock stop suppressing the weather once their Pokemon has fainted.**
 - **Charge doubles the base power instead of the final damage**, which was up to 4% too high.
 - **The 60 base power floor of a terastallized Pokemon includes boosting items.** Earthquake in Grassy Terrain from a holder of Earth Plate did 20% too much damage.
+- **Moves with a charging turn start charging even if the target has fainted.**
 
 ## Existing tests that were changed
 

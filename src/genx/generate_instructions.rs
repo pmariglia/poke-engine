@@ -2385,6 +2385,25 @@ fn use_up_charge(
     }
 }
 
+fn starts_charging(state: &State, choice: &Choice, attacking_side: &SideReference) -> bool {
+    if !choice.flags.charge
+        || state
+            .get_side_immutable(attacking_side)
+            .get_active_immutable()
+            .item
+            == Items::POWERHERB
+    {
+        return false;
+    }
+    match choice.move_id {
+        Choices::SOLARBEAM | Choices::SOLARBLADE => {
+            !state.weather_is_active(&Weather::SUN) && !state.weather_is_active(&Weather::HARSHSUN)
+        }
+        Choices::ELECTROSHOT => !state.weather_is_active(&Weather::RAIN),
+        _ => true,
+    }
+}
+
 #[cfg(not(feature = "gen4"))]
 fn explode_without_target(
     state: &mut State,
@@ -3544,6 +3563,7 @@ fn generate_instructions_from_move_with_applied_prefix(
             .get_active_immutable()
             .hp
             == 0
+        && !starts_charging(state, choice, &attacking_side)
     {
         #[cfg(any(feature = "gen9", feature = "champions"))]
         use_up_charge(state, choice, &attacking_side, &mut incoming_instructions);
