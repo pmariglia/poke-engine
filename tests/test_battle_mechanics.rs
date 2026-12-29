@@ -12091,7 +12091,7 @@ fn test_gen6_gen7_gen8_protean_does_activate_when_already_typechanged() {
 #[cfg(any(feature = "gen9", feature = "champions"))]
 fn test_protean_does_not_change_type_if_already_has_type() {
     let mut state = State::default();
-    state.side_one.get_active().types = (PokemonType::WATER, PokemonType::DARK);
+    state.side_one.get_active().types = (PokemonType::WATER, PokemonType::TYPELESS);
     state.side_one.get_active().ability = Abilities::PROTEAN;
 
     let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
@@ -25204,6 +25204,42 @@ fn test_knockoff_does_not_remove_rockyhelmet_if_user_faints_to_it() {
             Instruction::Heal(HealInstruction {
                 side_ref: SideReference::SideOne,
                 heal_amount: -10,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[cfg(not(any(feature = "gen4", feature = "gen5")))]
+#[test]
+fn test_protean_changes_dual_type_to_one_of_its_types() {
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::PROTEAN;
+    state.side_one.get_active().types = (PokemonType::WATER, PokemonType::DARK);
+    state.side_two.get_active().hp = 400;
+    state.side_two.get_active().maxhp = 400;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::NIGHTSLASH,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::ChangeType(ChangeType {
+                side_ref: SideReference::SideOne,
+                new_types: (PokemonType::DARK, PokemonType::TYPELESS),
+                old_types: (PokemonType::WATER, PokemonType::DARK),
+            }),
+            Instruction::ApplyVolatileStatus(ApplyVolatileStatusInstruction {
+                side_ref: SideReference::SideOne,
+                volatile_status: PokemonVolatileStatus::TYPECHANGE,
+            }),
+            Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideTwo,
+                damage_amount: 83,
             }),
         ],
     }];

@@ -50,6 +50,7 @@ engine's approximated hit counts.
 - **Soul-Heart raises Special Attack when the holder knocks out the opponent.** Opponents fainting to residual damage still do not trigger it.
 - **Strength Sap fails against a Substitute.**
 - **Knock Off does not remove Rocky Helmet when its damage knocks out the user.**
+- **Protean and Libero also activate for a dual-type Pokemon using a move of one of its types**, leaving it with that single type.
 
 ## Existing tests that were changed
 
@@ -66,6 +67,7 @@ engine's approximated hit counts.
 - `test_slowstart_activates_on_switch_in`: starts at 5 and does not tick on the turn of switching in.
 - `test_outrage_fatigue_causing_confusion`: moves are re-enabled when the lock ends.
 - `test_faster_uturn_knocking_out_opponent`: the fainted target has no move to save.
+- `test_protean_does_not_change_type_if_already_has_type`: uses a single-type user, because a dual-type one does change.
 
 ## Reverted for slowdown
 
