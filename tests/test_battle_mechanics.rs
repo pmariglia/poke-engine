@@ -24119,6 +24119,32 @@ fn test_soulheart_activates_when_the_attacker_faints_to_crash_damage() {
     }
 }
 
+#[cfg(any(feature = "gen6", feature = "gen7", feature = "gen8", feature = "gen9"))]
+#[test]
+fn test_knockoff_power_is_rounded_down() {
+    let mut state = State::default();
+    state.side_one.get_active().level = 79;
+    state.side_one.get_active().attack = 235;
+    state.side_two.get_active().defense = 889;
+    state.side_two.get_active().item = Items::LEFTOVERS;
+    state.side_two.get_active().hp = 1000;
+    state.side_two.get_active().maxhp = 1000;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::KNOCKOFF,
+        Choices::SPLASH,
+    );
+
+    assert_eq!(
+        Instruction::Damage(DamageInstruction {
+            side_ref: SideReference::SideTwo,
+            damage_amount: 16,
+        }),
+        vec_of_instructions[0].instruction_list[0]
+    );
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();
