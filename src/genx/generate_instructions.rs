@@ -7252,7 +7252,11 @@ pub fn generate_instructions_from_move_pair(
                 && incoming_instructions
                     .instruction_list
                     .iter()
-                    .all(|i| instructions.instruction_list.contains(i));
+                    .all(|i| instructions.instruction_list.contains(i))
+                && instructions
+                    .instruction_list
+                    .iter()
+                    .all(|i| incoming_instructions.instruction_list.contains(i));
             if !is_same_outcome {
                 incoming_instructions.update_percentage(0.5);
                 instructions.update_percentage(0.5);

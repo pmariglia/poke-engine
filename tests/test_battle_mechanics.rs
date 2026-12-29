@@ -23737,6 +23737,29 @@ fn test_shieldsdown_prevents_status_until_the_forme_changes() {
 }
 
 #[test]
+fn test_double_switch_speed_tie_with_intimidate_into_boosted_attack() {
+    let mut state = State::default();
+    state.side_two.attack_boost = 2;
+    state.side_one.get_active().speed = 100;
+    state.side_two.get_active().speed = 100;
+    state.side_one.pokemon[PokemonIndex::P1].ability = Abilities::INTIMIDATE;
+
+    let vec_of_instructions = generate_instructions_with_state_assertion(
+        &mut state,
+        &MoveChoice::Switch(PokemonIndex::P1),
+        &MoveChoice::Switch(PokemonIndex::P1),
+    );
+
+    let mut attack_boosts = vec![];
+    for instructions in &vec_of_instructions {
+        state.apply_instructions(&instructions.instruction_list);
+        attack_boosts.push((instructions.percentage, state.side_two.attack_boost));
+        state.reverse_instructions(&instructions.instruction_list);
+    }
+    assert_eq!(vec![(50.0, 0), (50.0, -1)], attack_boosts);
+}
+
+#[test]
 fn test_technician() {
     let mut state = State::default();
     state.side_one.get_active().ability = Abilities::TECHNICIAN;

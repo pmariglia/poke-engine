@@ -304,6 +304,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **A status move forced by Encore works on a Dark type if a Pokemon with Prankster had chosen an attack.**
 - **Fusion Bolt does double damage after the opponent hits with Fusion Flare in the same turn**, and the reverse.
 - **Shields Down prevents status as long as Minior is in its Meteor forme**, also after it drops below half HP during the turn.
+- **A speed tie between two switches keeps both orders if Intimidate hits a Pokemon at +2 Attack.** The two outcomes were taken for the same one.
 
 ## Existing tests that were changed
 
