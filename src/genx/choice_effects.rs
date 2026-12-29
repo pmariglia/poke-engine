@@ -1461,7 +1461,7 @@ pub fn choice_special_effect(
         Choices::BELLYDRUM => {
             let boost_amount = 6 - attacking_side.attack_boost;
             let attacker = attacking_side.get_active();
-            if attacker.hp > attacker.maxhp / 2 {
+            if boost_amount > 0 && attacker.hp > attacker.maxhp / 2 {
                 instructions
                     .instruction_list
                     .push(Instruction::Damage(DamageInstruction {

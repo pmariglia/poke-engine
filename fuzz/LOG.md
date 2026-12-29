@@ -98,6 +98,7 @@ engine's approximated hit counts.
 - **Falling asleep ends Outrage and similar moves** without confusing the user.
 - **Encore and Taunt no longer count down twice** in a turn where the opponent pivots out first.
 - **Taunt and Encore count down at the end of the turn** instead of when the target moves (gen 5+). The stored counter is the same between turns; while a turn is in progress it can be -1, when the target had already moved. Encore also ends when the move has no PP left, and a Choice lock survives the end of Taunt.
+- **Belly Drum fails when Attack is already at +6.**
 
 ## Existing tests that were changed
 
