@@ -28836,3 +28836,25 @@ fn test_synchronize_copies_a_status_from_a_contact_ability() {
     ];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[cfg(any(feature = "gen9", feature = "champions"))]
+#[test]
+fn test_supercellslam_crashes_into_a_ground_type() {
+    let mut state = State::default();
+    state.side_two.get_active().types.0 = PokemonType::GROUND;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SUPERCELLSLAM,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![Instruction::Damage(DamageInstruction {
+            side_ref: SideReference::SideOne,
+            damage_amount: 50,
+        })],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}

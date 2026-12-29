@@ -3137,6 +3137,20 @@ fn generate_instructions_from_move_with_applied_prefix(
     }
 
     if move_has_no_effect(state, &choice, &attacking_side) {
+        if let Some(crash_fraction) = choice.crash {
+            let attacker = state.get_side(&attacking_side).get_active();
+            if attacker.ability != Abilities::MAGICGUARD {
+                let damage_amount =
+                    cmp::min((attacker.maxhp as f32 * crash_fraction) as i16, attacker.hp);
+                attacker.hp -= damage_amount;
+                incoming_instructions
+                    .instruction_list
+                    .push(Instruction::Damage(DamageInstruction {
+                        side_ref: attacking_side,
+                        damage_amount,
+                    }));
+            }
+        }
         final_instructions.push_and_unwind(state, incoming_instructions);
         return;
     }

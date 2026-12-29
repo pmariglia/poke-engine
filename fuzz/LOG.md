@@ -119,6 +119,7 @@ engine's approximated hit counts.
 - **Life Orb damages the user when its move breaks Ice Face**, and Knock Off removes the item.
 - **Truant makes the user loaf after any move**, including misses, blocked moves and status moves.
 - **Synchronize also copies a status from abilities such as Flame Body and Static.**
+- **Supercell Slam's user takes crash damage against a Ground type.**
 
 ## Existing tests that were changed
 
