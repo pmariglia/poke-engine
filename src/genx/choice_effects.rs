@@ -90,6 +90,14 @@ fn has_positive_boost(side: &Side) -> bool {
         || side.speed_boost > 0
 }
 
+fn substitute_blocks_status_move(attacking_side: &Side, defending_side: &Side) -> bool {
+    defending_side
+        .volatile_statuses
+        .contains(&PokemonVolatileStatus::SUBSTITUTE)
+        && (cfg!(any(feature = "gen4", feature = "gen5"))
+            || attacking_side.get_active_immutable().ability != Abilities::INFILTRATOR)
+}
+
 pub fn modify_choice(
     state: &State,
     attacker_choice: &mut Choice,
@@ -461,11 +469,7 @@ pub fn modify_choice(
                 attacker_choice.flags.pivot = false;
             }
         }
-        Choices::STRENGTHSAP
-            if defending_side
-                .volatile_statuses
-                .contains(&PokemonVolatileStatus::SUBSTITUTE) =>
-        {
+        Choices::STRENGTHSAP if substitute_blocks_status_move(attacking_side, defending_side) => {
             attacker_choice.remove_all_effects();
         }
         Choices::STRENGTHSAP => {
@@ -1825,10 +1829,7 @@ pub fn choice_special_effect(
             state.trick_room.turns_remaining = new_turns_remaining;
         }
         Choices::PAINSPLIT => {
-            if !defending_side
-                .volatile_statuses
-                .contains(&PokemonVolatileStatus::SUBSTITUTE)
-            {
+            if !substitute_blocks_status_move(attacking_side, defending_side) {
                 let attacker = attacking_side.get_active();
                 let defender = defending_side.get_active();
                 let average_hp = cmp::max((attacker.hp + defender.hp) / 2, 1);
@@ -1954,9 +1955,7 @@ pub fn choice_special_effect(
             }
         }
         Choices::TRICK | Choices::SWITCHEROO => {
-            let defender_has_sub = defending_side
-                .volatile_statuses
-                .contains(&PokemonVolatileStatus::SUBSTITUTE);
+            let defender_has_sub = substitute_blocks_status_move(attacking_side, defending_side);
             let attacker = attacking_side.get_active();
             let defender = defending_side.get_active();
             let attacker_item = attacker.item;
