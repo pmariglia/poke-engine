@@ -4253,6 +4253,20 @@ fn add_end_of_turn_instructions(
             active_pkmn.hp -= health_sapped;
             incoming_instructions.instruction_list.push(damage_ins);
 
+            if active_pkmn.ability == Abilities::LIQUIDOOZE {
+                if other_active_pkmn.ability != Abilities::MAGICGUARD {
+                    let damage_amount = cmp::min(health_sapped, other_active_pkmn.hp);
+                    other_active_pkmn.hp -= damage_amount;
+                    incoming_instructions
+                        .instruction_list
+                        .push(Instruction::Damage(DamageInstruction {
+                            side_ref: side_ref.get_other_side(),
+                            damage_amount,
+                        }));
+                }
+                continue;
+            }
+
             let health_recovered = cmp::min(
                 health_sapped,
                 other_active_pkmn.maxhp - other_active_pkmn.hp,

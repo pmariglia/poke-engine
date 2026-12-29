@@ -128,6 +128,7 @@ engine's approximated hit counts.
 - **Lum Berry is eaten as soon as Yawn puts its holder to sleep.**
 - **Damaging Fire moves thaw the target, and so do Scald, Steam Eruption, Scorching Sands, Hydro Steam and Matcha Gotcha** (the latter group since gen 6).
 - **Future Sight damages a Substitute** instead of going through it.
+- **Liquid Ooze turns Leech Seed's healing into damage.**
 
 ## Existing tests that were changed
 
