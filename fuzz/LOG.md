@@ -273,6 +273,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Technician rounds the base power**, so Bullet Seed has 37 and not 37.5. It did up to 7% too much damage.
 - **Guts only boosts physical moves.** It also made special moves 50% stronger.
 - **Berserk and Anger Shell do not activate when hit by a move that Sheer Force boosts.**
+- **A Sitrus Berry is eaten after the damage of Bad Dreams.**
 
 ## Existing tests that were changed
 

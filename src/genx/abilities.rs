@@ -4,7 +4,7 @@ use super::generate_instructions::{
     add_remove_status_instructions, apply_boost_from_opponent, apply_boost_instruction,
     apply_boost_through_substitute,
 };
-use super::items::{is_choice_item, Items};
+use super::items::{berry_end_of_turn, is_choice_item, Items};
 use super::state::{PokemonVolatileStatus, Terrain, Weather};
 use crate::choices::{
     Boost, Choice, Choices, Effect, Heal, MoveCategory, MoveTarget, Secondary, StatBoosts,
@@ -1741,6 +1741,9 @@ pub fn ability_end_of_turn(
                         damage_amount: damage_dealt,
                     }));
                 defender.hp -= damage_dealt;
+                if defender.hp > 0 {
+                    berry_end_of_turn(state, &side_ref.get_other_side(), instructions);
+                }
             }
         }
         Abilities::SPEEDBOOST if !switched_in => {
