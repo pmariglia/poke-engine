@@ -2344,6 +2344,12 @@ fn move_has_no_effect(state: &State, choice: &Choice, attacking_side_ref: &SideR
         && attacking_side.visible_alive_pkmn() <= 1
     {
         return true;
+    } else if state.terrain_is_active(&Terrain::PSYCHICTERRAIN)
+        && defender.is_grounded()
+        && choice.target == MoveTarget::Opponent
+        && choice.priority > 0
+    {
+        return true;
     } else if choice.move_id == Choices::ENCORE {
         return match state
             .get_side_immutable(&attacking_side_ref.get_other_side())
@@ -2376,12 +2382,6 @@ fn move_has_no_effect(state: &State, choice: &Choice, attacking_side_ref: &SideR
             }
             LastUsedMove::Switch(_) => true,
         };
-    } else if state.terrain_is_active(&Terrain::PSYCHICTERRAIN)
-        && defender.is_grounded()
-        && choice.target == MoveTarget::Opponent
-        && choice.priority > 0
-    {
-        return true;
     }
     false
 }

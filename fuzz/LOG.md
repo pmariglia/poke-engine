@@ -191,6 +191,7 @@ engine's approximated hit counts.
 - **Charge is used up even if the Electric move is stopped by sleep, freeze, paralysis or flinching.**
 - **Healing Wish and Lunar Dance fail if their user is the last Pokemon.**
 - **Toxic damage starts from 1/16 again if the first poisoning was cured**, for example by Rest and a Chesto Berry.
+- **Psychic Terrain blocks Encore from a Prankster user.**
 
 ## Existing tests that were changed
 
