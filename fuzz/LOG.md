@@ -149,6 +149,7 @@ engine's approximated hit counts.
 - **Defog does not remove Reflect, Light Screen or Aurora Veil from the user's own side.**
 - **Unnerve and As One stop the opponent from eating Sitrus, Lum and status berries.**
 - **White Herb restores stats as soon as Intimidate or Sticky Web lowers them on a switch-in**, not after the next move.
+- **Parting Shot and other sound moves lower stats through a Substitute** (gen 6+), and so does Sticky Web after Shed Tail.
 
 ## Existing tests that were changed
 

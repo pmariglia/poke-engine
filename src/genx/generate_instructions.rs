@@ -591,12 +591,11 @@ fn generate_instructions_from_switch_in_effects(
         if side.side_conditions.sticky_web == 1 && switched_in_pkmn.is_grounded() {
             // a pkmn switching in doesn't have any other speed drops,
             // so no need to check for going below -6
-            apply_boost_from_opponent(
+            apply_boost_through_substitute(
                 state,
                 &PokemonBoostableStat::Speed,
                 &-1,
                 &switching_side_ref,
-                false,
                 incoming_instructions,
             );
         }
@@ -1382,6 +1381,26 @@ pub fn apply_boost_from_opponent(
         target_side_ref,
         instructions,
     )
+}
+
+pub fn apply_boost_through_substitute(
+    state: &mut State,
+    stat: &PokemonBoostableStat,
+    boost: &i8,
+    target_side_ref: &SideReference,
+    instructions: &mut StateInstructions,
+) {
+    let had_substitute = state
+        .get_side(target_side_ref)
+        .volatile_statuses
+        .remove_with_check(&PokemonVolatileStatus::SUBSTITUTE);
+    apply_boost_from_opponent(state, stat, boost, target_side_ref, false, instructions);
+    if had_substitute {
+        state
+            .get_side(target_side_ref)
+            .volatile_statuses
+            .insert(PokemonVolatileStatus::SUBSTITUTE);
+    }
 }
 
 fn get_instructions_from_boosts(
@@ -5432,7 +5451,26 @@ fn run_move(
       // without some performance hits.
 
     if let Some(boost) = &choice.boost {
+        let target_side_ref = attacking_side.get_other_side();
+        let goes_through_substitute = boost.target == MoveTarget::Opponent
+            && !cfg!(any(feature = "gen4", feature = "gen5"))
+            && (choice.flags.sound
+                || state
+                    .get_side_immutable(&attacking_side)
+                    .get_active_immutable()
+                    .ability
+                    == Abilities::INFILTRATOR)
+            && state
+                .get_side(&target_side_ref)
+                .volatile_statuses
+                .remove_with_check(&PokemonVolatileStatus::SUBSTITUTE);
         get_instructions_from_boosts(state, boost, &attacking_side, &mut instructions);
+        if goes_through_substitute {
+            state
+                .get_side(&target_side_ref)
+                .volatile_statuses
+                .insert(PokemonVolatileStatus::SUBSTITUTE);
+        }
     }
 
     if matches!(
