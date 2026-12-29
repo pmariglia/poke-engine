@@ -285,6 +285,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Counter, Mirror Coat, Metal Burst and Comeuppance activate abilities and Rocky Helmet** of the Pokemon they hit, such as Electromorphosis.
 - **Sleep Talk checks the Pressure of the Pokemon that just switched in**, not of the one that left.
 - **Confusion can end when a sleeping Pokemon uses Sleep Talk.**
+- **Berries are eaten as soon as entry hazards damage or poison a Pokemon that switches in**, before an opponent with Unnerve switches in.
 
 ## Existing tests that were changed
 

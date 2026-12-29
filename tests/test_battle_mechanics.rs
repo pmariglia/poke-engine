@@ -22986,6 +22986,26 @@ fn test_confusion_ends_when_a_sleeping_pokemon_uses_sleeptalk() {
 }
 
 #[test]
+fn test_lumberry_cures_toxic_spikes_before_unnerve_switches_in() {
+    let mut state = State::default();
+    state.side_one.get_active().speed = 200;
+    state.side_one.side_conditions.toxic_spikes = 1;
+    state.side_one.pokemon[PokemonIndex::P1].item = Items::LUMBERRY;
+    state.side_two.pokemon[PokemonIndex::P1].ability = Abilities::UNNERVE;
+
+    let vec_of_instructions = generate_instructions_with_state_assertion(
+        &mut state,
+        &MoveChoice::Switch(PokemonIndex::P1),
+        &MoveChoice::Switch(PokemonIndex::P1),
+    );
+
+    assert_eq!(1, vec_of_instructions.len());
+    state.apply_instructions(&vec_of_instructions[0].instruction_list);
+    assert_eq!(Items::NONE, state.side_one.get_active().item);
+    assert_eq!(PokemonStatus::NONE, state.side_one.get_active().status);
+}
+
+#[test]
 fn test_technician() {
     let mut state = State::default();
     state.side_one.get_active().ability = Abilities::TECHNICIAN;

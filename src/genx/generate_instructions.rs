@@ -704,6 +704,7 @@ fn generate_instructions_from_switch_in_effects(
         soulheart_after_indirect_faint(state, &switching_side_ref, incoming_instructions);
         return;
     }
+    berry_end_of_turn(state, &switching_side_ref, incoming_instructions);
 
     #[cfg(any(feature = "gen9", feature = "champions"))]
     let field_before_switch_in =
