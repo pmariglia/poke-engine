@@ -154,6 +154,7 @@ engine's approximated hit counts.
 - **A frozen Pokemon gets its chance to thaw even if it flinches.**
 - **Sleeping and frozen Pokemon do not use up their Truant turn**, and their sleep counter keeps going.
 - **Pickpocket steals the item of a Pokemon that hits it with a contact move.** It used to steal from the target of its own moves, like Magician.
+- **A Pokemon locked into Outrage stays locked when it loses its Choice item.**
 
 ## Existing tests that were changed
 

@@ -1002,6 +1002,9 @@ pub fn choice_after_damage_hit(
             }
         }
         Choices::KNOCKOFF => {
+            let defender_is_locked = defending_side
+                .volatile_statuses
+                .contains(&PokemonVolatileStatus::LOCKEDMOVE);
             let defender_active = defending_side.get_active();
             let attacker_active = attacking_side.get_active_immutable();
             let attacker_faints_to_rocky_helmet = defender_active.item == Items::ROCKYHELMET
@@ -1019,7 +1022,8 @@ pub fn choice_after_damage_hit(
                     new_item: Items::NONE,
                 });
                 instructions.instruction_list.push(instruction);
-                let released_choice_lock = is_choice_item(defender_active.item);
+                let released_choice_lock =
+                    is_choice_item(defender_active.item) && !defender_is_locked;
                 defender_active.item = Items::NONE;
                 if released_choice_lock {
                     state.re_enable_disabled_moves(
@@ -1935,13 +1939,19 @@ pub fn choice_special_effect(
             instructions
                 .instruction_list
                 .push(change_defender_item_instruction);
-            if is_choice_item(attacker_item) {
+            let attacker_is_locked = attacking_side
+                .volatile_statuses
+                .contains(&PokemonVolatileStatus::LOCKEDMOVE);
+            let defender_is_locked = defending_side
+                .volatile_statuses
+                .contains(&PokemonVolatileStatus::LOCKEDMOVE);
+            if is_choice_item(attacker_item) && !attacker_is_locked {
                 state.re_enable_disabled_moves(
                     attacking_side_ref,
                     &mut instructions.instruction_list,
                 );
             }
-            if is_choice_item(defender_item) {
+            if is_choice_item(defender_item) && !defender_is_locked {
                 state.re_enable_disabled_moves(
                     &attacking_side_ref.get_other_side(),
                     &mut instructions.instruction_list,
