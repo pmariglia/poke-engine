@@ -1189,7 +1189,6 @@ fn get_instructions_from_status_effects(
         .get_side_immutable(&target_side_ref)
         .get_active_immutable();
     if status_was_applied
-        && status.target == MoveTarget::Opponent
         && !matches!(status.status, PokemonStatus::SLEEP | PokemonStatus::FREEZE)
         && target_pkmn.ability == Abilities::SYNCHRONIZE
     {
@@ -1203,7 +1202,10 @@ fn get_instructions_from_status_effects(
         get_instructions_from_status_effects(
             state,
             &Status {
-                target: MoveTarget::User,
+                target: match status.target {
+                    MoveTarget::Opponent => MoveTarget::User,
+                    MoveTarget::User => MoveTarget::Opponent,
+                },
                 status: copied_status,
             },
             attacking_side_reference,

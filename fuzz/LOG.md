@@ -118,6 +118,7 @@ engine's approximated hit counts.
 - **Grassy Terrain heals a Flying type that used Roost that turn.**
 - **Life Orb damages the user when its move breaks Ice Face**, and Knock Off removes the item.
 - **Truant makes the user loaf after any move**, including misses, blocked moves and status moves.
+- **Synchronize also copies a status from abilities such as Flame Body and Static.**
 
 ## Existing tests that were changed
 
