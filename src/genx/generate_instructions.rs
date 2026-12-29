@@ -7162,37 +7162,31 @@ pub fn generate_instructions_from_move_pair(
     modify_choice_priority(&state, &SideReference::SideTwo, &mut side_two_choice);
 
     let applied_len = incoming_instructions.instruction_list.len();
-    let order_after_transforming =
-        if !cfg!(any(feature = "gen4", feature = "gen5", feature = "gen6"))
-            && (s1_tera || s2_tera || s1_mega || s2_mega)
-        {
-            Some(moves_first(
-                &state,
-                &side_one_choice,
-                &side_two_choice,
-                &mut incoming_instructions,
-            ))
-        } else {
-            None
-        };
+    let order_uses_transformed_speed =
+        !cfg!(any(feature = "gen4", feature = "gen5", feature = "gen6"))
+            && (s1_tera || s2_tera || s1_mega || s2_mega);
 
     // reverse instructions because mega-evolving might've added some
-    for instruction in incoming_instructions.instruction_list[..applied_len]
-        .iter()
-        .rev()
-    {
-        state.reverse_one_instruction(instruction);
+    if !order_uses_transformed_speed {
+        state.reverse_instructions(&incoming_instructions.instruction_list);
+    }
+    let order = moves_first(
+        &state,
+        &side_one_choice,
+        &side_two_choice,
+        &mut incoming_instructions,
+    );
+    if order_uses_transformed_speed {
+        for instruction in incoming_instructions.instruction_list[..applied_len]
+            .iter()
+            .rev()
+        {
+            state.reverse_one_instruction(instruction);
+        }
     }
 
     let skip_end_of_turn = s1_replacing_fainted_pkmn || s2_replacing_fainted_pkmn;
-    match order_after_transforming.unwrap_or_else(|| {
-        moves_first(
-            &state,
-            &side_one_choice,
-            &side_two_choice,
-            &mut incoming_instructions,
-        )
-    }) {
+    match order {
         SideMovesFirst::SideOne => {
             handle_both_moves(
                 state,
