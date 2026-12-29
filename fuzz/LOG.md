@@ -83,6 +83,7 @@ engine's approximated hit counts.
 - **Rocky Helmet, Gooey, Flame Body and other contact effects trigger against Dragon Tail and Circle Throw.**
 - **Relic Song switches Meloetta between its two formes.**
 - **Electromorphosis and Wind Power apply Charge**, and in gen 9 an Electric move uses Charge up.
+- **A sleeping Pokemon can wake up on a turn when Taunt, Heal Block or Throat Chop stops its move.**
 
 ## Existing tests that were changed
 

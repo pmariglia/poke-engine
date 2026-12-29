@@ -2753,6 +2753,25 @@ fn generate_instructions_from_move_with_applied_prefix(
     }
 
     if cannot_use_move(state, &choice, &attacking_side) {
+        if state
+            .get_side_immutable(&attacking_side)
+            .get_active_immutable()
+            .status
+            == PokemonStatus::SLEEP
+            && !choice.sleep_talk_move
+        {
+            generate_instructions_from_existing_status_conditions(
+                state,
+                &attacking_side,
+                &choice,
+                &mut incoming_instructions,
+                final_instructions,
+            );
+            if incoming_instructions.percentage == 0.0 {
+                state.reverse_instructions(&incoming_instructions.instruction_list);
+                return;
+            }
+        }
         final_instructions.push_and_unwind(state, incoming_instructions);
         return;
     }
