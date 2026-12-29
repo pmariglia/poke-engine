@@ -2066,6 +2066,10 @@ fn generate_instructions_from_damage(
             .volatile_statuses
             .contains(&PokemonVolatileStatus::SUBSTITUTE)
             && !choice.flags.sound
+            && !matches!(
+                choice.move_id,
+                Choices::HYPERSPACEFURY | Choices::HYPERSPACEHOLE
+            )
             && attacking_pokemon.ability != Abilities::INFILTRATOR
         {
             damage_dealt = cmp::min(calculated_damage, defending_side.substitute_health);
@@ -2526,6 +2530,10 @@ fn before_move(
             .volatile_statuses
             .contains(&PokemonVolatileStatus::SUBSTITUTE)
             && !choice.flags.sound
+            && !matches!(
+                choice.move_id,
+                Choices::HYPERSPACEFURY | Choices::HYPERSPACEHOLE
+            )
             && attacker.ability != Abilities::INFILTRATOR;
         let is_immune = type_effectiveness_modifier(
             &modified_choice.move_type,

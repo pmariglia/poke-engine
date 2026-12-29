@@ -204,6 +204,7 @@ engine's approximated hit counts.
 - **The power of Eruption, Water Spout and Dragon Energy is rounded down**, with a minimum of 1.
 - **Earth Eater does not absorb Spikes.**
 - **Bug Bite and Pluck eat the target's berry**, and the user gets its effect. Status, healing and stat berries are covered.
+- **Hyperspace Hole and Hyperspace Fury go through Substitute.**
 
 ## Existing tests that were changed
 
