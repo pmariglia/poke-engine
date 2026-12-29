@@ -3495,6 +3495,8 @@ fn generate_instructions_from_move_with_applied_prefix(
             .hp
             == 0
     {
+        #[cfg(any(feature = "gen9", feature = "champions"))]
+        use_up_charge(state, choice, &attacking_side, &mut incoming_instructions);
         let applied_len = incoming_instructions.instruction_list.len();
         start_truant(state, &attacking_side, choice, &mut incoming_instructions);
         end_interrupted_locked_move(state, &attacking_side, &mut incoming_instructions);

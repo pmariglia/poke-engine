@@ -226,6 +226,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Ice Face blocks moves that become physical**, such as Tera Blast from a Terastallized Pokemon with a higher Attack than Sp. Atk.
 - **Status moves from a Pokemon with Infiltrator, and status moves that are sounds, go through Substitute** (gen 6+), for example Toxic and Leech Seed.
 - **Early Bird halves the time its Pokemon sleeps**, also after Rest. The sleep counters still count turns spent asleep.
+- **Charge is used up by an Electric move whose target has already fainted.**
 
 ## Existing tests that were changed
 
