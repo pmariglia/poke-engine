@@ -19,6 +19,7 @@ module.exports = [
 	{ id: 'stomping tantrum', why: 'a failed previous move or a stat drop this turn is not tracked', test: only(/damage (STOMPINGTANTRUM|TEMPERFLARE|LASHOUT)/) },
 	{ id: 'beat up', why: 'the base attack of each party member is not in the state', test: only(/damage BEATUP/) },
 	{ id: 'triple axel into stamina, weak armor or multiscale', why: 'one damage value is calculated for all hits', test: c => (c.log.some(l => /\|(Stamina|Weak Armor)\||ability: Flame Body/.test(l)) || active(p => ['multiscale', 'shadowshield'].includes(p.ability))(c)) && only(/damage TRIPLEAXEL/)(c) },
+	{ id: 'fluffy at low damage', why: 'modifiers of the final damage are applied to the base power', test: c => only(/damage/)(c) && active(p => p.ability === 'fluffy')(c) && c.details.every(d => { const [, ps, pe] = d.match(/ps=([\d.]+) pe=([\d.]+)/); return Math.abs(pe / ps - 1) < 0.1; }) },
 	{ id: 'eviolite', why: 'the engine does not know which Pokemon can evolve', test: c => active(p => !p.baseSpecies.nfe && [p.item, c.items.get(p)].includes('eviolite'))(c) && only(/damage/)(c) },
 	{ id: 'supreme overlord after a revival', why: 'a revived Pokemon no longer counts as fainted', test: c => c.battle.sides.some(s => s.active[0].ability === 'supremeoverlord' && s.totalFainted > s.pokemon.filter(p => p.fainted).length) && only(/damage/)(c) },
 	{ id: 'power herb without a target', why: 'a move without a target ends before its charge turn', test: c => logged('|Power Herb')(c) && logged('[notarget]')(c) },
