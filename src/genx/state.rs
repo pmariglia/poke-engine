@@ -1630,7 +1630,11 @@ impl State {
             Choices::FIRSTIMPRESSION,
             Choices::BLOODMOON,
             Choices::GIGATONHAMMER,
-        ]) {
+        ]) || [&self.side_one, &self.side_two].iter().any(|side| {
+            side.pokemon
+                .into_iter()
+                .any(|p| matches!(p.ability, Abilities::SLOWSTART | Abilities::SPEEDBOOST))
+        }) {
             self.use_last_used_move = true
         }
     }

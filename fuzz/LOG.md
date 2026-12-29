@@ -124,6 +124,7 @@ engine's approximated hit counts.
 - **Meloetta returns to its Aria forme when it switches out**, and the Protect counter resets at the switch instead of at the end of the turn.
 - **Lightning Rod, Motor Drive and Volt Absorb activate on Ground types.**
 - **Magic Bounce reflects moves that lower stats, including Strength Sap.**
+- **Slow Start and Speed Boost do not advance on the turn their Pokemon switched in, even if the opponent pivots.** Teams with these abilities now track the last used move.
 
 ## Existing tests that were changed
 

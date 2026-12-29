@@ -29030,3 +29030,37 @@ fn test_magicbounce_reflects_strengthsap() {
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[cfg(not(any(feature = "gen4", feature = "gen5")))]
+#[test]
+fn test_speedboost_does_not_activate_on_the_turn_it_switched_in_when_the_opponent_pivots() {
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::SPEEDBOOST;
+    state.side_one.last_used_move = LastUsedMove::Switch(PokemonIndex::P0);
+    state.set_conditional_mechanics();
+    state.side_two.force_switch = true;
+
+    let vec_of_instructions = generate_instructions_with_state_assertion(
+        &mut state,
+        &MoveChoice::None,
+        &MoveChoice::Switch(PokemonIndex::P1),
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::ToggleSideTwoForceSwitch,
+            Instruction::Switch(SwitchInstruction {
+                side_ref: SideReference::SideTwo,
+                previous_index: PokemonIndex::P0,
+                next_index: PokemonIndex::P1,
+            }),
+            Instruction::SetLastUsedMove(SetLastUsedMoveInstruction {
+                side_ref: SideReference::SideTwo,
+                last_used_move: LastUsedMove::Switch(PokemonIndex::P1),
+                previous_last_used_move: LastUsedMove::None,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
