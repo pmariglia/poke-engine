@@ -27432,3 +27432,39 @@ fn test_falling_asleep_ends_a_locked_move() {
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[cfg(not(feature = "gen4"))]
+#[test]
+fn test_encore_does_not_count_down_while_the_opponent_pivots() {
+    let mut state = State::default();
+    state
+        .side_two
+        .volatile_statuses
+        .insert(PokemonVolatileStatus::ENCORE);
+    state.side_two.last_used_move = LastUsedMove::Move(PokemonMoveIndex::M0);
+    state.side_one.get_active().speed = 200;
+    state.side_two.get_active().hp = 400;
+    state.side_two.get_active().maxhp = 400;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::UTURN,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideTwo,
+                damage_amount: 55,
+            }),
+            Instruction::ToggleSideOneForceSwitch,
+            Instruction::SetSideTwoMoveSecondSwitchOutMove(SetSecondMoveSwitchOutMoveInstruction {
+                new_choice: Choices::SPLASH,
+                previous_choice: Choices::NONE,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}

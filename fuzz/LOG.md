@@ -93,6 +93,7 @@ engine's approximated hit counts.
 - **Ice Face and Disguise stay intact when the move fails or is blocked by Protect.**
 - **Ogerpon changes forme and gets Embody Aspect's boost when it Terastallizes.**
 - **Falling asleep ends Outrage and similar moves** without confusing the user.
+- **Encore and Taunt no longer count down twice** in a turn where the opponent pivots out first.
 
 ## Existing tests that were changed
 

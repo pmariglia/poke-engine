@@ -2634,6 +2634,18 @@ fn generate_instructions_from_move_with_applied_prefix(
         state.apply_one_instruction(instruction);
     }
 
+    if !choice.first_move
+        && state
+            .get_side(&attacking_side.get_other_side())
+            .force_switch
+    {
+        state
+            .get_side(&attacking_side)
+            .switch_out_move_second_saved_move = choice.move_id;
+        final_instructions.push_and_unwind(state, incoming_instructions);
+        return;
+    }
+
     let snap_out_chance = chance_to_snap_out_of_confusion(state, &attacking_side, choice);
     if snap_out_chance > 0.0 {
         let mut snapped_out = incoming_instructions.clone();
@@ -2800,18 +2812,6 @@ fn generate_instructions_from_move_with_applied_prefix(
                 side.volatile_status_durations.taunt
             ),
         }
-    }
-
-    if !choice.first_move
-        && state
-            .get_side(&attacking_side.get_other_side())
-            .force_switch
-    {
-        state
-            .get_side(&attacking_side)
-            .switch_out_move_second_saved_move = choice.move_id;
-        final_instructions.push_and_unwind(state, incoming_instructions);
-        return;
     }
 
     if state
@@ -4820,7 +4820,7 @@ fn chance_to_snap_out_of_confusion(
     attacking_side_ref: &SideReference,
     choice: &Choice,
 ) -> f32 {
-    let (attacking_side, defending_side) = state.get_both_sides_immutable(attacking_side_ref);
+    let attacking_side = state.get_side_immutable(attacking_side_ref);
     if !attacking_side
         .volatile_statuses
         .contains(&PokemonVolatileStatus::CONFUSION)
@@ -4828,7 +4828,6 @@ fn chance_to_snap_out_of_confusion(
         || attacking_side
             .volatile_statuses
             .contains(&PokemonVolatileStatus::FLINCH)
-        || (!choice.first_move && defending_side.force_switch)
     {
         return 0.0;
     }
