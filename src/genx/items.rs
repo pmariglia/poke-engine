@@ -1229,6 +1229,13 @@ pub fn item_modify_attack_against(
         }
         Items::WEAKNESSPOLICY => {
             if attacking_choice.category != MoveCategory::Status
+                && attacking_choice
+                    .move_id
+                    .fixed_damage(
+                        attacking_side.get_active_immutable(),
+                        defending_side.get_active_immutable(),
+                    )
+                    .is_none()
                 && move_type_effectiveness(&attacking_choice.move_type, defending_side) > 1.0
             {
                 attacking_choice.add_or_create_secondaries(Secondary {

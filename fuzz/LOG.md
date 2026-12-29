@@ -183,6 +183,7 @@ engine's approximated hit counts.
 - **Status moves aimed at the opponent, such as Strength Sap, fail if it has already fainted.**
 - **Protect blocks Seismic Toss, Night Shade, Super Fang, Ruination and other fixed damage moves.** They used to do full damage.
 - **The minimum of 60 power for Terastallized moves applies to moves that get priority from an ability**, such as Draining Kiss with Triage.
+- **Weakness Policy is not activated by fixed damage moves** such as Ruination and Night Shade.
 
 ## Existing tests that were changed
 

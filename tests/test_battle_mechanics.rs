@@ -31281,3 +31281,26 @@ fn test_tera_power_floor_applies_with_triage() {
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[cfg(not(any(feature = "gen4", feature = "gen5")))]
+#[test]
+fn test_weaknesspolicy_is_not_activated_by_fixed_damage() {
+    let mut state = State::default();
+    state.side_two.get_active().item = Items::WEAKNESSPOLICY;
+    state.side_two.get_active().types.0 = PokemonType::GHOST;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::NIGHTSHADE,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![Instruction::Damage(DamageInstruction {
+            side_ref: SideReference::SideTwo,
+            damage_amount: 100,
+        })],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
