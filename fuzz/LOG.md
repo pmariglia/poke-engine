@@ -69,6 +69,7 @@ engine's approximated hit counts.
 - **Salt Cure and other volatile statuses from attacks do not affect a Pokemon whose Substitute took the hit.**
 - **Dancer copies Swords Dance, Dragon Dance, Quiver Dance, Victory Dance and Feather Dance.** Damaging dances are not copied.
 - **Shed Tail costs half of max HP rounded up.**
+- **Pain Split does not heal above max HP.**
 
 ## Existing tests that were changed
 

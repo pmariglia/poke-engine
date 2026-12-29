@@ -1642,24 +1642,22 @@ pub fn choice_special_effect(
                 .volatile_statuses
                 .contains(&PokemonVolatileStatus::SUBSTITUTE)
             {
-                let target_hp = (attacking_side.get_active_immutable().hp
-                    + defending_side.get_active_immutable().hp)
-                    / 2;
-                instructions
-                    .instruction_list
-                    .push(Instruction::Damage(DamageInstruction {
-                        side_ref: *attacking_side_ref,
-                        damage_amount: attacking_side.get_active_immutable().hp - target_hp,
-                    }));
-                instructions
-                    .instruction_list
-                    .push(Instruction::Damage(DamageInstruction {
-                        side_ref: attacking_side_ref.get_other_side(),
-                        damage_amount: defending_side.get_active_immutable().hp - target_hp,
-                    }));
-
-                attacking_side.get_active().hp = target_hp;
-                defending_side.get_active().hp = target_hp;
+                let attacker = attacking_side.get_active();
+                let defender = defending_side.get_active();
+                let average_hp = cmp::max((attacker.hp + defender.hp) / 2, 1);
+                for (pokemon, side_ref) in [
+                    (attacker, *attacking_side_ref),
+                    (defender, attacking_side_ref.get_other_side()),
+                ] {
+                    let new_hp = cmp::min(average_hp, pokemon.maxhp);
+                    instructions
+                        .instruction_list
+                        .push(Instruction::Damage(DamageInstruction {
+                            side_ref,
+                            damage_amount: pokemon.hp - new_hp,
+                        }));
+                    pokemon.hp = new_hp;
+                }
             }
         }
         Choices::SUBSTITUTE | Choices::SHEDTAIL => {
