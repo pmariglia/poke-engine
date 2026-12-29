@@ -318,7 +318,7 @@ Each of these needs a design decision or new state, so I left the engine as it i
 - **Fake Out and First Impression** should fail if the user was already active for a turn in which it could not move. The engine only stores the last move used.
 - **Supreme Overlord** should still count a Pokemon that fainted and was revived by Revival Blessing.
 - **Power Herb** should be used up, with Meteor Beam's boost, when the target has already fainted.
-- **Hazards** activate in the order they were set in Showdown. A Poison type that faints from Spikes does not absorb Toxic Spikes that were set later.
+- **Hazards** activate in the order they were set in Showdown. A Poison type that faints from Spikes or Stealth Rock does not absorb Toxic Spikes that were set later.
 - **Unnerve**: a berry should be eaten as soon as the Unnerve Pokemon leaves.
 - **Soul-Heart, Moxie** and similar abilities should activate after the stat drop of the move that knocked out the target. This only matters at -5 and -6.
 - **Terapagos**: Tera Shift and Terastallizing raise max HP, and there is no instruction for that. Tera Shell, Teraform Zero and the Stellar type are missing too.
