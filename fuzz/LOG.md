@@ -276,7 +276,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Guts only boosts physical moves.** It also made special moves 50% stronger.
 - **Berserk and Anger Shell do not activate when hit by a move that Sheer Force boosts.**
 - **A Sitrus Berry is eaten after the damage of Bad Dreams.**
-- **Volt Absorb, Sap Sipper, Flash Fire and similar abilities absorb a status move that Magic Bounce reflects.**
+- **Volt Absorb, Sap Sipper, Flash Fire and similar abilities absorb a status move that Magic Bounce reflects.** The heal is rounded down.
 - **Motor Drive, Volt Absorb, Magic Bounce and similar abilities activate on a Prankster move even if their Pokemon is a Dark type.**
 - **Mold Breaker and similar abilities ignore Sticky Hold** when Knock Off, Thief, Trick or Bug Bite removes the item.
 - **A draining move does not heal its user if Destiny Bond made it faint.**

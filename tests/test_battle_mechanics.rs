@@ -23026,6 +23026,30 @@ fn test_beakblast_burns_a_contact_attacker_while_its_user_sleeps() {
 }
 
 #[test]
+fn test_voltabsorb_rounds_down_the_heal_from_a_reflected_thunderwave() {
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::VOLTABSORB;
+    state.side_one.get_active().hp = 50;
+    state.side_one.get_active().maxhp = 367;
+    state.side_two.get_active().ability = Abilities::MAGICBOUNCE;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::THUNDERWAVE,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![Instruction::Heal(HealInstruction {
+            side_ref: SideReference::SideOne,
+            heal_amount: 91,
+        })],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[test]
 fn test_technician() {
     let mut state = State::default();
     state.side_one.get_active().ability = Abilities::TECHNICIAN;

@@ -2868,7 +2868,7 @@ pub fn ability_modify_attack_being_used(
     }
 }
 
-fn absorb_reflected_move(choice: &mut Choice, ability: Abilities) -> bool {
+fn absorb_reflected_move(choice: &mut Choice, absorber: &Pokemon) -> bool {
     let mut boosts = StatBoosts {
         attack: 0,
         defense: 0,
@@ -2879,13 +2879,13 @@ fn absorb_reflected_move(choice: &mut Choice, ability: Abilities) -> bool {
     };
     let mut heal = None;
     let mut volatile_status = None;
-    match (ability, choice.move_type) {
+    match (absorber.ability, choice.move_type) {
         (Abilities::VOLTABSORB, PokemonType::ELECTRIC)
         | (Abilities::WATERABSORB, PokemonType::WATER)
         | (Abilities::DRYSKIN, PokemonType::WATER) => {
             heal = Some(Heal {
                 target: MoveTarget::User,
-                amount: 0.25,
+                amount: (absorber.maxhp / 4) as f32 / absorber.maxhp as f32,
             });
         }
         (Abilities::FLASHFIRE, PokemonType::FIRE) => {
@@ -3268,8 +3268,7 @@ pub fn ability_modify_attack_against(
                 && attacker_choice.flags.powder
                 && (attacker.has_type(&PokemonType::GRASS)
                     || attacker.ability == Abilities::OVERCOAT);
-            if attacker_choice.flags.reflectable
-                && absorb_reflected_move(attacker_choice, attacker.ability)
+            if attacker_choice.flags.reflectable && absorb_reflected_move(attacker_choice, attacker)
             {
                 return;
             }
