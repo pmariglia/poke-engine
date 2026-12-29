@@ -218,6 +218,7 @@ engine's approximated hit counts.
 - **A Pokemon whose Choice item is stolen by Magician or Thief can use its other moves again.**
 - **Booster Energy raises the stat that is highest when the terrain or sun ends**, not the one raised before.
 - **Ice Face is restored when snow or hail starts while Eiscue is active**, not only when it switches in.
+- **The slower Pokemon still moves when Dragon Tail, Whirlwind or Roar did not force it out**, for example after a miss, full paralysis, or with no Pokemon left to switch to.
 
 ## Existing tests that were changed
 

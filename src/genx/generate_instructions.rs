@@ -3225,8 +3225,13 @@ fn generate_instructions_from_move_with_applied_prefix(
         return;
     }
 
-    // TODO: test first-turn dragontail missing - it should not trigger this early return
-    if !choice.first_move && defender_choice.flags.drag {
+    if !choice.first_move
+        && defender_choice.flags.drag
+        && incoming_instructions
+            .instruction_list
+            .iter()
+            .any(|i| matches!(i, Instruction::Switch(s) if s.side_ref == attacking_side))
+    {
         final_instructions.push_partial_and_unwind(state, incoming_instructions, applied_len);
         return;
     }
@@ -6981,17 +6986,26 @@ mod tests {
         let mut choice = MOVES.get(&Choices::DRAGONTAIL).unwrap().to_owned();
         choice.first_move = false;
 
+        let dragged_out = StateInstructions {
+            percentage: 100.0,
+            instruction_list: vec![Instruction::Switch(SwitchInstruction {
+                side_ref: SideReference::SideOne,
+                previous_index: PokemonIndex::P0,
+                next_index: PokemonIndex::P1,
+            })],
+        };
+
         let mut instructions = vec![];
         generate_instructions_from_move(
             &mut state,
             &mut choice,
             &MOVES.get(&Choices::DRAGONTAIL).unwrap(),
             SideReference::SideOne,
-            StateInstructions::default(),
+            dragged_out.clone(),
             &mut instructions,
             false,
         );
-        assert_eq!(instructions, vec![StateInstructions::default()])
+        assert_eq!(instructions, vec![dragged_out])
     }
 
     #[test]

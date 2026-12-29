@@ -32520,3 +32520,90 @@ fn test_hail_restores_iceface() {
             name_change: PokemonName::EISCUE as i16 - PokemonName::EISCUENOICE as i16,
         })));
 }
+
+#[cfg(not(any(feature = "gen4", feature = "gen5")))]
+#[test]
+fn test_target_of_blocked_dragontail_still_moves() {
+    let mut state = State::default();
+    state
+        .side_one
+        .volatile_statuses
+        .insert(PokemonVolatileStatus::FLINCH);
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::DRAGONTAIL,
+        Choices::TRICKROOM,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::ToggleTrickRoom(ToggleTrickRoomInstruction {
+                currently_active: false,
+                new_trickroom_turns_remaining: 5,
+                previous_trickroom_turns_remaining: 0,
+            }),
+            Instruction::RemoveVolatileStatus(RemoveVolatileStatusInstruction {
+                side_ref: SideReference::SideOne,
+                volatile_status: PokemonVolatileStatus::FLINCH,
+            }),
+            Instruction::DecrementTrickRoomTurnsRemaining,
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[cfg(not(any(feature = "gen4", feature = "gen5")))]
+#[test]
+fn test_last_pokemon_still_moves_after_dragontail() {
+    let mut state = State::default();
+    for index in [
+        PokemonIndex::P1,
+        PokemonIndex::P2,
+        PokemonIndex::P3,
+        PokemonIndex::P4,
+        PokemonIndex::P5,
+    ] {
+        state.side_two.pokemon[index].hp = 0;
+    }
+    state.side_one.get_active().speed = 200;
+    state.side_two.get_active().hp = 400;
+    state.side_two.get_active().maxhp = 400;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::DRAGONTAIL,
+        Choices::TRICKROOM,
+    );
+
+    let expected_instructions = vec![
+        StateInstructions {
+            percentage: 10.000002,
+            instruction_list: vec![
+                Instruction::ToggleTrickRoom(ToggleTrickRoomInstruction {
+                    currently_active: false,
+                    new_trickroom_turns_remaining: 5,
+                    previous_trickroom_turns_remaining: 0,
+                }),
+                Instruction::DecrementTrickRoomTurnsRemaining,
+            ],
+        },
+        StateInstructions {
+            percentage: 90.0,
+            instruction_list: vec![
+                Instruction::Damage(DamageInstruction {
+                    side_ref: SideReference::SideTwo,
+                    damage_amount: 48,
+                }),
+                Instruction::ToggleTrickRoom(ToggleTrickRoomInstruction {
+                    currently_active: false,
+                    new_trickroom_turns_remaining: 5,
+                    previous_trickroom_turns_remaining: 0,
+                }),
+                Instruction::DecrementTrickRoomTurnsRemaining,
+            ],
+        },
+    ];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
