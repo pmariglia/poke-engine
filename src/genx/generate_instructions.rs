@@ -703,6 +703,9 @@ fn generate_instructions_from_switch_in_effects(
     #[cfg(any(feature = "gen9", feature = "champions"))]
     protosynthesis_and_quarkdrive_after_field_change(state, incoming_instructions);
     item_on_switch_in(state, &switching_side_ref, incoming_instructions);
+    for side_ref in [SideReference::SideOne, SideReference::SideTwo] {
+        use_white_herb(state, side_ref, incoming_instructions);
+    }
 
     let other_side_ref = switching_side_ref.get_other_side();
     let other_active = state
@@ -5718,25 +5721,31 @@ fn activate_unburden(
     }
 }
 
+fn use_white_herb(
+    state: &mut State,
+    side_ref: SideReference,
+    state_instructions: &mut StateInstructions,
+) {
+    let side = state.get_side(&side_ref);
+    if side.get_active_immutable().item == Items::WHITEHERB
+        && side.reset_negative_boosts(side_ref, state_instructions)
+    {
+        side.get_active().item = Items::NONE;
+        state_instructions
+            .instruction_list
+            .push(Instruction::ChangeItem(ChangeItemInstruction {
+                side_ref,
+                current_item: Items::WHITEHERB,
+                new_item: Items::NONE,
+            }));
+    }
+}
+
 fn after_move_finish_applied(state: &mut State, state_instructions: &mut StateInstructions) {
     // check if anybody has negative boosts and a whiteherb
     // if so, consume the item and set the boosts to 0
     for side_ref in [SideReference::SideOne, SideReference::SideTwo] {
-        let side = state.get_side(&side_ref);
-        let active_has_whiteherb = side.get_active_immutable().item == Items::WHITEHERB;
-        if active_has_whiteherb {
-            if side.reset_negative_boosts(side_ref, state_instructions) {
-                let active = side.get_active();
-                active.item = Items::NONE;
-                state_instructions
-                    .instruction_list
-                    .push(Instruction::ChangeItem(ChangeItemInstruction {
-                        side_ref,
-                        current_item: Items::WHITEHERB,
-                        new_item: Items::NONE,
-                    }));
-            }
-        }
+        use_white_herb(state, side_ref, state_instructions);
         if state.get_side(&side_ref).get_active().hp > 0 {
             berry_end_of_turn(state, &side_ref, state_instructions);
         }

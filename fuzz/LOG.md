@@ -148,6 +148,7 @@ engine's approximated hit counts.
 - **Shed Tail fails if its user is the last Pokemon.**
 - **Defog does not remove Reflect, Light Screen or Aurora Veil from the user's own side.**
 - **Unnerve and As One stop the opponent from eating Sitrus, Lum and status berries.**
+- **White Herb restores stats as soon as Intimidate or Sticky Web lowers them on a switch-in**, not after the next move.
 
 ## Existing tests that were changed
 
