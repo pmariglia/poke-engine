@@ -3290,8 +3290,18 @@ pub fn ability_modify_attack_against(
             {
                 return;
             }
+            let blocked_by_substitute = attacking_side
+                .volatile_statuses
+                .contains(&PokemonVolatileStatus::SUBSTITUTE)
+                && !attacker_choice.flags.sound
+                && !matches!(attacker_choice.move_id, Choices::DEFOG | Choices::PLAYNICE)
+                && (attacker_choice.status.is_some()
+                    || attacker_choice.boost.is_some()
+                    || attacker_choice.move_id == Choices::STRENGTHSAP);
             if attacker_choice.flags.reflectable
-                && (attacker_choice.move_id == Choices::ENCORE || powder_immune)
+                && (attacker_choice.move_id == Choices::ENCORE
+                    || powder_immune
+                    || blocked_by_substitute)
             {
                 attacker_choice.remove_all_effects();
             } else if attacker_choice.flags.reflectable {

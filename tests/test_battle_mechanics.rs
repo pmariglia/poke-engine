@@ -23570,6 +23570,35 @@ fn test_grassknot_uses_the_weight_of_minior_meteor() {
     assert_eq!(hp[0], hp[1]);
 }
 
+#[cfg(not(feature = "gen4"))]
+#[test]
+fn test_substitute_blocks_moves_reflected_by_magicbounce() {
+    for (ability, move_id) in [
+        (Abilities::INFILTRATOR, Choices::STRENGTHSAP),
+        (Abilities::INFILTRATOR, Choices::CHARM),
+        (Abilities::NONE, Choices::GLARE),
+    ] {
+        let mut state = State::default();
+        state.side_one.get_active().ability = ability;
+        state
+            .side_one
+            .volatile_statuses
+            .insert(PokemonVolatileStatus::SUBSTITUTE);
+        state.side_one.substitute_health = 25;
+        state.side_two.get_active().ability = Abilities::MAGICBOUNCE;
+        state.side_two.get_active().hp = 50;
+
+        let vec_of_instructions =
+            set_moves_on_pkmn_and_call_generate_instructions(&mut state, move_id, Choices::SPLASH);
+
+        let expected_instructions = vec![StateInstructions {
+            percentage: 100.0,
+            instruction_list: vec![],
+        }];
+        assert_eq!(expected_instructions, vec_of_instructions);
+    }
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();

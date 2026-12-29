@@ -298,6 +298,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **A move forced by Encore has the priority of the move that was chosen**, so Psychic Terrain does not block an encored Jet Punch.
 - **Destiny Bond ends when its user attacks after the target has fainted.**
 - **Minior and Palafin have the weight of their current forme**, which matters for moves like Grass Knot.
+- **A Substitute blocks status moves that Magic Bounce reflects**, also if its user has Infiltrator.
 
 ## Existing tests that were changed
 
