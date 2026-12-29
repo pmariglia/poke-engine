@@ -1644,7 +1644,7 @@ pub fn ability_end_of_turn(
         }
         Abilities::BADDREAMS => {
             let defender = defending_side.get_active();
-            if defender.status == PokemonStatus::SLEEP {
+            if defender.status == PokemonStatus::SLEEP || defender.ability == Abilities::COMATOSE {
                 let damage_dealt = cmp::min(defender.maxhp / 8, defender.hp);
                 instructions
                     .instruction_list

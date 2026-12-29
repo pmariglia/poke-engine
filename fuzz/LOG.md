@@ -195,6 +195,7 @@ engine's approximated hit counts.
 - **Good as Gold does not block Haze**, because Haze does not target the opponent.
 - **Pressure has no effect after its Pokemon has fainted.**
 - **Throat Spray is not used up when Clangorous Soul fails** because its user has too little HP.
+- **Bad Dreams damages a Pokemon with Comatose.**
 
 ## Existing tests that were changed
 
