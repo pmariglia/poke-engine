@@ -4547,6 +4547,29 @@ fn run_move(
         get_instructions_from_boosts(state, boost, &attacking_side, &mut instructions);
     }
 
+    if matches!(
+        choice.move_id,
+        Choices::SWORDSDANCE
+            | Choices::DRAGONDANCE
+            | Choices::QUIVERDANCE
+            | Choices::VICTORYDANCE
+            | Choices::FEATHERDANCE
+    ) && !choice.blocked
+    {
+        let dancer_side_ref = attacking_side.get_other_side();
+        let dancer = state
+            .get_side_immutable(&dancer_side_ref)
+            .get_active_immutable();
+        if dancer.ability == Abilities::DANCER
+            && dancer.hp > 0
+            && !matches!(dancer.status, PokemonStatus::SLEEP | PokemonStatus::FREEZE)
+        {
+            if let Some(boost) = &choice.boost {
+                get_instructions_from_boosts(state, boost, &dancer_side_ref, &mut instructions);
+            }
+        }
+    }
+
     if choice.blocked {
         if let Some(crash_fraction) = choice.crash {
             let attacker = state.get_side(&attacking_side).get_active();
