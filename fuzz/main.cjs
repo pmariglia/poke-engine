@@ -79,8 +79,8 @@ const count = (bucket, key) => {
 async function play(game) {
 	const rng = new PRNG(`${game},${args.seed},3,4`);
 	const battle = new Battle({ formatid: 'gen9randombattle', seed: `${args.seed},${game},7,9` });
-	battle.setPlayer('p1', { name: 'p1' });
-	battle.setPlayer('p2', { name: 'p2' });
+	battle.setPlayer('p1', { name: 'p1', seed: `${args.seed},${game},1,11` });
+	battle.setPlayer('p2', { name: 'p2', seed: `${args.seed},${game},2,11` });
 	const orders = battle.sides.map(s => s.pokemon.slice());
 	for (let step = 0; !battle.ended; step++) {
 		if (step > 2000) throw new Error(`game ${game} does not end`);
