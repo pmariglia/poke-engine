@@ -3175,7 +3175,9 @@ pub fn ability_modify_attack_against(
             }
         }
         Abilities::FURCOAT => {
-            if attacker_choice.category == MoveCategory::Physical {
+            if attacker_choice.category == MoveCategory::Physical
+                || attacker_choice.move_id.targets_defense()
+            {
                 attacker_choice.base_power *= 0.5;
             }
         }

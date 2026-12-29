@@ -236,6 +236,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Seed Sower, Sand Spit, Stamina, Cotton Down, Electromorphosis, Berserk and Anger Shell activate when Future Sight hits.**
 - **Sitrus, Lum and status berries are eaten before their holder is dragged out** by Dragon Tail or Circle Throw.
 - **Unburden remembers that its item was swapped by Trick**, so it activates when the new item is lost. It still has no effect while the Pokemon holds an item.
+- **Fur Coat halves the damage of Psyshock, Psystrike and Secret Sword**, because they target Defense.
 
 ## Existing tests that were changed
 

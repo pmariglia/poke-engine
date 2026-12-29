@@ -502,10 +502,7 @@ fn get_attacking_and_defending_stats(
 
             // Get the defending stat
             // check for moves that change which stat is used for the defending_stat
-            if choice.move_id == Choices::PSYSHOCK
-                || choice.move_id == Choices::SECRETSWORD
-                || choice.move_id == Choices::PSYSTRIKE
-            {
+            if choice.move_id.targets_defense() {
                 if should_calc_defender_boost && defending_side.defense_boost <= 0 {
                     crit_defending_stat =
                         defending_side.calculate_boosted_stat(PokemonBoostableStat::Defense);

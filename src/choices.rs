@@ -20531,6 +20531,12 @@ impl Choices {
             _ => false,
         }
     }
+    pub fn targets_defense(&self) -> bool {
+        matches!(
+            self,
+            Choices::PSYSHOCK | Choices::PSYSTRIKE | Choices::SECRETSWORD
+        )
+    }
     pub fn breaks_screens(&self) -> bool {
         matches!(
             self,
