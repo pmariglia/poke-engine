@@ -15,6 +15,8 @@ module.exports = [
 	{ id: 'stomping tantrum', why: 'a failed previous move is not tracked', test: only(/damage (STOMPINGTANTRUM|TEMPERFLARE)/) },
 	{ id: 'beat up', why: 'the base attack of each party member is not in the state', test: only(/damage BEATUP/) },
 	{ id: 'triple axel into stamina', why: 'one damage value is calculated for all hits', test: c => c.log.some(l => l.includes('|Stamina|')) && only(/damage TRIPLEAXEL/)(c) },
+	{ id: 'eviolite', why: 'the engine does not know which Pokemon can evolve', test: c => c.active.some(p => p.item === 'eviolite' && !p.baseSpecies.nfe) && only(/damage/)(c) },
+	{ id: 'raised evasion', why: 'moves that never miss are stored as 100% accurate', test: c => logged('|-miss|')(c) && active(p => p.boosts.evasion > 0)(c) },
 	{ id: 'terapagos', why: 'needs an instruction that changes max HP, and the Stellar type', test: active(p => p.species.baseSpecies === 'Terapagos') },
 	{ id: 'disguise on a miss', why: 'formes change before the accuracy check', test: c => logged('|-miss|')(c) && active(p => ['disguise', 'iceface'].includes(p.ability))(c) },
 ];

@@ -31,6 +31,7 @@ engine's approximated hit counts.
 - **No Retreat's extra `trapped` volatile in Showdown is ignored**, because poke-engine derives it from No Retreat itself.
 - **Chilly Reception's volatile in Showdown is ignored**, because it only prints a message.
 - **Steps where Imposter activates are skipped**, and the damage number is not checked for Beat Up or for Triple Axel into Stamina.
+- **Truant is ignored while its user has to recharge**, because the recharge turn ends both.
 
 ## Fixed
 
@@ -166,6 +167,7 @@ Each of these needs a design decision or new state, so I left the engine as it i
 - **Shed Skin** always cures instead of 33% of the time (existing comment in the code). A real chance needs branching at the end of the turn.
 - **Rage Fist** needs the number of times the user was hit.
 - **Stomping Tantrum and Temper Flare** need to know whether the user's previous move failed.
+- **Eviolite** boosts every holder, because the engine does not know which Pokemon can still evolve. It only matters when Trick gives it to a fully evolved Pokemon.
 - **Terapagos**: Tera Shift and Terastallizing raise max HP, and there is no instruction for that. Tera Shell, Teraform Zero and the Stellar type are missing too.
 - **Disguise and Ice Face** break even when the move misses (existing comment in the code).
 - **Fickle Beam** always deals normal damage. Showdown doubles it 30% of the time.

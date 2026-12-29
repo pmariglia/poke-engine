@@ -95,6 +95,7 @@ function convertSide(battle, side, order) {
 	const names = [];
 	for (const id in volatiles) {
 		if (id === 'trapped' && volatiles.noretreat) continue;
+		if (id === 'truant' && volatiles.mustrecharge) continue;
 		if (VOLATILES.has(id)) names.push(id.toUpperCase());
 		else if (!DERIVED.has(id)) skip(`volatile ${id}`);
 	}
