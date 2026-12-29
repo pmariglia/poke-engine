@@ -88,6 +88,7 @@ engine's approximated hit counts.
 - **Confusion ends.** It used to last until the Pokemon switched out. The `confusion` duration counts the moves attempted while confused; the chance to snap out before the next one is 0, 1/4, 1/3, 1/2, then 1.
 - **Protean, Gulp Missile, gems and other effects that react to using a move no longer trigger** when the user stays asleep, is fully paralyzed, hits itself, or has no target left. Guts also no longer counts a sleep that just ended.
 - **Take Heart raises Special Attack and Special Defense and cures status.** It did nothing before.
+- **A Pokemon that faints to entry hazards no longer activates its ability or item**, and a grounded Poison type absorbs Toxic Spikes even with Heavy-Duty Boots.
 
 ## Existing tests that were changed
 

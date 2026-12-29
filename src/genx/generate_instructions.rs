@@ -538,6 +538,25 @@ fn generate_instructions_from_switch_in_effects(
     }
 
     let active = side.get_active_immutable();
+    #[cfg(any(feature = "gen8", feature = "gen9", feature = "champions"))]
+    if active.item == Items::HEAVYDUTYBOOTS
+        && side.side_conditions.toxic_spikes > 0
+        && active.has_type(&PokemonType::POISON)
+        && active.is_grounded()
+    {
+        incoming_instructions
+            .instruction_list
+            .push(Instruction::ChangeSideCondition(
+                ChangeSideConditionInstruction {
+                    side_ref: switching_side_ref,
+                    side_condition: PokemonSideCondition::ToxicSpikes,
+                    amount: -1 * side.side_conditions.toxic_spikes,
+                },
+            ));
+        side.side_conditions.toxic_spikes = 0;
+    }
+
+    let active = side.get_active_immutable();
     if active.item != Items::HEAVYDUTYBOOTS {
         let switched_in_pkmn = side.get_active_immutable();
         if side.side_conditions.sticky_web == 1 && switched_in_pkmn.is_grounded() {
@@ -639,6 +658,15 @@ fn generate_instructions_from_switch_in_effects(
                     .push(spikes_dmg_instruction);
             }
         }
+    }
+
+    if state
+        .get_side_immutable(&switching_side_ref)
+        .get_active_immutable()
+        .hp
+        <= 0
+    {
+        return;
     }
 
     ability_on_switch_in(state, &switching_side_ref, incoming_instructions);
