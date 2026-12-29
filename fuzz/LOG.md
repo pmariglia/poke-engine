@@ -193,6 +193,7 @@ engine's approximated hit counts.
 - **Toxic damage starts from 1/16 again if the first poisoning was cured**, for example by Rest and a Chesto Berry.
 - **Psychic Terrain blocks Encore from a Prankster user.**
 - **Good as Gold does not block Haze**, because Haze does not target the opponent.
+- **Pressure has no effect after its Pokemon has fainted.**
 
 ## Existing tests that were changed
 
