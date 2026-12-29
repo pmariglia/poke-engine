@@ -171,6 +171,7 @@ engine's approximated hit counts.
 - **Speed Boost activates when the opponent pivots on the turn after its Pokemon switched in.**
 - **Hyperspace Fury, Hyperspace Hole and Feint remove Protect**, so the next Protect cannot fail.
 - **Truant makes its user loaf next turn even if it flinched, was fully paralyzed or hit itself in confusion.**
+- **Outrage ends without confusion if its target has already fainted.**
 
 ## Existing tests that were changed
 
