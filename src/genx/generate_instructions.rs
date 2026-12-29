@@ -4401,7 +4401,7 @@ fn run_move(
                         .instruction_list
                         .push(Instruction::ToggleSideOneForceSwitch);
 
-                    if choice.first_move {
+                    if choice.first_move && state.side_two.get_active_immutable().hp > 0 {
                         instructions.instruction_list.push(
                             Instruction::SetSideTwoMoveSecondSwitchOutMove(
                                 SetSecondMoveSwitchOutMoveInstruction {
@@ -4454,7 +4454,7 @@ fn run_move(
                         .instruction_list
                         .push(Instruction::ToggleSideTwoForceSwitch);
 
-                    if choice.first_move {
+                    if choice.first_move && state.side_one.get_active_immutable().hp > 0 {
                         instructions.instruction_list.push(
                             Instruction::SetSideOneMoveSecondSwitchOutMove(
                                 SetSecondMoveSwitchOutMoveInstruction {

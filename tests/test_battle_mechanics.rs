@@ -7693,7 +7693,7 @@ fn test_faster_uturn_knocking_out_opponent() {
             }),
             Instruction::ToggleSideOneForceSwitch,
             Instruction::SetSideTwoMoveSecondSwitchOutMove(SetSecondMoveSwitchOutMoveInstruction {
-                new_choice: Choices::TACKLE,
+                new_choice: Choices::NONE,
                 previous_choice: Choices::NONE,
             }),
         ],

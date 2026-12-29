@@ -43,6 +43,7 @@ engine's approximated hit counts.
 - **Double switches resolve in speed order** (reversed by Trick Room) instead of side one always going first. When both sides replace a fainted Pokemon, both enter before hazards and abilities run.
 - **Losing or swapping a Choice item (Knock Off, Trick, Switcheroo) re-enables the locked moves.** They used to stay disabled until switching.
 - **Moves disabled by Outrage and similar are re-enabled when the lock ends**, unless a Choice item keeps them locked.
+- **A pivot move that knocks out the target no longer saves the target's move** for after the switch.
 
 ## Existing tests that were changed
 
@@ -58,6 +59,7 @@ engine's approximated hit counts.
 - Four `test_*sleeptalk*` tests: a non-Ghost Curse no longer applies the CURSE volatile.
 - `test_slowstart_activates_on_switch_in`: starts at 5 and does not tick on the turn of switching in.
 - `test_outrage_fatigue_causing_confusion`: moves are re-enabled when the lock ends.
+- `test_faster_uturn_knocking_out_opponent`: the fainted target has no move to save.
 
 ## Reverted for slowdown
 
