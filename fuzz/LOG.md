@@ -121,6 +121,7 @@ engine's approximated hit counts.
 - **Synchronize also copies a status from abilities such as Flame Body and Static.**
 - **Supercell Slam's user takes crash damage against a Ground type.**
 - **Soul-Heart activates when the opponent faints at the end of the turn or to entry hazards.**
+- **Meloetta returns to its Aria forme when it switches out**, and the Protect counter resets at the switch instead of at the end of the turn.
 
 ## Existing tests that were changed
 

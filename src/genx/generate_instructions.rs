@@ -445,6 +445,29 @@ fn replace_active_pokemon(
             .remove(&PokemonVolatileStatus::TRAPPED);
     }
 
+    let side = state.get_side(&switching_side_ref);
+    if side.side_conditions.protect > 0 {
+        incoming_instructions
+            .instruction_list
+            .push(Instruction::ChangeSideCondition(
+                ChangeSideConditionInstruction {
+                    side_ref: switching_side_ref,
+                    side_condition: PokemonSideCondition::Protect,
+                    amount: -1 * side.side_conditions.protect,
+                },
+            ));
+        side.side_conditions.protect = 0;
+    }
+
+    if state
+        .get_side_immutable(&switching_side_ref)
+        .get_active_immutable()
+        .id
+        == PokemonName::MELOETTAPIROUETTE
+    {
+        change_meloetta_forme(state, &switching_side_ref, incoming_instructions);
+    }
+
     state.re_enable_disabled_moves(
         &switching_side_ref,
         &mut incoming_instructions.instruction_list,
