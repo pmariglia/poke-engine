@@ -1075,7 +1075,7 @@ pub fn choice_after_damage_hit(
                 }
             }
         }
-        Choices::ICESPINNER => {
+        Choices::ICESPINNER if attacking_side.get_active_immutable().hp > 0 => {
             if state.terrain.terrain_type != Terrain::NONE && state.terrain.turns_remaining > 0 {
                 instructions
                     .instruction_list
@@ -1496,39 +1496,39 @@ pub fn choice_hazard_clear(
                     .remove(&PokemonVolatileStatus::SUBSTITUTE);
             }
         }
-        Choices::RAPIDSPIN | Choices::MORTALSPIN => {
-            if attacking_side.get_active_immutable().hp > 0 {
-                for volatile_status in [
-                    PokemonVolatileStatus::LEECHSEED,
-                    PokemonVolatileStatus::PARTIALLYTRAPPED,
-                ] {
-                    if !attacking_side
-                        .volatile_statuses
-                        .remove_with_check(&volatile_status)
-                    {
-                        continue;
-                    }
+        Choices::RAPIDSPIN | Choices::MORTALSPIN
+            if cfg!(feature = "gen4") || attacking_side.get_active_immutable().hp > 0 =>
+        {
+            for volatile_status in [
+                PokemonVolatileStatus::LEECHSEED,
+                PokemonVolatileStatus::PARTIALLYTRAPPED,
+            ] {
+                if !attacking_side
+                    .volatile_statuses
+                    .remove_with_check(&volatile_status)
+                {
+                    continue;
+                }
+                instructions
+                    .instruction_list
+                    .push(Instruction::RemoveVolatileStatus(
+                        RemoveVolatileStatusInstruction {
+                            side_ref: *attacking_side_ref,
+                            volatile_status,
+                        },
+                    ));
+                let duration = attacking_side.volatile_status_durations.partiallytrapped;
+                if volatile_status == PokemonVolatileStatus::PARTIALLYTRAPPED && duration != 0 {
+                    attacking_side.volatile_status_durations.partiallytrapped = 0;
                     instructions
                         .instruction_list
-                        .push(Instruction::RemoveVolatileStatus(
-                            RemoveVolatileStatusInstruction {
+                        .push(Instruction::ChangeVolatileStatusDuration(
+                            ChangeVolatileStatusDurationInstruction {
                                 side_ref: *attacking_side_ref,
                                 volatile_status,
+                                amount: -1 * duration,
                             },
                         ));
-                    let duration = attacking_side.volatile_status_durations.partiallytrapped;
-                    if volatile_status == PokemonVolatileStatus::PARTIALLYTRAPPED && duration != 0 {
-                        attacking_side.volatile_status_durations.partiallytrapped = 0;
-                        instructions.instruction_list.push(
-                            Instruction::ChangeVolatileStatusDuration(
-                                ChangeVolatileStatusDurationInstruction {
-                                    side_ref: *attacking_side_ref,
-                                    volatile_status,
-                                    amount: -1 * duration,
-                                },
-                            ),
-                        );
-                    }
                 }
             }
             if attacking_side.side_conditions.stealth_rock > 0 {

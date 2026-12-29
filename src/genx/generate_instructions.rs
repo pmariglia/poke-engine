@@ -5960,7 +5960,7 @@ fn run_move(
         {
             choice_after_damage_hit(state, choice, &attacking_side, &mut instructions, false);
         }
-        if let Some(side_condition) = &choice.side_condition {
+        if let Some(side_condition) = choice.side_condition.as_ref().filter(|_| attacker_is_alive) {
             generate_instructions_from_side_conditions(
                 state,
                 side_condition,

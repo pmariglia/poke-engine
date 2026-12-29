@@ -221,6 +221,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Cloud Nine and Air Lock stop the speed boost of Swift Swim, Chlorophyll, Sand Rush and Slush Rush.**
 - **Synthesis, Moonlight and Morning Sun heal half under Cloud Nine and Air Lock**, whatever the weather is.
 - **Psychic Fangs and Brick Break remove Reflect, Light Screen and Aurora Veil before they do damage.** They did half damage and left the screens up. Raging Bull now ignores the screens too, instead of doubling its power.
+- **Rapid Spin, Mortal Spin, Ice Spinner, Stone Axe and Ceaseless Edge have no effect on hazards or terrain if their user faints**, for example to Rocky Helmet. Gen 4 Rapid Spin still clears hazards.
 
 ## Existing tests that were changed
 
