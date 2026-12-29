@@ -1183,7 +1183,11 @@ fn defender_ability_after_damage_hit(
                     ));
             }
         }
-        Abilities::BERSERK if crossed_half_hp(defending_pkmn, damage_dealt) => {
+        Abilities::BERSERK
+            if crossed_half_hp(defending_pkmn, damage_dealt)
+                && !(attacking_pkmn.ability == Abilities::SHEERFORCE
+                    && loses_secondaries_to_sheer_force(&choice.move_id)) =>
+        {
             apply_boost_instruction(
                 defending_side,
                 &PokemonBoostableStat::SpecialAttack,
@@ -1193,7 +1197,11 @@ fn defender_ability_after_damage_hit(
                 instructions,
             );
         }
-        Abilities::ANGERSHELL if crossed_half_hp(defending_pkmn, damage_dealt) => {
+        Abilities::ANGERSHELL
+            if crossed_half_hp(defending_pkmn, damage_dealt)
+                && !(attacking_pkmn.ability == Abilities::SHEERFORCE
+                    && loses_secondaries_to_sheer_force(&choice.move_id)) =>
+        {
             for (stat, amount) in [
                 (PokemonBoostableStat::Attack, 1),
                 (PokemonBoostableStat::SpecialAttack, 1),
@@ -2369,7 +2377,7 @@ pub fn ability_on_switch_in(
     }
 }
 
-pub fn boosted_by_sheer_force(choice: &Choice) -> bool {
+fn boosted_by_sheer_force(choice: &Choice) -> bool {
     choice.secondaries.is_some()
         || matches!(&choice.volatile_status, Some(v) if ![
             PokemonVolatileStatus::PARTIALLYTRAPPED,
@@ -2377,6 +2385,10 @@ pub fn boosted_by_sheer_force(choice: &Choice) -> bool {
             PokemonVolatileStatus::SMACKDOWN,
         ]
         .contains(&v.volatile_status))
+}
+
+pub fn loses_secondaries_to_sheer_force(move_id: &Choices) -> bool {
+    MOVES.get(move_id).map_or(false, boosted_by_sheer_force)
 }
 
 pub fn ability_modify_attack_being_used(

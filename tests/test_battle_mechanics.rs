@@ -22559,6 +22559,33 @@ fn test_guts_does_not_boost_special_moves() {
     assert_eq!(expected_instructions, vec_of_instructions);
 }
 
+#[cfg(not(feature = "gen4"))]
+#[test]
+fn test_sheerforce_prevents_berserk_and_angershell() {
+    for ability in [Abilities::BERSERK, Abilities::ANGERSHELL] {
+        let mut state = State::default();
+        state.side_one.get_active().ability = Abilities::SHEERFORCE;
+        state.side_two.get_active().ability = ability;
+        state.side_two.get_active().hp = 150;
+        state.side_two.get_active().maxhp = 150;
+
+        let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+            &mut state,
+            Choices::IRONHEAD,
+            Choices::SPLASH,
+        );
+
+        let expected_instructions = vec![StateInstructions {
+            percentage: 100.0,
+            instruction_list: vec![Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideTwo,
+                damage_amount: 82,
+            })],
+        }];
+        assert_eq!(expected_instructions, vec_of_instructions);
+    }
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();

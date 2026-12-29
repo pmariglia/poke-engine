@@ -272,6 +272,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Queenly Majesty, Dazzling and Armor Tail block the same moves**: every priority move that targets the Pokemon, but not entry hazards from a Prankster user. Armor Tail let status moves through, and the other two blocked hazards.
 - **Technician rounds the base power**, so Bullet Seed has 37 and not 37.5. It did up to 7% too much damage.
 - **Guts only boosts physical moves.** It also made special moves 50% stronger.
+- **Berserk and Anger Shell do not activate when hit by a move that Sheer Force boosts.**
 
 ## Existing tests that were changed
 

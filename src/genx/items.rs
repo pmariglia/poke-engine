@@ -1,5 +1,5 @@
 #![allow(unused_variables)]
-use super::abilities::{boosted_by_sheer_force, Abilities};
+use super::abilities::{loses_secondaries_to_sheer_force, Abilities};
 use super::damage_calc::{
     _type_effectiveness_modifier, effective_defending_types, move_type_effectiveness,
 };
@@ -1471,9 +1471,7 @@ pub fn item_modify_attack_being_used(
                 let negated_by_sheer_force = attacking_side.get_active_immutable().ability
                     == Abilities::SHEERFORCE
                     && defending_side.get_active_immutable().ability != Abilities::NEUTRALIZINGGAS
-                    && MOVES
-                        .get(&attacking_choice.move_id)
-                        .map_or(false, boosted_by_sheer_force);
+                    && loses_secondaries_to_sheer_force(&attacking_choice.move_id);
 
                 #[cfg(not(feature = "gen4"))]
                 if attacking_side.get_active_immutable().ability != Abilities::MAGICGUARD
