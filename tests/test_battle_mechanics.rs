@@ -23679,6 +23679,39 @@ fn test_status_move_forced_by_encore_is_not_boosted_by_prankster() {
     }
 }
 
+#[cfg(not(feature = "gen4"))]
+#[test]
+fn test_fusionbolt_is_doubled_after_fusionflare() {
+    let mut damage = vec![];
+    for opponent_move in [Choices::FUSIONFLARE, Choices::EMBER] {
+        let mut state = State::default();
+        for side in [&mut state.side_one, &mut state.side_two] {
+            side.get_active().hp = 1000;
+            side.get_active().maxhp = 1000;
+        }
+        state.side_two.get_active().speed = 150;
+        state
+            .side_one
+            .get_active()
+            .replace_move(PokemonMoveIndex::M0, Choices::FUSIONBOLT);
+        state
+            .side_two
+            .get_active()
+            .replace_move(PokemonMoveIndex::M0, opponent_move);
+        state.set_conditional_mechanics();
+
+        let vec_of_instructions = generate_instructions_with_state_assertion(
+            &mut state,
+            &MoveChoice::Move(PokemonMoveIndex::M0),
+            &MoveChoice::Move(PokemonMoveIndex::M0),
+        );
+
+        state.apply_instructions(&vec_of_instructions[0].instruction_list);
+        damage.push(1000 - state.side_two.get_active().hp);
+    }
+    assert_eq!(vec![157, 79], damage);
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();

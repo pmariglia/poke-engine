@@ -1611,7 +1611,9 @@ impl State {
             Choices::COMEUPPANCE,
             Choices::FOCUSPUNCH,
             Choices::AVALANCHE,
-        ]) {
+        ]) || (self._state_contains_any_move(&[Choices::FUSIONBOLT])
+            && self._state_contains_any_move(&[Choices::FUSIONFLARE]))
+        {
             self.use_damage_dealt = true
         }
     }

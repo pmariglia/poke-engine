@@ -728,6 +728,19 @@ pub fn modify_choice(
             }
         }
 
+        Choices::FUSIONBOLT | Choices::FUSIONFLARE => {
+            let other_fusion_move = if attacker_choice.move_id == Choices::FUSIONBOLT {
+                Choices::FUSIONFLARE
+            } else {
+                Choices::FUSIONBOLT
+            };
+            if !attacker_choice.first_move
+                && defender_choice.move_id == other_fusion_move
+                && defending_side.damage_dealt.damage > 0
+            {
+                attacker_choice.base_power *= 2.0;
+            }
+        }
         Choices::FACADE => {
             if attacking_side.get_active_immutable().status != PokemonStatus::NONE {
                 attacker_choice.base_power *= 2.0;

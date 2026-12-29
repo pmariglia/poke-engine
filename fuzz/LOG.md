@@ -302,6 +302,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Mold Breaker, Mycelium Might and similar abilities inflict status through Purifying Salt, Sweet Veil and Leaf Guard.**
 - **Gulp Missile does not activate if the attacker has fainted**, for example after Explosion.
 - **A status move forced by Encore works on a Dark type if a Pokemon with Prankster had chosen an attack.**
+- **Fusion Bolt does double damage after the opponent hits with Fusion Flare in the same turn**, and the reverse.
 
 ## Existing tests that were changed
 
