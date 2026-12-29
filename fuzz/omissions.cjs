@@ -19,6 +19,7 @@ module.exports = [
 	{ id: 'raised evasion', why: 'moves that never miss are stored as 100% accurate', test: c => logged('|-miss|')(c) && active(p => p.boosts.evasion > 0)(c) },
 	{ id: 'magnet rise', why: 'Magnet Rise has no duration', test: logged('|Magnet Rise') },
 	{ id: 'outrage and lum berry', why: 'the confusion from Outrage starts at the end of the turn', test: c => logged('[fatigue]')(c) && logged('|Lum Berry|')(c) },
+	{ id: 'multi hit move that breaks a disguise', why: 'the later hits do no damage', test: c => logged('-hitcount|')(c) && (logged('|ability: Ice Face')(c) || logged('|ability: Disguise')(c)) },
 	{ id: 'terapagos', why: 'needs an instruction that changes max HP, and the Stellar type', test: active(p => p.species.baseSpecies === 'Terapagos') },
 	{ id: 'disguise on a miss', why: 'formes change before the accuracy check', test: c => logged('|-miss|')(c) && active(p => ['disguise', 'iceface'].includes(p.ability))(c) },
 ];

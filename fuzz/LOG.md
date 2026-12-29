@@ -33,6 +33,7 @@ engine's approximated hit counts.
 - **Steps where Imposter activates are skipped**, and the damage number is not checked for Beat Up or for Triple Axel into Stamina.
 - **Truant is ignored while its user has to recharge**, because the recharge turn ends both.
 - **Lash Out, Magnet Rise ending, and Lum Berry curing Outrage's confusion are omitted.** See Unresolved.
+- **Multi-hit moves into Disguise or Ice Face are omitted.** See Unresolved.
 
 ## Fixed
 
@@ -186,6 +187,7 @@ Each of these needs a design decision or new state, so I left the engine as it i
 - **Lash Out** doubles when the user's stats were lowered this turn, which is not tracked.
 - **Magnet Rise** never ends, because it has no duration.
 - **Outrage's confusion** starts at the end of the turn. In Showdown it starts right after the last use, so a Lum Berry is gone before the opponent moves.
+- **Multi-hit moves that break Disguise or Ice Face** do no damage with their later hits.
 - **Terapagos**: Tera Shift and Terastallizing raise max HP, and there is no instruction for that. Tera Shell, Teraform Zero and the Stellar type are missing too.
 - **Disguise and Ice Face** break even when the move misses (existing comment in the code).
 - **Fickle Beam** always deals normal damage. Showdown doubles it 30% of the time.
