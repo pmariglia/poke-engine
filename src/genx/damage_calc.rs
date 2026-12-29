@@ -343,13 +343,13 @@ fn volatile_status_modifier(choice: &Choice, attacking_side: &Side, defending_si
     }
     if (def.contains(&PokemonVolatileStatus::PROTOSYNTHESISDEF)
         || def.contains(&PokemonVolatileStatus::QUARKDRIVEDEF))
-        && choice.category == MoveCategory::Physical
+        && choice.targets_physical_defense()
     {
         modifier /= 1.3;
     }
     if (def.contains(&PokemonVolatileStatus::PROTOSYNTHESISSPD)
         || def.contains(&PokemonVolatileStatus::QUARKDRIVESPD))
-        && choice.category == MoveCategory::Special
+        && choice.targets_special_defense()
     {
         modifier /= 1.3;
     }

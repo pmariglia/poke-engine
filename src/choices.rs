@@ -20641,10 +20641,10 @@ impl Choice {
         }
     }
     pub fn targets_special_defense(&self) -> bool {
-        self.category == MoveCategory::Special
-            && !(self.move_id == Choices::PSYSHOCK
-                || self.move_id == Choices::SECRETSWORD
-                || self.move_id == Choices::PSYSTRIKE)
+        self.category == MoveCategory::Special && !self.move_id.targets_defense()
+    }
+    pub fn targets_physical_defense(&self) -> bool {
+        self.category == MoveCategory::Physical || self.move_id.targets_defense()
     }
     pub fn add_or_create_secondaries(&mut self, secondary: Secondary) {
         if let Some(secondaries) = &mut self.secondaries {

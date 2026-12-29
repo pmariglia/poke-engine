@@ -2408,14 +2408,14 @@ pub fn ability_modify_attack_being_used(
             }
         }
         Abilities::BEADSOFRUIN => {
-            if attacker_choice.category == MoveCategory::Special
+            if attacker_choice.targets_special_defense()
                 && defending_side.get_active_immutable().ability != Abilities::BEADSOFRUIN
             {
                 attacker_choice.base_power *= 1.33;
             }
         }
         Abilities::SWORDOFRUIN => {
-            if attacker_choice.category == MoveCategory::Physical
+            if attacker_choice.targets_physical_defense()
                 && defending_side.get_active_immutable().ability != Abilities::SWORDOFRUIN
             {
                 attacker_choice.base_power *= 1.33;
@@ -2985,7 +2985,7 @@ pub fn ability_modify_attack_against(
         }
         Abilities::MARVELSCALE => {
             if target_pkmn.status != PokemonStatus::NONE
-                && attacker_choice.category == MoveCategory::Physical
+                && attacker_choice.targets_physical_defense()
             {
                 attacker_choice.base_power /= 1.5;
             }
@@ -3164,7 +3164,7 @@ pub fn ability_modify_attack_against(
         }
         Abilities::GRASSPELT => {
             if state.terrain_is_active(&Terrain::GRASSYTERRAIN)
-                && attacker_choice.category == MoveCategory::Physical
+                && attacker_choice.targets_physical_defense()
             {
                 attacker_choice.base_power /= 1.5;
             }
@@ -3175,9 +3175,7 @@ pub fn ability_modify_attack_against(
             }
         }
         Abilities::FURCOAT => {
-            if attacker_choice.category == MoveCategory::Physical
-                || attacker_choice.move_id.targets_defense()
-            {
+            if attacker_choice.targets_physical_defense() {
                 attacker_choice.base_power *= 0.5;
             }
         }
