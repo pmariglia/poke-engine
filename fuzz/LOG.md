@@ -1,16 +1,6 @@
 # Fuzzing poke-engine against Pokemon Showdown (gen 9 random battles)
 
-## Running
-
-    fuzz/run.sh                              # 100 games, stops at the first divergence
-    fuzz/run.sh --start 500 --games 1000     # other games
-    fuzz/run.sh --keep                       # survey: keep going after a divergence
-    fuzz/run.sh --start 12 --step 34         # print one step of one game (id is seed:game:step)
-    fuzz/run.sh --shard 0/4                  # one of four independent processes
-    fuzz/run.sh --corrupt --keep             # sanity check: every step must diverge
-
-`run.sh` pins everything to one core (`FUZZ_CPU`, default 2). It needs a built Showdown checkout at
-`../pokemon-showdown` (or `SHOWDOWN_PATH`).
+How to run it, and how to fix a divergence, is in `README.md`.
 
 ## What is checked
 
@@ -49,8 +39,9 @@ engine's approximated hit counts.
 `fuzz/run.sh --seed 27 --games 100` finished with no divergence, on a seed that was not used before.
 It had 5159 steps: 5038 matched, 69 were skipped and 52 were omitted (see Omitted from the fuzzer).
 
-The search benchmark is about 14% slower than before all of these changes. No single batch of fixes
-measured above 3%.
+The fixes made the search benchmark about 14% slower. No single batch of fixes measured above 3%.
+Later `perf:` commits won that back: it is now about 3% faster than before the fixes, with fewer
+allocations. The same 100 games still have no divergence and the same counts.
 
 ## Fixed
 
