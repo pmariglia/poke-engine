@@ -316,6 +316,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Sleep Talk uses one PP against Pressure when it calls Curse** and its user is not a Ghost type.
 - **Soul-Heart activates when the attacker faints to crash damage**, such as from High Jump Kick.
 - **Knock Off's boosted power is rounded down** from 97.5 to 97.
+- **Air Balloon pops when its holder's Substitute is hit.**
 
 ## Existing tests that were changed
 

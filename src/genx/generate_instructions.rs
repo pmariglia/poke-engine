@@ -2348,6 +2348,18 @@ fn generate_instructions_from_damage(
                     .remove(&PokemonVolatileStatus::SUBSTITUTE);
             }
 
+            let defending_pokemon = defending_side.get_active();
+            if defending_pokemon.item == Items::AIRBALLOON {
+                defending_pokemon.item = Items::NONE;
+                incoming_instructions
+                    .instruction_list
+                    .push(Instruction::ChangeItem(ChangeItemInstruction {
+                        side_ref: attacking_side_ref.get_other_side(),
+                        current_item: Items::AIRBALLOON,
+                        new_item: Items::NONE,
+                    }));
+            }
+
             hit_sub = true;
         } else {
             let has_endure = defending_side
