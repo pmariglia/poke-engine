@@ -6261,6 +6261,11 @@ fn run_move(
     defender_choice: &Choice,
     final_instructions: &mut dyn BranchOutput,
 ) {
+    let hit_count = if does_damage {
+        hit_count
+    } else {
+        hit_count.min(1)
+    };
     let mut attacker_is_alive = true;
     let mut hit_sub = false;
     #[cfg(any(feature = "gen9", feature = "champions"))]

@@ -23436,6 +23436,29 @@ fn test_mirrorcoat_hits_the_substitute_of_its_target() {
     }
 }
 
+#[cfg(any(feature = "gen8", feature = "gen9"))]
+#[test]
+fn test_waterabsorb_heals_once_from_a_multi_hit_move() {
+    let mut state = State::default();
+    state.side_two.get_active().ability = Abilities::WATERABSORB;
+    state.side_two.get_active().hp = 10;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SURGINGSTRIKES,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![Instruction::Heal(HealInstruction {
+            side_ref: SideReference::SideTwo,
+            heal_amount: 25,
+        })],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();
