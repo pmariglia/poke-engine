@@ -13,6 +13,8 @@ module.exports = [
 	},
 	{ id: 'rage fist', why: 'the number of times hit is not tracked', test: only(/damage RAGEFIST/) },
 	{ id: 'stomping tantrum', why: 'a failed previous move is not tracked', test: only(/damage (STOMPINGTANTRUM|TEMPERFLARE)/) },
+	{ id: 'beat up', why: 'the base attack of each party member is not in the state', test: only(/damage BEATUP/) },
+	{ id: 'triple axel into stamina', why: 'one damage value is calculated for all hits', test: c => c.log.some(l => l.includes('|Stamina|')) && only(/damage TRIPLEAXEL/)(c) },
 	{ id: 'terapagos', why: 'needs an instruction that changes max HP, and the Stellar type', test: active(p => p.species.baseSpecies === 'Terapagos') },
 	{ id: 'disguise on a miss', why: 'formes change before the accuracy check', test: c => logged('|-miss|')(c) && active(p => ['disguise', 'iceface'].includes(p.ability))(c) },
 ];

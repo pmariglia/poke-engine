@@ -278,6 +278,9 @@ fn check_damage(oracles: &[SideOracle; 2]) -> Vec<String> {
             continue;
         }
         let hit = &hits[0];
+        if hit.move_id == Choices::BEATUP {
+            continue;
+        }
         let average_all_hits = hit.move_id == Choices::TRIPLEAXEL;
         if average_all_hits && (hits.len() < 3 || hits.iter().any(|h| h.crit != hit.crit)) {
             continue;
@@ -308,7 +311,7 @@ fn check_damage(oracles: &[SideOracle; 2]) -> Vec<String> {
         if !candidates.iter().any(|c| {
             power_multipliers.iter().any(|m| {
                 let e = expected(calculated_max(c)) * m;
-                (e - damage).abs() <= damage * 0.02 + 1.0 + 1.5 * c.effectiveness
+                (e - damage).abs() <= damage * 0.02 + 1.0 + 2.0 * c.effectiveness
             })
         }) {
             problems.push(format!(

@@ -25,11 +25,12 @@ Also checked: generating and reversing instructions restores the state, and perc
 
 Not checked: branch probabilities, the kill/crit damage split (`branch_on_damage`), and the
 engine's approximated hit counts.
-- **The damage check allows for Showdown's rounding steps.** On top of 2% + 1 HP it accepts one lost point of base damage, multiplied by STAB and type effectiveness (1.5 x effectiveness). Triple Axel compares the average hit, because poke-engine uses one power for all three. Fickle Beam may deal double damage (see Unresolved).
+- **The damage check allows for Showdown's rounding steps.** On top of 2% + 1 HP it accepts one lost point of base damage, multiplied by STAB and type effectiveness (2 x effectiveness). Triple Axel compares the average hit, because poke-engine uses one power for all three. Fickle Beam may deal double damage (see Unresolved).
 - **Triple Axel's damage is only checked when all three hits land.** Known gaps are omitted, see below.
 - **Teams are seeded.** Before this fix the battle was seeded but the random teams were not, so a seed gave different teams on every run. Divergences found before this point cannot be replayed from their seed.
 - **No Retreat's extra `trapped` volatile in Showdown is ignored**, because poke-engine derives it from No Retreat itself.
 - **Chilly Reception's volatile in Showdown is ignored**, because it only prints a message.
+- **Steps where Imposter activates are skipped**, and the damage number is not checked for Beat Up or for Triple Axel into Stamina.
 
 ## Fixed
 

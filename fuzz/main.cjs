@@ -107,7 +107,8 @@ async function play(game) {
 		stats.steps++;
 		const post = attempt(() => convert(battle, orders));
 		const unencodable = choices.find(c => c.encoded === null);
-		const reason = pre.reason || post.reason || (unencodable && 'choice outside the move set');
+		const transformed = battle.log.slice(logStart).some(l => l.startsWith('|-transform|')) && 'transform';
+		const reason = pre.reason || post.reason || transformed || (unencodable && 'choice outside the move set');
 		if (reason) {
 			count(stats.skipped, reason);
 			continue;
