@@ -37,6 +37,7 @@ engine's approximated hit counts.
 - **Cute Charm, Alluring Voice's confusion, and confusion ending on wake-up are omitted.** See Unresolved.
 - **Differences that only last until the end of the turn are omitted**: the Protect counter, Outrage's confusion, and trapping after the trapper left.
 - **The Speed of both active Pokemon is compared before every step**, after abilities, items, weather and boosts.
+- **Dancer with damaging dances, a reflected Whirlwind, and Anger Shell with a Sitrus Berry are omitted.** See Unresolved.
 
 ## Fixed
 
@@ -208,6 +209,7 @@ engine's approximated hit counts.
 - `test_partingshot_into_substitute_causes_switchout`: Parting Shot now lowers stats through the Substitute (gen 6+).
 - `test_contact_multi_hit_move_versus_rockyhelmet`, `test_triple_multihit_move_versus_substitute_and_rockyhelmet`: Rocky Helmet now activates for every hit.
 - `test_move_that_goes_through_protect`, `test_bypassing_protect_does_not_inflict_burn_against_burning_bulwark`: Hyperspace moves now remove the protecting effect.
+- `test_cannot_lose_tera_flying_type_with_roost`: Roost no longer applies its type change to a Terastallized Pokemon at all.
 
 ## Reverted for slowdown
 
@@ -230,6 +232,9 @@ Each of these needs a design decision or new state, so I left the engine as it i
 - **Confusion** cannot end on the turn its Pokemon wakes up.
 - **Encore** works on a Pokemon that has not moved yet because of paralysis, sleep or flinching. The engine records the chosen move even if it was not used.
 - **Knock Off into Pickpocket**: Pickpocket should steal the attacker's item after Knock Off removes its own.
+- **Dancer** does not copy dances that do damage, such as Revelation Dance.
+- **Magic Bounce** does not reflect Whirlwind and Roar.
+- **Anger Shell** should not activate if a multi-hit move triggers a Sitrus Berry that heals above half HP.
 - **Terapagos**: Tera Shift and Terastallizing raise max HP, and there is no instruction for that. Tera Shell, Teraform Zero and the Stellar type are missing too.
 - **Disguise and Ice Face** break even when the move misses (existing comment in the code).
 - **Fickle Beam** always deals normal damage. Showdown doubles it 30% of the time.
