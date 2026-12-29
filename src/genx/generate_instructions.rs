@@ -3374,7 +3374,8 @@ fn generate_instructions_from_move_with_applied_prefix(
                 && (choice.move_id != Choices::CURSE || active.has_type(&PokemonType::GHOST))
                 || matches!(
                     choice.move_id,
-                    Choices::SUNNYDAY
+                    Choices::HAZE
+                        | Choices::SUNNYDAY
                         | Choices::RAINDANCE
                         | Choices::SANDSTORM
                         | Choices::HAIL

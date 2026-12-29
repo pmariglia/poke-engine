@@ -31597,3 +31597,27 @@ fn test_prankster_encore_is_blocked_by_psychicterrain() {
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[cfg(any(feature = "gen9", feature = "champions"))]
+#[test]
+fn test_haze_works_against_goodasgold() {
+    let mut state = State::default();
+    state.side_two.get_active().ability = Abilities::GOODASGOLD;
+    state.side_two.attack_boost = 2;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::HAZE,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![Instruction::Boost(BoostInstruction {
+            side_ref: SideReference::SideTwo,
+            stat: PokemonBoostableStat::Attack,
+            amount: -2,
+        })],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}

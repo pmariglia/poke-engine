@@ -7219,6 +7219,7 @@ pub static MOVES: LazyLock<HashMap<Choices, Choice>> = LazyLock::new(|| {
         Choices::HAZE,
         Choice {
             move_id: Choices::HAZE,
+            target: MoveTarget::User,
             move_type: PokemonType::ICE,
             flags: Flags {
                 ..Default::default()
