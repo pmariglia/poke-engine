@@ -32607,3 +32607,33 @@ fn test_last_pokemon_still_moves_after_dragontail() {
     ];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[test]
+fn test_airlock_stops_swiftswim() {
+    let mut state = State::default();
+    state.weather.weather_type = Weather::RAIN;
+    state.weather.turns_remaining = 5;
+    state.side_one.get_active().ability = Abilities::AIRLOCK;
+    state.side_one.get_active().hp = 1;
+    state.side_two.get_active().hp = 1;
+    state.side_one.get_active().speed = 150;
+    state.side_two.get_active().ability = Abilities::SWIFTSWIM;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::TACKLE,
+        Choices::TACKLE,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideTwo,
+                damage_amount: 1,
+            }),
+            Instruction::DecrementWeatherTurnsRemaining,
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}

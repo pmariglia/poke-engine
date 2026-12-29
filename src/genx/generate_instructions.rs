@@ -4000,7 +4000,7 @@ pub(crate) fn get_effective_speed(state: &State, side_reference: &SideReference)
 
     let mut boosted_speed = side.calculate_boosted_stat(PokemonBoostableStat::Speed) as f32;
 
-    match state.weather.weather_type {
+    match state.get_weather() {
         Weather::SUN | Weather::HARSHSUN if active_pkmn.ability == Abilities::CHLOROPHYLL => {
             boosted_speed *= 2.0
         }
