@@ -172,6 +172,7 @@ engine's approximated hit counts.
 - **Hyperspace Fury, Hyperspace Hole and Feint remove Protect**, so the next Protect cannot fail.
 - **Truant makes its user loaf next turn even if it flinched, was fully paralyzed or hit itself in confusion.**
 - **Outrage ends without confusion if its target has already fainted.**
+- **Own Tempo prevents the confusion after Outrage and Petal Dance.**
 
 ## Existing tests that were changed
 

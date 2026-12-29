@@ -4809,9 +4809,10 @@ fn add_end_of_turn_instructions(
                             volatile_status: PokemonVolatileStatus::LOCKEDMOVE,
                         },
                     ));
-                if !side
-                    .volatile_statuses
-                    .contains(&PokemonVolatileStatus::CONFUSION)
+                if side.get_active_immutable().ability != Abilities::OWNTEMPO
+                    && !side
+                        .volatile_statuses
+                        .contains(&PokemonVolatileStatus::CONFUSION)
                 {
                     incoming_instructions
                         .instruction_list
