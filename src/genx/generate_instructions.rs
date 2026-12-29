@@ -1682,6 +1682,31 @@ fn start_truant(
     }
 }
 
+#[cfg(any(feature = "gen9", feature = "champions"))]
+fn end_aborted_charge(
+    state: &State,
+    side_ref: &SideReference,
+    choice: &Choice,
+    instructions: &mut StateInstructions,
+) {
+    if choice.move_type == PokemonType::ELECTRIC
+        && choice.move_id != Choices::CHARGE
+        && state
+            .get_side_immutable(side_ref)
+            .volatile_statuses
+            .contains(&PokemonVolatileStatus::CHARGE)
+    {
+        instructions
+            .instruction_list
+            .push(Instruction::RemoveVolatileStatus(
+                RemoveVolatileStatusInstruction {
+                    side_ref: *side_ref,
+                    volatile_status: PokemonVolatileStatus::CHARGE,
+                },
+            ));
+    }
+}
+
 fn end_interrupted_locked_move(
     state: &State,
     side_ref: &SideReference,
@@ -2653,6 +2678,13 @@ fn generate_instructions_from_existing_status_conditions(
             let applied_len = incoming_instructions.instruction_list.len();
             let mut fully_paralyzed_instruction = incoming_instructions.clone();
             fully_paralyzed_instruction.update_percentage(FULLY_PARALYZED_CHANCE);
+            #[cfg(any(feature = "gen9", feature = "champions"))]
+            end_aborted_charge(
+                state,
+                attacking_side_ref,
+                attacker_choice,
+                &mut fully_paralyzed_instruction,
+            );
             start_truant(
                 state,
                 attacking_side_ref,
@@ -2673,6 +2705,13 @@ fn generate_instructions_from_existing_status_conditions(
             let applied_len = incoming_instructions.instruction_list.len();
             let mut still_frozen_instruction = incoming_instructions.clone();
             still_frozen_instruction.update_percentage(1.0 - THAW_CHANCE);
+            #[cfg(any(feature = "gen9", feature = "champions"))]
+            end_aborted_charge(
+                state,
+                attacking_side_ref,
+                attacker_choice,
+                &mut still_frozen_instruction,
+            );
             final_instructions.push_partial(state, still_frozen_instruction, applied_len);
 
             incoming_instructions.update_percentage(THAW_CHANCE);
@@ -2742,6 +2781,13 @@ fn generate_instructions_from_existing_status_conditions(
                                     previous_turns: current_sleep_turns,
                                 }),
                             );
+                            #[cfg(any(feature = "gen9", feature = "champions"))]
+                            end_aborted_charge(
+                                state,
+                                attacking_side_ref,
+                                attacker_choice,
+                                &mut still_asleep_instruction,
+                            );
                             final_instructions.push_partial(
                                 state,
                                 still_asleep_instruction,
@@ -2800,6 +2846,15 @@ fn generate_instructions_from_existing_status_conditions(
                                     new_turns: current_sleep_turns + 1,
                                     previous_turns: current_sleep_turns,
                                 }),
+                            );
+                        }
+                        #[cfg(any(feature = "gen9", feature = "champions"))]
+                        if attacker_choice.move_id != Choices::SLEEPTALK {
+                            end_aborted_charge(
+                                state,
+                                attacking_side_ref,
+                                attacker_choice,
+                                &mut do_nothing_instructions,
                             );
                         }
                         do_nothing_instructions.update_percentage(do_nothing_percentage);
@@ -2928,6 +2983,13 @@ fn generate_instructions_from_existing_status_conditions(
         hit_yourself_instruction
             .instruction_list
             .push(damage_instruction);
+        #[cfg(any(feature = "gen9", feature = "champions"))]
+        end_aborted_charge(
+            state,
+            attacking_side_ref,
+            attacker_choice,
+            &mut hit_yourself_instruction,
+        );
         start_truant(
             state,
             attacking_side_ref,
@@ -3258,6 +3320,8 @@ fn generate_instructions_from_move_with_applied_prefix(
             }
         }
         let applied_len = incoming_instructions.instruction_list.len();
+        #[cfg(any(feature = "gen9", feature = "champions"))]
+        end_aborted_charge(state, &attacking_side, choice, &mut incoming_instructions);
         start_truant(state, &attacking_side, choice, &mut incoming_instructions);
         end_interrupted_locked_move(state, &attacking_side, &mut incoming_instructions);
         for instruction in incoming_instructions.instruction_list[applied_len..].iter() {
