@@ -39,7 +39,7 @@ engine's approximated hit counts.
 - **Shell Side Arm ties and Seed Sower after Future Sight are omitted.** See Unresolved.
 - **Hazard order, berries after Unnerve leaves, and Soul-Heart at -5 are omitted.** See Unresolved. The damage check also uses the real effectiveness of Freeze-Dry against Water.
 - **A Pokemon stays trapped until the fainted trapper is replaced or the turn ends**, as in the engine. The converter removed Whirlpool and similar as soon as the trapper fainted.
-- **Damage into Fluffy that is less than 10% off is omitted.** See Unresolved.
+- **Damage into Fluffy that is less than 10% off, and resisted damage with Tinted Lens that is less than 10% too low, are omitted.** See Unresolved.
 
 ## Result
 
@@ -355,7 +355,7 @@ Each of these needs a design decision or new state, so I left the engine as it i
 - **Shed Skin** always cures instead of 33% of the time (existing comment in the code). A real chance needs branching at the end of the turn.
 - **Rage Fist** needs the number of times the user was hit.
 - **Stomping Tantrum and Temper Flare** need to know whether the user's previous move failed.
-- **Fluffy** and other modifiers of the final damage (Multiscale, Filter, Life Orb) are applied to the base power. The formula adds 2 to the damage before these modifiers, so a weak move does up to about 10% too much into Fluffy: Shadow Sneak did 93 and not 86. A fix needs a separate modifier in `Choice`.
+- **Fluffy** and other modifiers of the final damage (Multiscale, Filter, Life Orb) are applied to the base power. The formula adds 2 to the damage before these modifiers, so a weak move does up to about 10% too much into Fluffy: Shadow Sneak did 93 and not 86. Tinted Lens is the opposite: with Life Orb, a resisted Sucker Punch did 90 and not 94. A fix needs a separate modifier in `Choice`.
 - **Eviolite** boosts every holder, because the engine does not know which Pokemon can still evolve. It only matters when Trick gives it to a fully evolved Pokemon.
 - **Lash Out** doubles when the user's stats were lowered this turn, which is not tracked.
 - **Magnet Rise** never ends, because it has no duration.
