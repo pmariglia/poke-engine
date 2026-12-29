@@ -12,9 +12,10 @@ use crate::choices::{
 use crate::instruction::{
     ApplyVolatileStatusInstruction, BoostInstruction, ChangeItemInstruction,
     ChangeSideConditionInstruction, ChangeStatusInstruction, ChangeSubsituteHealthInstruction,
-    ChangeTerrain, ChangeType, ChangeWeather, ChangeWishInstruction, DamageInstruction,
-    HealInstruction, Instruction, RemoveVolatileStatusInstruction, SetFutureSightInstruction,
-    SetSleepTurnsInstruction, StateInstructions, ToggleTrickRoomInstruction,
+    ChangeTerrain, ChangeType, ChangeVolatileStatusDurationInstruction, ChangeWeather,
+    ChangeWishInstruction, DamageInstruction, HealInstruction, Instruction,
+    RemoveVolatileStatusInstruction, SetFutureSightInstruction, SetSleepTurnsInstruction,
+    StateInstructions, ToggleTrickRoomInstruction,
 };
 use crate::pokemon::PokemonName;
 use crate::state::{
@@ -1384,6 +1385,40 @@ pub fn choice_hazard_clear(
             }
         }
         Choices::RAPIDSPIN | Choices::MORTALSPIN => {
+            if attacking_side.get_active_immutable().hp > 0 {
+                for volatile_status in [
+                    PokemonVolatileStatus::LEECHSEED,
+                    PokemonVolatileStatus::PARTIALLYTRAPPED,
+                ] {
+                    if !attacking_side
+                        .volatile_statuses
+                        .remove_with_check(&volatile_status)
+                    {
+                        continue;
+                    }
+                    instructions
+                        .instruction_list
+                        .push(Instruction::RemoveVolatileStatus(
+                            RemoveVolatileStatusInstruction {
+                                side_ref: *attacking_side_ref,
+                                volatile_status,
+                            },
+                        ));
+                    let duration = attacking_side.volatile_status_durations.partiallytrapped;
+                    if volatile_status == PokemonVolatileStatus::PARTIALLYTRAPPED && duration != 0 {
+                        attacking_side.volatile_status_durations.partiallytrapped = 0;
+                        instructions.instruction_list.push(
+                            Instruction::ChangeVolatileStatusDuration(
+                                ChangeVolatileStatusDurationInstruction {
+                                    side_ref: *attacking_side_ref,
+                                    volatile_status,
+                                    amount: -1 * duration,
+                                },
+                            ),
+                        );
+                    }
+                }
+            }
             if attacking_side.side_conditions.stealth_rock > 0 {
                 instructions
                     .instruction_list
