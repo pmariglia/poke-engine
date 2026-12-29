@@ -5972,6 +5972,25 @@ fn lift_substitute_if_ignored(
             .remove_with_check(&PokemonVolatileStatus::SUBSTITUTE)
 }
 
+fn is_halved_at_full_hp(
+    state: &State,
+    choice: &Choice,
+    attacking_side_ref: &SideReference,
+) -> bool {
+    let (attacking_side, defending_side) = state.get_both_sides_immutable(attacking_side_ref);
+    let defender = defending_side.get_active_immutable();
+    defender.hp == defender.maxhp
+        && matches!(
+            defender.ability,
+            Abilities::MULTISCALE | Abilities::SHADOWSHIELD
+        )
+        && !ignores_target_ability(
+            attacking_side.get_active_immutable(),
+            choice,
+            &defender.ability,
+        )
+}
+
 fn run_move(
     state: &mut State,
     attacking_side: SideReference,
@@ -5986,7 +6005,14 @@ fn run_move(
 ) {
     let mut attacker_is_alive = true;
     let mut hit_sub = false;
+    let halved_at_full_hp = hit_count > 1 && is_halved_at_full_hp(state, choice, &attacking_side);
     for _hit in 0..hit_count {
+        let damage_amount =
+            if halved_at_full_hp && !is_halved_at_full_hp(state, choice, &attacking_side) {
+                damage_amount.saturating_mul(2)
+            } else {
+                damage_amount
+            };
         #[cfg(feature = "fuzz")]
         let damage_amount =
             fuzz_hooks::hit_damage(attacking_side, choice.move_id, _hit, damage_amount);

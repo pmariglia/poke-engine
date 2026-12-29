@@ -229,6 +229,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Charge is used up by an Electric move whose target has already fainted.**
 - **Custap Berry is eaten at the start of the turn, at exactly 1/4 HP too, even if the opponent switches or uses a move with another priority.** Unnerve prevents it. In gen 4 it is not eaten if the opponent switches.
 - **Electro Drift and Collision Course are 1.333x as strong when super effective**, not 1.3x. Hadron Engine and Orichalcum Pulse use the same exact multiplier.
+- **Multiscale and Shadow Shield only halve the hits of a multi-hit move that land at full HP.** The damage number of Triple Axel is not checked against them, because it is compared as the average of all hits.
 
 ## Existing tests that were changed
 
