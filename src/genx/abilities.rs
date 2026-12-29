@@ -705,6 +705,13 @@ pub fn ability_before_move(
     }
 }
 
+fn crossed_half_hp(pkmn: &Pokemon, damage_dealt: i16) -> bool {
+    damage_dealt > 0
+        && pkmn.hp > 0
+        && pkmn.hp * 2 <= pkmn.maxhp
+        && (pkmn.hp + damage_dealt) * 2 > pkmn.maxhp
+}
+
 pub fn ability_after_damage_hit(
     state: &mut State,
     choice: &mut Choice,
@@ -966,15 +973,28 @@ pub fn ability_after_damage_hit(
                 attacking_side.side_conditions.toxic_spikes += 1;
             }
         }
-        Abilities::BERSERK => {
-            if damage_dealt > 0
-                && defending_pkmn.hp < defending_pkmn.maxhp / 2
-                && defending_pkmn.hp + damage_dealt >= defending_pkmn.maxhp / 2
-            {
+        Abilities::BERSERK if crossed_half_hp(defending_pkmn, damage_dealt) => {
+            apply_boost_instruction(
+                defending_side,
+                &PokemonBoostableStat::SpecialAttack,
+                &1,
+                &side_ref.get_other_side(),
+                &side_ref.get_other_side(),
+                instructions,
+            );
+        }
+        Abilities::ANGERSHELL if crossed_half_hp(defending_pkmn, damage_dealt) => {
+            for (stat, amount) in [
+                (PokemonBoostableStat::Attack, 1),
+                (PokemonBoostableStat::SpecialAttack, 1),
+                (PokemonBoostableStat::Speed, 1),
+                (PokemonBoostableStat::Defense, -1),
+                (PokemonBoostableStat::SpecialDefense, -1),
+            ] {
                 apply_boost_instruction(
                     defending_side,
-                    &PokemonBoostableStat::SpecialAttack,
-                    &1,
+                    &stat,
+                    &amount,
                     &side_ref.get_other_side(),
                     &side_ref.get_other_side(),
                     instructions,
