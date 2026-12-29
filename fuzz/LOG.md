@@ -224,6 +224,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Psychic Fangs and Brick Break remove Reflect, Light Screen and Aurora Veil before they do damage.** They did half damage and left the screens up. Raging Bull now ignores the screens too, instead of doubling its power.
 - **Rapid Spin, Mortal Spin, Ice Spinner, Stone Axe and Ceaseless Edge have no effect on hazards or terrain if their user faints**, for example to Rocky Helmet. Gen 4 Rapid Spin still clears hazards.
 - **Ice Face blocks moves that become physical**, such as Tera Blast from a Terastallized Pokemon with a higher Attack than Sp. Atk.
+- **Status moves from a Pokemon with Infiltrator, and status moves that are sounds, go through Substitute** (gen 6+), for example Toxic and Leech Seed.
 
 ## Existing tests that were changed
 

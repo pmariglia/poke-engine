@@ -5917,6 +5917,24 @@ fn chance_to_snap_out_of_confusion(
     }
 }
 
+fn lift_substitute_if_ignored(
+    state: &mut State,
+    choice: &Choice,
+    attacking_side_ref: &SideReference,
+) -> bool {
+    !cfg!(any(feature = "gen4", feature = "gen5"))
+        && (choice.flags.sound
+            || state
+                .get_side_immutable(attacking_side_ref)
+                .get_active_immutable()
+                .ability
+                == Abilities::INFILTRATOR)
+        && state
+            .get_side(&attacking_side_ref.get_other_side())
+            .volatile_statuses
+            .remove_with_check(&PokemonVolatileStatus::SUBSTITUTE)
+}
+
 fn run_move(
     state: &mut State,
     attacking_side: SideReference,
@@ -5970,6 +5988,8 @@ fn run_move(
         if !choice.blocked {
             choice_hazard_clear(state, &choice, &attacking_side, &mut instructions);
         }
+        let lifted_substitute = (choice.volatile_status.is_some() || choice.status.is_some())
+            && lift_substitute_if_ignored(state, choice, &attacking_side);
         if let Some(volatile_status) = choice
             .volatile_status
             .as_ref()
@@ -6002,6 +6022,12 @@ fn run_move(
                 hit_sub,
             );
         }
+        if lifted_substitute {
+            state
+                .get_side(&attacking_side.get_other_side())
+                .volatile_statuses
+                .insert(PokemonVolatileStatus::SUBSTITUTE);
+        }
         if let Some(heal) = &choice.heal {
             get_instructions_from_heal(state, heal, &attacking_side, &mut instructions);
         }
@@ -6012,23 +6038,12 @@ fn run_move(
       // without some performance hits.
 
     if let Some(boost) = &choice.boost {
-        let target_side_ref = attacking_side.get_other_side();
-        let goes_through_substitute = boost.target == MoveTarget::Opponent
-            && !cfg!(any(feature = "gen4", feature = "gen5"))
-            && (choice.flags.sound
-                || state
-                    .get_side_immutable(&attacking_side)
-                    .get_active_immutable()
-                    .ability
-                    == Abilities::INFILTRATOR)
-            && state
-                .get_side(&target_side_ref)
-                .volatile_statuses
-                .remove_with_check(&PokemonVolatileStatus::SUBSTITUTE);
+        let lifted_substitute = boost.target == MoveTarget::Opponent
+            && lift_substitute_if_ignored(state, choice, &attacking_side);
         get_instructions_from_boosts(state, boost, &attacking_side, &mut instructions);
-        if goes_through_substitute {
+        if lifted_substitute {
             state
-                .get_side(&target_side_ref)
+                .get_side(&attacking_side.get_other_side())
                 .volatile_statuses
                 .insert(PokemonVolatileStatus::SUBSTITUTE);
         }
