@@ -2,6 +2,7 @@
 use super::damage_calc::move_type_effectiveness;
 use super::generate_instructions::{
     add_remove_status_instructions, apply_boost_from_opponent, apply_boost_instruction,
+    apply_boost_through_substitute,
 };
 use super::items::Items;
 use super::state::{PokemonVolatileStatus, Terrain, Weather};
@@ -920,6 +921,42 @@ pub fn ability_after_damage_hit(
                 });
                 defending_pkmn.types = (choice.move_type, PokemonType::TYPELESS);
                 instructions.instruction_list.push(change_type_instruction);
+            }
+        }
+        Abilities::GOOEY | Abilities::TANGLINGHAIR => {
+            if damage_dealt > 0 && choice.flags.contact {
+                apply_boost_through_substitute(
+                    state,
+                    &PokemonBoostableStat::Speed,
+                    &-1,
+                    side_ref,
+                    instructions,
+                );
+            }
+        }
+        Abilities::WEAKARMOR => {
+            if damage_dealt > 0
+                && defending_pkmn.hp != 0
+                && choice.category == MoveCategory::Physical
+            {
+                #[cfg(any(feature = "gen4", feature = "gen5", feature = "gen6"))]
+                let speed_boost = 1;
+                #[cfg(not(any(feature = "gen4", feature = "gen5", feature = "gen6")))]
+                let speed_boost = 2;
+                let defending_side_ref = side_ref.get_other_side();
+                for (stat, amount) in [
+                    (PokemonBoostableStat::Defense, -1),
+                    (PokemonBoostableStat::Speed, speed_boost),
+                ] {
+                    apply_boost_instruction(
+                        defending_side,
+                        &stat,
+                        &amount,
+                        &defending_side_ref,
+                        &defending_side_ref,
+                        instructions,
+                    );
+                }
             }
         }
         Abilities::STAMINA => {
@@ -2735,45 +2772,6 @@ pub fn ability_modify_attack_against(
                 });
             }
         }
-        #[cfg(any(
-            feature = "champions",
-            feature = "gen9",
-            feature = "gen8",
-            feature = "gen7"
-        ))]
-        Abilities::WEAKARMOR => {
-            if attacker_choice.category == MoveCategory::Physical {
-                attacker_choice.add_or_create_secondaries(Secondary {
-                    chance: 100.0,
-                    target: MoveTarget::Opponent,
-                    effect: Effect::Boost(StatBoosts {
-                        attack: 0,
-                        defense: -1,
-                        special_attack: 0,
-                        special_defense: 0,
-                        speed: 2,
-                        accuracy: 0,
-                    }),
-                });
-            }
-        }
-        #[cfg(any(feature = "gen6", feature = "gen5", feature = "gen4"))]
-        Abilities::WEAKARMOR => {
-            if attacker_choice.category == MoveCategory::Physical {
-                attacker_choice.add_or_create_secondaries(Secondary {
-                    chance: 100.0,
-                    target: MoveTarget::Opponent,
-                    effect: Effect::Boost(StatBoosts {
-                        attack: 0,
-                        defense: -1,
-                        special_attack: 0,
-                        special_defense: 0,
-                        speed: 1,
-                        accuracy: 0,
-                    }),
-                });
-            }
-        }
         Abilities::QUEENLYMAJESTY => {
             if attacker_choice.priority > 0 {
                 attacker_choice.remove_all_effects();
@@ -2848,22 +2846,6 @@ pub fn ability_modify_attack_against(
                 target: MoveTarget::User,
                 effect: Effect::Status(PokemonStatus::BURN),
             });
-        }
-        Abilities::GOOEY => {
-            if attacker_choice.flags.contact {
-                attacker_choice.add_or_create_secondaries(Secondary {
-                    chance: 100.0,
-                    target: MoveTarget::User,
-                    effect: Effect::Boost(StatBoosts {
-                        attack: 0,
-                        defense: 0,
-                        special_attack: 0,
-                        special_defense: 0,
-                        speed: -1,
-                        accuracy: 0,
-                    }),
-                })
-            }
         }
         Abilities::MOTORDRIVE => {
             if attacker_choice.move_type == PokemonType::ELECTRIC {
@@ -3017,22 +2999,6 @@ pub fn ability_modify_attack_against(
         Abilities::FURCOAT => {
             if attacker_choice.category == MoveCategory::Physical {
                 attacker_choice.base_power *= 0.5;
-            }
-        }
-        Abilities::TANGLINGHAIR => {
-            if attacker_choice.flags.contact {
-                attacker_choice.add_or_create_secondaries(Secondary {
-                    chance: 100.0,
-                    target: MoveTarget::User,
-                    effect: Effect::Boost(StatBoosts {
-                        attack: 0,
-                        defense: 0,
-                        special_attack: 0,
-                        special_defense: 0,
-                        speed: -1,
-                        accuracy: 0,
-                    }),
-                })
             }
         }
         Abilities::MAGICBOUNCE => {
