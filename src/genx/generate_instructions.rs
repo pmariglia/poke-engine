@@ -3402,11 +3402,25 @@ impl EndOfTurnOutput<'_> {
     fn finish(&self, state: &mut State, instructions: &mut StateInstructions) {
         after_move_finish_applied(state, instructions);
         if !(self.skip_end_of_turn || state.side_one.force_switch || state.side_two.force_switch) {
+            let mut switched_in = self.switched_in;
+            for side_ref in [SideReference::SideOne, SideReference::SideTwo] {
+                if matches!(
+                    state
+                        .get_side_immutable(&side_ref)
+                        .get_active_immutable()
+                        .ability,
+                    Abilities::SLOWSTART | Abilities::SPEEDBOOST
+                ) {
+                    switched_in[side_ref as usize] |= instructions.instruction_list.iter().any(
+                        |i| matches!(i, Instruction::Switch(switch) if switch.side_ref == side_ref),
+                    );
+                }
+            }
             add_end_of_turn_instructions(
                 state,
                 instructions,
                 &self.first_move_side_ref,
-                self.switched_in,
+                switched_in,
             );
             activate_unburden(state, SideReference::SideOne, instructions);
             activate_unburden(state, SideReference::SideTwo, instructions);

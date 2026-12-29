@@ -113,6 +113,7 @@ engine's approximated hit counts.
 - **Disguise no longer breaks on moves Mimikyu is immune to or that hit its Substitute**, and the other effects of a move that breaks it, such as U-turn's switch or Knock Off's item removal, still happen.
 - **Move data, found by comparing both move tables:** Armor Cannon lowers the user's defenses, Fickle Beam no longer boosts Sp. Atk, Blizzard is a wind move that never misses in snow, Salt Cure is a secondary effect, and Spirit Shackle traps.
 - **Encore fails if the target's last move was Encore, Struggle, Transform or a similar move, or has no PP left.**
+- **Slow Start's counter and Speed Boost do not advance on the turn a Pokemon is dragged in.**
 
 ## Existing tests that were changed
 
