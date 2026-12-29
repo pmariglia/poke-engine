@@ -198,6 +198,7 @@ engine's approximated hit counts.
 - **Bad Dreams damages a Pokemon with Comatose.**
 - **Magic Bounce reflects Defog**, so the original user loses evasion and its screens.
 - **A powder move reflected by Magic Bounce does not affect a Grass type or a Pokemon with Overcoat.**
+- **Truant ends when its Pokemon would have moved, not while the opponent is still choosing a replacement** after Parting Shot or U-turn.
 
 ## Existing tests that were changed
 

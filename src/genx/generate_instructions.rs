@@ -3138,6 +3138,17 @@ fn generate_instructions_from_move_with_applied_prefix(
         for instruction in incoming_instructions.instruction_list[applied_len..].iter() {
             state.apply_one_instruction(instruction);
         }
+        if !choice.first_move
+            && state
+                .get_side(&attacking_side.get_other_side())
+                .force_switch
+        {
+            state
+                .get_side(&attacking_side)
+                .switch_out_move_second_saved_move = choice.move_id;
+            final_instructions.push_and_unwind(state, incoming_instructions);
+            return;
+        }
         if matches!(
             state
                 .get_side_immutable(&attacking_side)
