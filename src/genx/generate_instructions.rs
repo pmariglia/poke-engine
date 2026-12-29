@@ -2996,15 +2996,35 @@ fn generate_instructions_from_move_with_applied_prefix(
     }
 
     if entry_conditions.truant {
-        incoming_instructions
-            .instruction_list
-            .push(Instruction::RemoveVolatileStatus(
-                RemoveVolatileStatusInstruction {
-                    side_ref: attacking_side,
-                    volatile_status: PokemonVolatileStatus::TRUANT,
-                },
-            ));
-        final_instructions.push_partial_and_unwind(state, incoming_instructions, applied_len);
+        for instruction in incoming_instructions.instruction_list[applied_len..].iter() {
+            state.apply_one_instruction(instruction);
+        }
+        if matches!(
+            state
+                .get_side_immutable(&attacking_side)
+                .get_active_immutable()
+                .status,
+            PokemonStatus::SLEEP | PokemonStatus::FREEZE
+        ) {
+            generate_instructions_from_existing_status_conditions(
+                state,
+                &attacking_side,
+                choice,
+                &mut incoming_instructions,
+                final_instructions,
+            );
+            if incoming_instructions.percentage == 0.0 {
+                state.reverse_instructions(&incoming_instructions.instruction_list);
+                return;
+            }
+        }
+        let instruction = Instruction::RemoveVolatileStatus(RemoveVolatileStatusInstruction {
+            side_ref: attacking_side,
+            volatile_status: PokemonVolatileStatus::TRUANT,
+        });
+        state.apply_one_instruction(&instruction);
+        incoming_instructions.instruction_list.push(instruction);
+        final_instructions.push_and_unwind(state, incoming_instructions);
         return;
     }
 

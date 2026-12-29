@@ -30076,3 +30076,32 @@ fn test_flinched_pokemon_can_still_thaw() {
     ];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[cfg(not(feature = "gen4"))]
+#[test]
+fn test_truant_does_not_end_while_asleep() {
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::TRUANT;
+    state
+        .side_one
+        .volatile_statuses
+        .insert(PokemonVolatileStatus::TRUANT);
+    state.side_one.get_active().status = PokemonStatus::SLEEP;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::TACKLE,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![Instruction::SetSleepTurns(SetSleepTurnsInstruction {
+            side_ref: SideReference::SideOne,
+            pokemon_index: PokemonIndex::P0,
+            new_turns: 1,
+            previous_turns: 0,
+        })],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
