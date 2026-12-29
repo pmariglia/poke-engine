@@ -265,7 +265,12 @@ fn generate_instructions_from_switch(
         switching_side_ref,
         incoming_instructions,
     );
-    generate_instructions_from_switch_in_effects(state, switching_side_ref, incoming_instructions);
+    generate_instructions_from_switch_in_effects(
+        state,
+        switching_side_ref,
+        false,
+        incoming_instructions,
+    );
 }
 
 fn faster_side(state: &State) -> Option<SideReference> {
@@ -299,7 +304,12 @@ fn generate_instructions_from_double_switch(
         let faster = faster_side(state);
         let first = faster.unwrap_or(tied_first_side);
         for side_ref in [first, first.get_other_side()] {
-            generate_instructions_from_switch_in_effects(state, side_ref, incoming_instructions);
+            generate_instructions_from_switch_in_effects(
+                state,
+                side_ref,
+                false,
+                incoming_instructions,
+            );
         }
         (first, faster.is_none())
     } else {
@@ -525,6 +535,7 @@ fn replace_active_pokemon(
 fn generate_instructions_from_switch_in_effects(
     state: &mut State,
     switching_side_ref: SideReference,
+    hazards_ignore_ability: bool,
     incoming_instructions: &mut StateInstructions,
 ) {
     let side = state.get_side(&switching_side_ref);
@@ -571,6 +582,11 @@ fn generate_instructions_from_switch_in_effects(
                 ));
             side.side_conditions.healing_wish = 0;
         }
+    }
+
+    let ability = side.get_active_immutable().ability;
+    if hazards_ignore_ability {
+        side.get_active().ability = Abilities::NONE;
     }
 
     let active = side.get_active_immutable();
@@ -693,6 +709,10 @@ fn generate_instructions_from_switch_in_effects(
                     .push(spikes_dmg_instruction);
             }
         }
+    }
+
+    if hazards_ignore_ability {
+        state.get_side(&switching_side_ref).get_active().ability = ability;
     }
 
     if state
@@ -1938,6 +1958,7 @@ fn check_move_hit_or_miss(
 
 fn get_instructions_from_drag(
     state: &mut State,
+    choice: &Choice,
     attacking_side_reference: &SideReference,
     mut incoming_instructions: StateInstructions,
     keep_len: usize,
@@ -1972,10 +1993,20 @@ fn get_instructions_from_drag(
         for instruction in cloned_instructions.instruction_list[keep_len..].iter() {
             state.apply_one_instruction(instruction);
         }
-        generate_instructions_from_switch(
+        let dragged_side_ref = attacking_side_reference.get_other_side();
+        replace_active_pokemon(state, pkmn_id, dragged_side_ref, &mut cloned_instructions);
+        let (attacking_side, dragged_side) =
+            state.get_both_sides_immutable(attacking_side_reference);
+        let hazards_ignore_ability = !cfg!(feature = "gen4")
+            && ignores_target_ability(
+                attacking_side.get_active_immutable(),
+                choice,
+                &dragged_side.get_active_immutable().ability,
+            );
+        generate_instructions_from_switch_in_effects(
             state,
-            pkmn_id,
-            attacking_side_reference.get_other_side(),
+            dragged_side_ref,
+            hazards_ignore_ability,
             &mut cloned_instructions,
         );
         cloned_instructions.update_percentage(1.0 / num_alive_reserve as f32);
@@ -6371,6 +6402,7 @@ fn run_move(
         let Some(secondaries) = &choice.secondaries else {
             get_instructions_from_drag(
                 state,
+                &choice,
                 &attacking_side,
                 instructions,
                 keep_len,
@@ -6396,6 +6428,7 @@ fn run_move(
             }
             get_instructions_from_drag(
                 state,
+                &choice,
                 &attacking_side,
                 branch,
                 keep_len,
