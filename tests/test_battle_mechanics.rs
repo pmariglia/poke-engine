@@ -26000,3 +26000,43 @@ fn test_sitrusberry_is_eaten_before_the_opponent_pivots_out() {
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[cfg(not(feature = "gen5"))]
+#[test]
+fn test_naturalcure_resets_rest_turns() {
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::NATURALCURE;
+    state.side_one.get_active().base_ability = Abilities::NATURALCURE;
+    state.side_one.get_active().status = PokemonStatus::SLEEP;
+    state.side_one.get_active().rest_turns = 2;
+
+    let vec_of_instructions = generate_instructions_with_state_assertion(
+        &mut state,
+        &MoveChoice::Switch(PokemonIndex::P1),
+        &MoveChoice::None,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::ChangeStatus(ChangeStatusInstruction {
+                side_ref: SideReference::SideOne,
+                pokemon_index: PokemonIndex::P0,
+                old_status: PokemonStatus::SLEEP,
+                new_status: PokemonStatus::NONE,
+            }),
+            Instruction::SetRestTurns(SetSleepTurnsInstruction {
+                side_ref: SideReference::SideOne,
+                pokemon_index: PokemonIndex::P0,
+                new_turns: 0,
+                previous_turns: 2,
+            }),
+            Instruction::Switch(SwitchInstruction {
+                side_ref: SideReference::SideOne,
+                previous_index: PokemonIndex::P0,
+                next_index: PokemonIndex::P1,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
