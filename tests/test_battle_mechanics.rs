@@ -15436,6 +15436,37 @@ fn test_beadsofruin_does_not_boost_psyshock() {
 }
 
 #[test]
+fn test_fainted_cloudnine_does_not_suppress_sand() {
+    let mut state = State::default();
+    state.weather.weather_type = Weather::SAND;
+    state.weather.turns_remaining = 3;
+    state.side_two.get_active().ability = Abilities::CLOUDNINE;
+    state.side_two.get_active().hp = 1;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::TACKLE,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideTwo,
+                damage_amount: 1,
+            }),
+            Instruction::DecrementWeatherTurnsRemaining,
+            Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideOne,
+                damage_amount: 6,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[test]
 fn test_iceface_eiscue_taking_physical_hit() {
     let mut state = State::default();
     state.side_one.get_active().id = PokemonName::EISCUE;

@@ -240,6 +240,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Explosion, Self-Destruct and Misty Explosion make their user faint even if the target has already fainted** (gen 5+).
 - **Protosynthesis and Quark Drive end as soon as another weather or terrain replaces theirs**, for example by Drizzle or Ice Spinner. They only ended when the turns ran out.
 - **Psyshock, Psystrike and Secret Sword use the Defense modifiers of the target** (Protosynthesis, Quark Drive, Marvel Scale, Grass Pelt, Sword of Ruin) and not the Special Defense ones (Beads of Ruin).
+- **Cloud Nine and Air Lock stop suppressing the weather once their Pokemon has fainted.**
 
 ## Existing tests that were changed
 

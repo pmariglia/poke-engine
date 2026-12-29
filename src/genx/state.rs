@@ -1573,13 +1573,7 @@ impl State {
         if self.weather.turns_remaining == 0 {
             return Weather::NONE;
         }
-        let s1_active = self.side_one.get_active_immutable();
-        let s2_active = self.side_two.get_active_immutable();
-        if s1_active.ability == Abilities::AIRLOCK
-            || s1_active.ability == Abilities::CLOUDNINE
-            || s2_active.ability == Abilities::AIRLOCK
-            || s2_active.ability == Abilities::CLOUDNINE
-        {
+        if self.weather_is_suppressed() {
             Weather::NONE
         } else {
             self.weather.weather_type
@@ -1587,13 +1581,14 @@ impl State {
     }
 
     pub fn weather_is_active(&self, weather: &Weather) -> bool {
-        let s1_active = self.side_one.get_active_immutable();
-        let s2_active = self.side_two.get_active_immutable();
-        &self.weather.weather_type == weather
-            && s1_active.ability != Abilities::AIRLOCK
-            && s1_active.ability != Abilities::CLOUDNINE
-            && s2_active.ability != Abilities::AIRLOCK
-            && s2_active.ability != Abilities::CLOUDNINE
+        &self.weather.weather_type == weather && !self.weather_is_suppressed()
+    }
+
+    fn weather_is_suppressed(&self) -> bool {
+        [&self.side_one, &self.side_two].iter().any(|side| {
+            let active = side.get_active_immutable();
+            matches!(active.ability, Abilities::AIRLOCK | Abilities::CLOUDNINE) && active.hp > 0
+        })
     }
 
     fn _state_contains_any_move(&self, moves: &[Choices]) -> bool {
