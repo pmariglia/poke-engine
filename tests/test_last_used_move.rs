@@ -238,7 +238,8 @@ fn test_encore_slow() {
         false,
     );
 
-    let expected_instructions = vec![StateInstructions {
+    #[allow(unused_mut)]
+    let mut expected_instructions = vec![StateInstructions {
         percentage: 100.0,
         instruction_list: vec![
             Instruction::SetLastUsedMove(SetLastUsedMoveInstruction {
@@ -261,6 +262,19 @@ fn test_encore_slow() {
             }),
         ],
     }];
+    #[cfg(not(feature = "gen4"))]
+    expected_instructions[0].instruction_list.extend([
+        Instruction::ChangeVolatileStatusDuration(ChangeVolatileStatusDurationInstruction {
+            side_ref: SideReference::SideTwo,
+            volatile_status: PokemonVolatileStatus::ENCORE,
+            amount: -1,
+        }),
+        Instruction::ChangeVolatileStatusDuration(ChangeVolatileStatusDurationInstruction {
+            side_ref: SideReference::SideTwo,
+            volatile_status: PokemonVolatileStatus::ENCORE,
+            amount: 1,
+        }),
+    ]);
     assert_eq!(expected_instructions, vec_of_instructions);
 
     // now, apply those instructions and look for the options for next turn
@@ -306,7 +320,8 @@ fn test_encore_slow_into_substitute() {
         false,
     );
 
-    let expected_instructions = vec![StateInstructions {
+    #[allow(unused_mut)]
+    let mut expected_instructions = vec![StateInstructions {
         percentage: 100.0,
         instruction_list: vec![
             Instruction::SetLastUsedMove(SetLastUsedMoveInstruction {
@@ -337,6 +352,19 @@ fn test_encore_slow_into_substitute() {
             }),
         ],
     }];
+    #[cfg(not(feature = "gen4"))]
+    expected_instructions[0].instruction_list.extend([
+        Instruction::ChangeVolatileStatusDuration(ChangeVolatileStatusDurationInstruction {
+            side_ref: SideReference::SideTwo,
+            volatile_status: PokemonVolatileStatus::ENCORE,
+            amount: -1,
+        }),
+        Instruction::ChangeVolatileStatusDuration(ChangeVolatileStatusDurationInstruction {
+            side_ref: SideReference::SideTwo,
+            volatile_status: PokemonVolatileStatus::ENCORE,
+            amount: 1,
+        }),
+    ]);
     assert_eq!(expected_instructions, vec_of_instructions);
 
     // now, apply those instructions and look for the options for next turn
@@ -537,16 +565,16 @@ fn test_fast_encore_into_using_a_different_move_from_lum() {
                 side_ref: SideReference::SideTwo,
                 volatile_status: PokemonVolatileStatus::ENCORE,
             }),
-            Instruction::ChangeVolatileStatusDuration(ChangeVolatileStatusDurationInstruction {
-                side_ref: SideReference::SideTwo,
-                volatile_status: PokemonVolatileStatus::ENCORE,
-                amount: 1,
-            }),
             // no setting last used move for s2 because it didn't change
             Instruction::Boost(BoostInstruction {
                 side_ref: SideReference::SideTwo,
                 stat: PokemonBoostableStat::Attack,
                 amount: 2,
+            }),
+            Instruction::ChangeVolatileStatusDuration(ChangeVolatileStatusDurationInstruction {
+                side_ref: SideReference::SideTwo,
+                volatile_status: PokemonVolatileStatus::ENCORE,
+                amount: 1,
             }),
         ],
     }];
@@ -590,6 +618,12 @@ fn test_encore_expires_at_2_turns() {
     let expected_instructions = vec![StateInstructions {
         percentage: 100.0,
         instruction_list: vec![
+            // no setting last used move for s2 because it didn't change
+            Instruction::Boost(BoostInstruction {
+                side_ref: SideReference::SideTwo,
+                stat: PokemonBoostableStat::Attack,
+                amount: 2,
+            }),
             Instruction::RemoveVolatileStatus(RemoveVolatileStatusInstruction {
                 side_ref: SideReference::SideTwo,
                 volatile_status: PokemonVolatileStatus::ENCORE,
@@ -598,12 +632,6 @@ fn test_encore_expires_at_2_turns() {
                 side_ref: SideReference::SideTwo,
                 volatile_status: PokemonVolatileStatus::ENCORE,
                 amount: -2,
-            }),
-            // no setting last used move for s2 because it didn't change
-            Instruction::Boost(BoostInstruction {
-                side_ref: SideReference::SideTwo,
-                stat: PokemonBoostableStat::Attack,
-                amount: 2,
             }),
         ],
     }];
@@ -647,16 +675,16 @@ fn test_encore_counter_increment() {
     let expected_instructions = vec![StateInstructions {
         percentage: 100.0,
         instruction_list: vec![
-            Instruction::ChangeVolatileStatusDuration(ChangeVolatileStatusDurationInstruction {
-                side_ref: SideReference::SideTwo,
-                volatile_status: PokemonVolatileStatus::ENCORE,
-                amount: 1,
-            }),
             // no setting last used move for s2 because it didn't change
             Instruction::Boost(BoostInstruction {
                 side_ref: SideReference::SideTwo,
                 stat: PokemonBoostableStat::Attack,
                 amount: 2,
+            }),
+            Instruction::ChangeVolatileStatusDuration(ChangeVolatileStatusDurationInstruction {
+                side_ref: SideReference::SideTwo,
+                volatile_status: PokemonVolatileStatus::ENCORE,
+                amount: 1,
             }),
         ],
     }];

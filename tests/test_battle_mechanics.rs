@@ -12401,12 +12401,22 @@ fn test_slow_taunt_gets_applied_and_duration_does_not_increment() {
 
     let expected_instructions = vec![StateInstructions {
         percentage: 100.0,
-        instruction_list: vec![Instruction::ApplyVolatileStatus(
-            ApplyVolatileStatusInstruction {
+        instruction_list: vec![
+            Instruction::ApplyVolatileStatus(ApplyVolatileStatusInstruction {
                 side_ref: SideReference::SideTwo,
                 volatile_status: PokemonVolatileStatus::TAUNT,
-            },
-        )],
+            }),
+            Instruction::ChangeVolatileStatusDuration(ChangeVolatileStatusDurationInstruction {
+                side_ref: SideReference::SideTwo,
+                volatile_status: PokemonVolatileStatus::TAUNT,
+                amount: -1,
+            }),
+            Instruction::ChangeVolatileStatusDuration(ChangeVolatileStatusDurationInstruction {
+                side_ref: SideReference::SideTwo,
+                volatile_status: PokemonVolatileStatus::TAUNT,
+                amount: 1,
+            }),
+        ],
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
@@ -24554,7 +24564,8 @@ fn test_justified_not_activated_by_status_move() {
         Choices::TACKLE,
     );
 
-    let expected_instructions = vec![StateInstructions {
+    #[allow(unused_mut)]
+    let mut expected_instructions = vec![StateInstructions {
         percentage: 100.0,
         instruction_list: vec![
             Instruction::Damage(DamageInstruction {
@@ -24567,6 +24578,19 @@ fn test_justified_not_activated_by_status_move() {
             }),
         ],
     }];
+    #[cfg(not(feature = "gen4"))]
+    expected_instructions[0].instruction_list.extend([
+        Instruction::ChangeVolatileStatusDuration(ChangeVolatileStatusDurationInstruction {
+            side_ref: SideReference::SideTwo,
+            volatile_status: PokemonVolatileStatus::TAUNT,
+            amount: -1,
+        }),
+        Instruction::ChangeVolatileStatusDuration(ChangeVolatileStatusDurationInstruction {
+            side_ref: SideReference::SideTwo,
+            volatile_status: PokemonVolatileStatus::TAUNT,
+            amount: 1,
+        }),
+    ]);
     assert_eq!(expected_instructions, vec_of_instructions);
 }
 
@@ -27463,6 +27487,81 @@ fn test_encore_does_not_count_down_while_the_opponent_pivots() {
             Instruction::SetSideTwoMoveSecondSwitchOutMove(SetSecondMoveSwitchOutMoveInstruction {
                 new_choice: Choices::SPLASH,
                 previous_choice: Choices::NONE,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[cfg(not(feature = "gen4"))]
+#[test]
+fn test_taunt_used_after_the_target_moved_lasts_one_more_turn() {
+    let mut state = State::default();
+    state.side_two.get_active().speed = 200;
+    state
+        .side_one
+        .volatile_statuses
+        .insert(PokemonVolatileStatus::TAUNT);
+    state.side_one.volatile_status_durations.taunt = 1;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::TACKLE,
+        Choices::TAUNT,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideTwo,
+                damage_amount: 48,
+            }),
+            Instruction::ChangeVolatileStatusDuration(ChangeVolatileStatusDurationInstruction {
+                side_ref: SideReference::SideOne,
+                volatile_status: PokemonVolatileStatus::TAUNT,
+                amount: 1,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[cfg(not(any(feature = "gen4", feature = "champions")))]
+#[test]
+fn test_choice_lock_remains_when_taunt_ends() {
+    let mut state = State::default();
+    state
+        .side_one
+        .volatile_statuses
+        .insert(PokemonVolatileStatus::TAUNT);
+    state.side_one.volatile_status_durations.taunt = 2;
+    state.side_one.get_active().item = Items::CHOICEBAND;
+    state.side_one.get_active().moves.m1.disabled = true;
+    state.side_one.get_active().moves.m2.disabled = true;
+    state.side_one.get_active().moves.m3.disabled = true;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::TACKLE,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideTwo,
+                damage_amount: 72,
+            }),
+            Instruction::RemoveVolatileStatus(RemoveVolatileStatusInstruction {
+                side_ref: SideReference::SideOne,
+                volatile_status: PokemonVolatileStatus::TAUNT,
+            }),
+            Instruction::ChangeVolatileStatusDuration(ChangeVolatileStatusDurationInstruction {
+                side_ref: SideReference::SideOne,
+                volatile_status: PokemonVolatileStatus::TAUNT,
+                amount: -2,
             }),
         ],
     }];

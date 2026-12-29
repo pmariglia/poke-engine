@@ -2721,31 +2721,8 @@ fn generate_instructions_from_move_with_applied_prefix(
             _ => panic!("Encore should not be active when last used move is not a move"),
         }
 
-        // this value is incremented when an encored move has been used
-        // the value being 2 means we are currently using the 3rd move so we can remove it
-        #[cfg(not(feature = "gen4"))]
-        if side.volatile_status_durations.encore == 2 {
-            incoming_instructions
-                .instruction_list
-                .push(Instruction::RemoveVolatileStatus(
-                    RemoveVolatileStatusInstruction {
-                        side_ref: attacking_side,
-                        volatile_status: PokemonVolatileStatus::ENCORE,
-                    },
-                ));
-            incoming_instructions
-                .instruction_list
-                .push(Instruction::ChangeVolatileStatusDuration(
-                    ChangeVolatileStatusDurationInstruction {
-                        side_ref: attacking_side,
-                        volatile_status: PokemonVolatileStatus::ENCORE,
-                        amount: -2,
-                    },
-                ));
-            side.volatile_status_durations.encore = 0;
-            side.volatile_statuses
-                .remove(&PokemonVolatileStatus::ENCORE);
-        } else {
+        #[cfg(feature = "gen4")]
+        {
             incoming_instructions
                 .instruction_list
                 .push(Instruction::ChangeVolatileStatusDuration(
@@ -2756,61 +2733,6 @@ fn generate_instructions_from_move_with_applied_prefix(
                     },
                 ));
             side.volatile_status_durations.encore += 1;
-        }
-    }
-
-    #[cfg(not(feature = "gen4"))]
-    if side
-        .volatile_statuses
-        .contains(&PokemonVolatileStatus::TAUNT)
-    {
-        match side.volatile_status_durations.taunt {
-            0 | 1 => {
-                incoming_instructions.instruction_list.push(
-                    Instruction::ChangeVolatileStatusDuration(
-                        ChangeVolatileStatusDurationInstruction {
-                            side_ref: attacking_side,
-                            volatile_status: PokemonVolatileStatus::TAUNT,
-                            amount: 1,
-                        },
-                    ),
-                );
-                side.volatile_status_durations.taunt += 1;
-            }
-
-            // Technically taunt is removed at the end of the turn but because we are already
-            // dealing with taunt here we can save a check at the end of the turn
-            // This shouldn't change anything because taunt only affects which move is selected
-            // and by this point a move has been chosen
-            2 => {
-                side.volatile_statuses.remove(&PokemonVolatileStatus::TAUNT);
-                incoming_instructions
-                    .instruction_list
-                    .push(Instruction::RemoveVolatileStatus(
-                        RemoveVolatileStatusInstruction {
-                            side_ref: attacking_side,
-                            volatile_status: PokemonVolatileStatus::TAUNT,
-                        },
-                    ));
-                incoming_instructions.instruction_list.push(
-                    Instruction::ChangeVolatileStatusDuration(
-                        ChangeVolatileStatusDurationInstruction {
-                            side_ref: attacking_side,
-                            volatile_status: PokemonVolatileStatus::TAUNT,
-                            amount: -2,
-                        },
-                    ),
-                );
-                side.volatile_status_durations.taunt = 0;
-                state.re_enable_disabled_moves(
-                    &attacking_side,
-                    &mut incoming_instructions.instruction_list,
-                );
-            }
-            _ => panic!(
-                "Taunt duration cannot be {} when taunt volatile is active",
-                side.volatile_status_durations.taunt
-            ),
         }
     }
 
@@ -4187,6 +4109,45 @@ fn add_end_of_turn_instructions(
             continue;
         }
 
+        #[cfg(not(feature = "gen4"))]
+        {
+            if side
+                .volatile_statuses
+                .contains(&PokemonVolatileStatus::TAUNT)
+            {
+                let has_expired = tick_taunt_or_encore(
+                    side,
+                    side_ref,
+                    PokemonVolatileStatus::TAUNT,
+                    &mut incoming_instructions,
+                );
+                if has_expired
+                    && !is_choice_item(side.get_active_immutable().item)
+                    && !side
+                        .volatile_statuses
+                        .contains(&PokemonVolatileStatus::LOCKEDMOVE)
+                {
+                    state.re_enable_disabled_moves(
+                        side_ref,
+                        &mut incoming_instructions.instruction_list,
+                    );
+                }
+            }
+            let side = state.get_side(side_ref);
+            if side
+                .volatile_statuses
+                .contains(&PokemonVolatileStatus::ENCORE)
+            {
+                tick_taunt_or_encore(
+                    side,
+                    side_ref,
+                    PokemonVolatileStatus::ENCORE,
+                    &mut incoming_instructions,
+                );
+            }
+        }
+
+        let side = state.get_side(side_ref);
         let heal_blocked = side
             .volatile_statuses
             .contains(&PokemonVolatileStatus::HEALBLOCK);
@@ -4715,28 +4676,86 @@ fn add_end_of_turn_instructions(
 }
 
 #[cfg(not(feature = "gen4"))]
-fn start_taunt_on_switched_in_target(
-    state: &mut State,
-    target_side_ref: &SideReference,
+fn tick_taunt_or_encore(
+    side: &mut Side,
+    side_ref: &SideReference,
+    volatile_status: PokemonVolatileStatus,
     instructions: &mut StateInstructions,
-) {
-    let side = state.get_side(target_side_ref);
-    if side
-        .volatile_statuses
-        .contains(&PokemonVolatileStatus::TAUNT)
-        && side.volatile_status_durations.taunt == 0
-    {
-        side.volatile_status_durations.taunt = 1;
+) -> bool {
+    let encored_move_has_no_pp = volatile_status == PokemonVolatileStatus::ENCORE
+        && match side.last_used_move {
+            LastUsedMove::Move(move_index) => {
+                side.get_active_immutable().moves[&move_index].pp <= 0
+            }
+            _ => false,
+        };
+    let duration = if volatile_status == PokemonVolatileStatus::TAUNT {
+        &mut side.volatile_status_durations.taunt
+    } else {
+        &mut side.volatile_status_durations.encore
+    };
+    let has_expired = *duration >= 2 || encored_move_has_no_pp;
+    let amount = if has_expired { -1 * *duration } else { 1 };
+    *duration += amount;
+
+    if has_expired {
+        side.volatile_statuses.remove(&volatile_status);
+        instructions
+            .instruction_list
+            .push(Instruction::RemoveVolatileStatus(
+                RemoveVolatileStatusInstruction {
+                    side_ref: *side_ref,
+                    volatile_status,
+                },
+            ));
+    }
+    if amount != 0 {
         instructions
             .instruction_list
             .push(Instruction::ChangeVolatileStatusDuration(
                 ChangeVolatileStatusDurationInstruction {
-                    side_ref: *target_side_ref,
-                    volatile_status: PokemonVolatileStatus::TAUNT,
-                    amount: 1,
+                    side_ref: *side_ref,
+                    volatile_status,
+                    amount,
                 },
             ));
     }
+    has_expired
+}
+
+#[cfg(not(feature = "gen4"))]
+fn extend_taunt_or_encore_if_target_has_moved(
+    state: &mut State,
+    choice: &Choice,
+    defender_choice: &Choice,
+    target_side_ref: &SideReference,
+    instructions: &mut StateInstructions,
+) {
+    if choice.first_move
+        || (choice.move_id == Choices::TAUNT && defender_choice.category == MoveCategory::Switch)
+    {
+        return;
+    }
+    let volatile_status = match instructions.instruction_list.last() {
+        Some(Instruction::ApplyVolatileStatus(i)) if i.side_ref == *target_side_ref => {
+            i.volatile_status
+        }
+        _ => return,
+    };
+    if !matches!(
+        volatile_status,
+        PokemonVolatileStatus::TAUNT | PokemonVolatileStatus::ENCORE
+    ) {
+        return;
+    }
+    let instruction =
+        Instruction::ChangeVolatileStatusDuration(ChangeVolatileStatusDurationInstruction {
+            side_ref: *target_side_ref,
+            volatile_status,
+            amount: -1,
+        });
+    state.apply_one_instruction(&instruction);
+    instructions.instruction_list.push(instruction);
 }
 
 fn lock_moves_from_choice_item_or_ability(
@@ -4896,9 +4915,11 @@ fn run_move(
             );
         }
         #[cfg(not(feature = "gen4"))]
-        if choice.move_id == Choices::TAUNT && defender_choice.category == MoveCategory::Switch {
-            start_taunt_on_switched_in_target(
+        if matches!(choice.move_id, Choices::TAUNT | Choices::ENCORE) {
+            extend_taunt_or_encore_if_target_has_moved(
                 state,
+                choice,
+                defender_choice,
                 &attacking_side.get_other_side(),
                 &mut instructions,
             );
