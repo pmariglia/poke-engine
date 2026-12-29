@@ -954,14 +954,16 @@ fn defender_ability_after_damage_hit(
                     },
                 ));
 
-                let damage_dealt = cmp::min(attacking_pkmn.maxhp / 4, attacking_pkmn.hp);
-                instructions
-                    .instruction_list
-                    .push(Instruction::Damage(DamageInstruction {
-                        side_ref: *side_ref,
-                        damage_amount: damage_dealt,
-                    }));
-                attacking_pkmn.hp -= damage_dealt;
+                if attacking_pkmn.ability != Abilities::MAGICGUARD {
+                    let damage_dealt = cmp::min(attacking_pkmn.maxhp / 4, attacking_pkmn.hp);
+                    instructions
+                        .instruction_list
+                        .push(Instruction::Damage(DamageInstruction {
+                            side_ref: *side_ref,
+                            damage_amount: damage_dealt,
+                        }));
+                    attacking_pkmn.hp -= damage_dealt;
+                }
 
                 if defending_pkmn.id == PokemonName::CRAMORANTGULPING {
                     defending_pkmn.id = PokemonName::CRAMORANT;
@@ -1226,7 +1228,10 @@ fn defender_ability_after_damage_hit(
             }
         }
         Abilities::ROUGHSKIN | Abilities::IRONBARBS => {
-            if damage_dealt > 0 && choice.flags.contact {
+            if damage_dealt > 0
+                && choice.flags.contact
+                && attacking_pkmn.ability != Abilities::MAGICGUARD
+            {
                 let damage_dealt = cmp::min(attacking_pkmn.maxhp / 8, attacking_pkmn.hp);
 
                 instructions
@@ -1240,7 +1245,10 @@ fn defender_ability_after_damage_hit(
         }
         Abilities::AFTERMATH => {
             if damage_dealt > 0
-                && attacking_pkmn.ability != Abilities::DAMP
+                && !matches!(
+                    attacking_pkmn.ability,
+                    Abilities::DAMP | Abilities::MAGICGUARD
+                )
                 && defending_side.get_active_immutable().hp == 0
                 && choice.flags.contact
             {
@@ -1255,7 +1263,10 @@ fn defender_ability_after_damage_hit(
             }
         }
         Abilities::INNARDSOUT => {
-            if damage_dealt > 0 && defending_side.get_active_immutable().hp == 0 {
+            if damage_dealt > 0
+                && defending_side.get_active_immutable().hp == 0
+                && attacking_pkmn.ability != Abilities::MAGICGUARD
+            {
                 let damage_dealt = cmp::min(damage_dealt, attacking_pkmn.hp);
                 instructions
                     .instruction_list
@@ -1738,7 +1749,10 @@ pub fn ability_end_of_turn(
         }
         Abilities::BADDREAMS => {
             let defender = defending_side.get_active();
-            if defender.status == PokemonStatus::SLEEP || defender.ability == Abilities::COMATOSE {
+            if (defender.status == PokemonStatus::SLEEP
+                && defender.ability != Abilities::MAGICGUARD)
+                || defender.ability == Abilities::COMATOSE
+            {
                 let damage_dealt = cmp::min(defender.maxhp / 8, defender.hp);
                 instructions
                     .instruction_list
@@ -2626,6 +2640,10 @@ pub fn ability_modify_attack_being_used(
         }
         Abilities::ROCKHEAD => {
             attacker_choice.recoil = None;
+        }
+        Abilities::MAGICGUARD => {
+            attacker_choice.recoil = None;
+            attacker_choice.crash = None;
         }
         Abilities::HUGEPOWER => {
             if attacker_choice.category == MoveCategory::Physical {

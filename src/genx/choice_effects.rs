@@ -441,8 +441,9 @@ pub fn modify_choice(
             });
         }
         Choices::STEELBEAM | Choices::CHLOROBLAST => {
-            let maxhp = attacking_side.get_active_immutable().maxhp;
-            attacker_choice.heal = Some(Heal {
+            let attacker = attacking_side.get_active_immutable();
+            let maxhp = attacker.maxhp;
+            attacker_choice.heal = (attacker.ability != Abilities::MAGICGUARD).then(|| Heal {
                 target: MoveTarget::User,
                 amount: -1.0 * ((maxhp + 1) / 2) as f32 / maxhp as f32,
             });
@@ -1261,7 +1262,11 @@ pub fn choice_before_move(
             attacker.hp = 0;
         }
         Choices::MINDBLOWN if defender.ability != Abilities::DAMP => {
-            let damage_amount = cmp::min((attacker.maxhp + 1) / 2, attacker.hp);
+            let damage_amount = if attacker.ability == Abilities::MAGICGUARD {
+                0
+            } else {
+                cmp::min((attacker.maxhp + 1) / 2, attacker.hp)
+            };
             instructions
                 .instruction_list
                 .push(Instruction::Damage(DamageInstruction {

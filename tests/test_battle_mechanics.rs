@@ -23077,6 +23077,140 @@ fn test_mirrorarmor_reflects_stat_drop_through_substitute() {
 }
 
 #[test]
+fn test_magicguard_blocks_bad_dreams() {
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::MAGICGUARD;
+    state.side_one.get_active().status = PokemonStatus::SLEEP;
+    state.side_two.get_active().ability = Abilities::BADDREAMS;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SPLASH,
+        Choices::SPLASH,
+    );
+
+    for instructions in vec_of_instructions {
+        state.apply_instructions(&instructions.instruction_list);
+        assert_eq!(100, state.side_one.get_active().hp);
+        state.reverse_instructions(&instructions.instruction_list);
+    }
+}
+
+#[test]
+fn test_magicguard_blocks_roughskin() {
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::MAGICGUARD;
+    state.side_two.get_active().ability = Abilities::ROUGHSKIN;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::TACKLE,
+        Choices::SPLASH,
+    );
+
+    for instructions in vec_of_instructions {
+        state.apply_instructions(&instructions.instruction_list);
+        assert_eq!(100, state.side_one.get_active().hp);
+        state.reverse_instructions(&instructions.instruction_list);
+    }
+}
+
+#[test]
+fn test_magicguard_blocks_aftermath() {
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::MAGICGUARD;
+    state.side_two.get_active().ability = Abilities::AFTERMATH;
+    state.side_two.get_active().hp = 1;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::TACKLE,
+        Choices::SPLASH,
+    );
+
+    for instructions in vec_of_instructions {
+        state.apply_instructions(&instructions.instruction_list);
+        assert_eq!(100, state.side_one.get_active().hp);
+        state.reverse_instructions(&instructions.instruction_list);
+    }
+}
+
+#[test]
+fn test_magicguard_blocks_recoil() {
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::MAGICGUARD;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::DOUBLEEDGE,
+        Choices::SPLASH,
+    );
+
+    for instructions in vec_of_instructions {
+        state.apply_instructions(&instructions.instruction_list);
+        assert_eq!(100, state.side_one.get_active().hp);
+        state.reverse_instructions(&instructions.instruction_list);
+    }
+}
+
+#[test]
+fn test_magicguard_blocks_crash_damage() {
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::MAGICGUARD;
+    state.side_two.get_active().types.0 = PokemonType::GHOST;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::HIGHJUMPKICK,
+        Choices::SPLASH,
+    );
+
+    for instructions in vec_of_instructions {
+        state.apply_instructions(&instructions.instruction_list);
+        assert_eq!(100, state.side_one.get_active().hp);
+        state.reverse_instructions(&instructions.instruction_list);
+    }
+}
+
+#[test]
+fn test_magicguard_blocks_blacksludge() {
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::MAGICGUARD;
+    state.side_one.get_active().item = Items::BLACKSLUDGE;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SPLASH,
+        Choices::SPLASH,
+    );
+
+    for instructions in vec_of_instructions {
+        state.apply_instructions(&instructions.instruction_list);
+        assert_eq!(100, state.side_one.get_active().hp);
+        state.reverse_instructions(&instructions.instruction_list);
+    }
+}
+
+#[cfg(any(feature = "gen8", feature = "gen9"))]
+#[test]
+fn test_magicguard_blocks_steelbeam_recoil() {
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::MAGICGUARD;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::STEELBEAM,
+        Choices::SPLASH,
+    );
+
+    for instructions in vec_of_instructions {
+        state.apply_instructions(&instructions.instruction_list);
+        assert_eq!(100, state.side_one.get_active().hp);
+        state.reverse_instructions(&instructions.instruction_list);
+    }
+}
+
+#[test]
 fn test_technician() {
     let mut state = State::default();
     state.side_one.get_active().ability = Abilities::TECHNICIAN;

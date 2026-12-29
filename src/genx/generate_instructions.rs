@@ -2787,6 +2787,11 @@ fn before_move(
             .volatile_statuses
             .contains(&PokemonVolatileStatus::SPIKYSHIELD)
             && choice.flags.contact
+            && state
+                .get_side_immutable(attacking_side)
+                .get_active_immutable()
+                .ability
+                != Abilities::MAGICGUARD
         {
             choice.heal = Some(Heal {
                 target: MoveTarget::User,

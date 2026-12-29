@@ -286,6 +286,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Sleep Talk checks the Pressure of the Pokemon that just switched in**, not of the one that left.
 - **Confusion can end when a sleeping Pokemon uses Sleep Talk.**
 - **Berries are eaten as soon as entry hazards damage or poison a Pokemon that switches in**, before an opponent with Unnerve switches in.
+- **Magic Guard blocks the damage of Bad Dreams, Rough Skin, Iron Barbs, Aftermath, Innards Out, Gulp Missile, Black Sludge and Spiky Shield, and the recoil and crash damage of moves**, including Steel Beam, Chloroblast and Mind Blown.
 
 ## Existing tests that were changed
 
