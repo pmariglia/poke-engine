@@ -6381,14 +6381,22 @@ fn handle_both_moves(
         skip_end_of_turn,
         switched_in,
     };
-    for mut state_instruction in first_move_instructions {
+    let mut remaining_instructions = first_move_instructions.into_iter().peekable();
+    while let Some(mut state_instruction) = remaining_instructions.next() {
         state.apply_instructions(&state_instruction.instruction_list);
         after_move_finish_applied(state, &mut state_instruction);
         let applied_len = state_instruction.instruction_list.len();
+        let mut cloned_choice;
+        let choice = if remaining_instructions.peek().is_some() {
+            cloned_choice = second_move_side_choice.clone(); // this clone is needed because the choice may be modified in this loop
+            &mut cloned_choice
+        } else {
+            &mut *second_move_side_choice
+        };
         generate_instructions_from_move_with_applied_prefix(
             state,
             &entry_conditions,
-            &mut second_move_side_choice.clone(), // this clone is needed because the choice may be modified in this loop
+            choice,
             first_move_side_choice,
             second_move_side_ref,
             state_instruction,
