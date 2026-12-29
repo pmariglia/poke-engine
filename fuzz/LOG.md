@@ -186,6 +186,7 @@ engine's approximated hit counts.
 - **The minimum of 60 power for Terastallized moves applies to moves that get priority from an ability**, such as Draining Kiss with Triage.
 - **Weakness Policy is not activated by fixed damage moves** such as Ruination and Night Shade.
 - **Roost does not affect the type of a Terastallized Pokemon.**
+- **Trick between two Pokemon with the same Choice item unlocks their moves.**
 
 ## Existing tests that were changed
 

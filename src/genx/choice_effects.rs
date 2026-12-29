@@ -1941,7 +1941,9 @@ pub fn choice_special_effect(
             let defender = defending_side.get_active();
             let attacker_item = attacker.item;
             let defender_item = defender.item;
-            if attacker_item == defender_item || !defender.item_can_be_removed() || defender_has_sub
+            if (attacker_item == defender_item && !is_choice_item(attacker_item))
+                || !defender.item_can_be_removed()
+                || defender_has_sub
             {
                 return;
             }
