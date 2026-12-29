@@ -1400,14 +1400,23 @@ pub fn apply_boost_from_opponent(
         && target_side.get_active_immutable().hp > 0
     {
         if get_boost_amount(target_side, stat, *boost) != 0 {
+            let source_side = state.get_side(&source_side_ref);
+            let had_substitute = source_side
+                .volatile_statuses
+                .remove_with_check(&PokemonVolatileStatus::SUBSTITUTE);
             apply_boost_instruction(
-                state.get_side(&source_side_ref),
+                source_side,
                 stat,
                 boost,
                 target_side_ref,
                 &source_side_ref,
                 instructions,
             );
+            if had_substitute {
+                source_side
+                    .volatile_statuses
+                    .insert(PokemonVolatileStatus::SUBSTITUTE);
+            }
         }
         return false;
     }

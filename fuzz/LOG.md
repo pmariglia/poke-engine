@@ -89,7 +89,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **A move forced by Encore keeps its position in the turn.** An encored Protect used by the slower Pokemon now fails.
 - **Supercell Slam and other crash moves hurt the user when an ability absorbs them.**
 - **Wind Rider raises Attack when Tailwind starts and when switching in while it is active.**
-- **Mirror Armor reflects stat drops caused by the opponent**, including Intimidate, Defog and Sticky Web.
+- **Mirror Armor reflects stat drops caused by the opponent**, including Intimidate, Defog and Sticky Web, even if the opponent has a Substitute.
 - **Alluring Voice confuses and Burning Jealousy burns a target that raised its own stats earlier in the turn.** Boosts from items or abilities in the same turn are not tracked.
 - **Cheek Pouch heals 1/3 of max HP after eating a Sitrus, Lum or single-status berry.**
 - **Shields Down changes Minior's forme on switching in and out**, not only at the end of the turn, and knows the base stats of every colour. The core forme always returns as `MINIOR`, so the fuzzer ignores the colour.
