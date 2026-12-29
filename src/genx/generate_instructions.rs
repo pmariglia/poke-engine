@@ -2877,6 +2877,23 @@ fn generate_instructions_from_move_with_applied_prefix(
     } else {
         calculate_damage(state, &attacking_side, &choice, DamageRolls::Max)
     };
+    #[cfg(any(feature = "gen9", feature = "champions"))]
+    if choice.move_type == PokemonType::ELECTRIC
+        && choice.move_id != Choices::CHARGE
+        && state
+            .get_side(&attacking_side)
+            .volatile_statuses
+            .remove_with_check(&PokemonVolatileStatus::CHARGE)
+    {
+        incoming_instructions
+            .instruction_list
+            .push(Instruction::RemoveVolatileStatus(
+                RemoveVolatileStatusInstruction {
+                    side_ref: attacking_side,
+                    volatile_status: PokemonVolatileStatus::CHARGE,
+                },
+            ));
+    }
     check_move_hit_or_miss(
         state,
         &choice,

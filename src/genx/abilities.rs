@@ -973,6 +973,28 @@ pub fn ability_after_damage_hit(
                 attacking_side.side_conditions.toxic_spikes += 1;
             }
         }
+        Abilities::ELECTROMORPHOSIS | Abilities::WINDPOWER
+            if damage_dealt > 0
+                && defending_pkmn.hp > 0
+                && (defending_pkmn.ability == Abilities::ELECTROMORPHOSIS || choice.flags.wind) =>
+        {
+            if !defending_side
+                .volatile_statuses
+                .contains(&PokemonVolatileStatus::CHARGE)
+            {
+                defending_side
+                    .volatile_statuses
+                    .insert(PokemonVolatileStatus::CHARGE);
+                instructions
+                    .instruction_list
+                    .push(Instruction::ApplyVolatileStatus(
+                        ApplyVolatileStatusInstruction {
+                            side_ref: side_ref.get_other_side(),
+                            volatile_status: PokemonVolatileStatus::CHARGE,
+                        },
+                    ));
+            }
+        }
         Abilities::BERSERK if crossed_half_hp(defending_pkmn, damage_dealt) => {
             apply_boost_instruction(
                 defending_side,

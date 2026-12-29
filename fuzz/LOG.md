@@ -82,6 +82,7 @@ engine's approximated hit counts.
 - **Sparkling Aria cures the target's burn** and no longer leaves a volatile status behind.
 - **Rocky Helmet, Gooey, Flame Body and other contact effects trigger against Dragon Tail and Circle Throw.**
 - **Relic Song switches Meloetta between its two formes.**
+- **Electromorphosis and Wind Power apply Charge**, and in gen 9 an Electric move uses Charge up.
 
 ## Existing tests that were changed
 
