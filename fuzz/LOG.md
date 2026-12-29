@@ -31,6 +31,7 @@ engine's approximated hit counts.
 - **HP rounding.** Recover-style moves, drain and recoil round to nearest (recoil and drain at least 1); Morning Sun, Moonlight, Synthesis and Shore Up use Showdown's 4096-based modifier; Steel Beam, Chloroblast and Mind Blown round up; Rocky Helmet is exactly 1/6; Strength Sap heals exactly the Attack stat. Gen 4 floors everything.
 - **End-of-turn order.** Weather, Future Sight, Wish, Grassy Terrain, Hydration/Shed Skin, Leftovers, Leech Seed, poison/burn, trapping, field counters, then other abilities and orbs. Previously Leftovers healed after poison damage and a fresh Flame Orb burn was cured or dealt damage at the wrong time. Also: toxic damage is a multiple of `floor(maxhp / 16)` and stops growing at 15; Solar Power works at full HP; Black Sludge deals 1/8; Dry Skin is hurt by sun; Ice Body heals in snow. Benchmark: +1.6%.
 - **Sturdy / Focus Sash** took 1 HP off every hit at full HP. They now only trigger on a lethal hit, the sash is consumed, Mold Breaker ignores Sturdy, and gen 4 Sturdy does not prevent KOs.
+- **Heal Block, Throat Chop and partial trapping have durations.** Psychic Noise lasts 2 turns, Heal Block 5, Throat Chop 2, trapping 5 (4 in gen 4; Showdown rolls 5 or 6, or 3 to 6 in gen 4). They were permanent. Heal Block now stops drain, Leech Seed, Wish, Leftovers, terrain, weather and berry healing; Throat Chop blocks sound moves; both remove moves from the legal options. Trapping ends when the trapper faints and Magic Guard blocks its damage. `VolatileStatusDurations` gained `healblock`, `throatchop` and `partiallytrapped` (serialized as three extra fields; the old six-field form still parses, and a trapping duration of 0 means unknown and never expires). The Python bindings have the same fields. Benchmark: +0.9%.
 
 ## Existing tests that were changed
 
@@ -41,6 +42,7 @@ engine's approximated hit counts.
 - `test_protect_in_psychicterrain`, `test_icespinner_does_not_remove_terrain_if_protected`: the terrain counter now ticks last.
 - `test_cannot_ohko_versus_sash`: the sash is consumed.
 - `test_cannot_ohko_versus_study`: skipped in gen 4, where Sturdy only blocks OHKO moves.
+- `test_healblock_*`: now expect the turn counter instructions.
 
 ## Reverted for slowdown
 

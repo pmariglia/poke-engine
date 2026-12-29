@@ -1182,6 +1182,7 @@ pub fn ability_on_weather(
     instructions: &mut StateInstructions,
 ) {
     let (attacking_side, defending_side) = state.get_both_sides(side_ref);
+    let healing_is_blocked = attacking_side.item_and_ability_healing_is_blocked();
     let active_pkmn = attacking_side.get_active();
     if defending_side.get_active_immutable().ability == Abilities::NEUTRALIZINGGAS {
         return;
@@ -1203,7 +1204,7 @@ pub fn ability_on_weather(
                 }
             }
         }
-        Abilities::ICEBODY => {
+        Abilities::ICEBODY if !healing_is_blocked => {
             if state.weather_is_active(&Weather::HAIL) || state.weather_is_active(&Weather::SNOW) {
                 let active_pkmn = state.get_side(side_ref).get_active();
                 let health_recovered =
@@ -1219,7 +1220,7 @@ pub fn ability_on_weather(
                 }
             }
         }
-        Abilities::RAINDISH => {
+        Abilities::RAINDISH if !healing_is_blocked => {
             if state.weather_is_active(&Weather::RAIN)
                 || state.weather_is_active(&Weather::HEAVYRAIN)
             {
@@ -1242,7 +1243,7 @@ pub fn ability_on_weather(
                 || state.weather_is_active(&Weather::HEAVYRAIN)
             {
                 let active_pkmn = state.get_side(side_ref).get_active();
-                if active_pkmn.hp < active_pkmn.maxhp {
+                if active_pkmn.hp < active_pkmn.maxhp && !healing_is_blocked {
                     let heal_amount =
                         cmp::min(active_pkmn.maxhp / 8, active_pkmn.maxhp - active_pkmn.hp);
                     let ins = Instruction::Heal(HealInstruction {

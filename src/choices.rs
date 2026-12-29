@@ -12823,10 +12823,11 @@ pub static MOVES: LazyLock<HashMap<Choices, Choice>> = LazyLock::new(|| {
                 sound: true,
                 ..Default::default()
             },
-            volatile_status: Some(VolatileStatus {
+            secondaries: Some(vec![Secondary {
+                chance: 100.0,
                 target: MoveTarget::Opponent,
-                volatile_status: PokemonVolatileStatus::HEALBLOCK,
-            }),
+                effect: Effect::VolatileStatus(PokemonVolatileStatus::HEALBLOCK),
+            }]),
             ..Default::default()
         },
     );
@@ -17484,10 +17485,11 @@ pub static MOVES: LazyLock<HashMap<Choices, Choice>> = LazyLock::new(|| {
                 protect: true,
                 ..Default::default()
             },
-            volatile_status: Some(VolatileStatus {
+            secondaries: Some(vec![Secondary {
+                chance: 100.0,
                 target: MoveTarget::Opponent,
-                volatile_status: PokemonVolatileStatus::THROATCHOP,
-            }),
+                effect: Effect::VolatileStatus(PokemonVolatileStatus::THROATCHOP),
+            }]),
             ..Default::default()
         },
     );

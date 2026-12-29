@@ -111,6 +111,9 @@ function convertSide(battle, side, order) {
 		volatiles.slowstart?.duration || 0,
 		elapsed('taunt'),
 		volatiles.yawn ? 2 - volatiles.yawn.duration : 0,
+		volatiles.healblock?.duration || 0,
+		volatiles.throatchop?.duration || 0,
+		volatiles.partiallytrapped?.duration || 0,
 	];
 
 	const residualsDone = battle.requestState === 'switch' && !battle.queue.list.some(a => a.choice === 'residual');

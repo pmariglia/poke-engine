@@ -18,6 +18,12 @@ class VolatileStatusDurations:
     :type taunt: int
     :param yawn: Yawn turns remaining
     :type yawn: int
+    :param healblock: Heal Block turns remaining
+    :type healblock: int
+    :param throatchop: Throat Chop turns remaining
+    :type throatchop: int
+    :param partiallytrapped: Partial trapping turns remaining
+    :type partiallytrapped: int
     """
 
     confusion: int
@@ -26,6 +32,9 @@ class VolatileStatusDurations:
     slowstart: int
     taunt: int
     yawn: int
+    healblock: int
+    throatchop: int
+    partiallytrapped: int
 
     def __init__(
         self,
@@ -35,6 +44,9 @@ class VolatileStatusDurations:
         slowstart: int = 0,
         taunt: int = 0,
         yawn: int = 0,
+        healblock: int = 0,
+        throatchop: int = 0,
+        partiallytrapped: int = 0,
     ) -> None: ...
 
 class SideConditions:

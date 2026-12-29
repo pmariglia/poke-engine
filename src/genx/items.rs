@@ -469,6 +469,7 @@ pub fn item_before_move(
     instructions: &mut StateInstructions,
 ) {
     let (attacking_side, defending_side) = state.get_both_sides(side_ref);
+    let healing_is_blocked = attacking_side.item_and_ability_healing_is_blocked();
     let active_pkmn = attacking_side.get_active();
     // taken before borrowing the defender mutably: the resist berries need roost's effect on its types
     let defending_types =
@@ -775,12 +776,13 @@ pub fn item_before_move(
             lum_berry(side_ref, attacking_side, instructions)
         }
         Items::SITRUSBERRY
-            if active_pkmn.ability == Abilities::GLUTTONY
+            if !healing_is_blocked
+                && active_pkmn.ability == Abilities::GLUTTONY
                 && active_pkmn.hp <= active_pkmn.maxhp / 2 =>
         {
             sitrus_berry(side_ref, attacking_side, instructions)
         }
-        Items::SITRUSBERRY if active_pkmn.hp <= active_pkmn.maxhp / 4 => {
+        Items::SITRUSBERRY if !healing_is_blocked && active_pkmn.hp <= active_pkmn.maxhp / 4 => {
             sitrus_berry(side_ref, attacking_side, instructions)
         }
         Items::ASPEARBERRY if active_pkmn.status == PokemonStatus::FREEZE => {
@@ -930,12 +932,13 @@ pub fn berry_end_of_turn(
     instructions: &mut StateInstructions,
 ) {
     let attacking_side = state.get_side(side_ref);
+    let healing_is_blocked = attacking_side.item_and_ability_healing_is_blocked();
     let active_pkmn = attacking_side.get_active();
     match active_pkmn.item {
         Items::LUMBERRY if active_pkmn.status != PokemonStatus::NONE => {
             lum_berry(side_ref, attacking_side, instructions)
         }
-        Items::SITRUSBERRY if active_pkmn.hp <= active_pkmn.maxhp / 2 => {
+        Items::SITRUSBERRY if !healing_is_blocked && active_pkmn.hp <= active_pkmn.maxhp / 2 => {
             sitrus_berry(side_ref, attacking_side, instructions)
         }
         Items::ASPEARBERRY if active_pkmn.status == PokemonStatus::FREEZE => {

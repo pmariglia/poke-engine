@@ -791,6 +791,9 @@ pub struct VolatileStatusDurations {
     pub slowstart: i8,
     pub taunt: i8,
     pub yawn: i8,
+    pub healblock: i8,
+    pub throatchop: i8,
+    pub partiallytrapped: i8,
 }
 
 impl Default for VolatileStatusDurations {
@@ -802,6 +805,9 @@ impl Default for VolatileStatusDurations {
             slowstart: 0,
             taunt: 0,
             yawn: 0,
+            healblock: 0,
+            throatchop: 0,
+            partiallytrapped: 0,
         }
     }
 }
@@ -815,6 +821,9 @@ impl VolatileStatusDurations {
             ("slowstart", self.slowstart),
             ("taunt", self.taunt),
             ("yawn", self.yawn),
+            ("healblock", self.healblock),
+            ("throatchop", self.throatchop),
+            ("partiallytrapped", self.partiallytrapped),
         ];
 
         let mut output = String::new();
@@ -831,12 +840,25 @@ impl VolatileStatusDurations {
 
     pub fn serialize(&self) -> String {
         format!(
-            "{};{};{};{};{};{}",
-            self.confusion, self.encore, self.lockedmove, self.slowstart, self.taunt, self.yawn
+            "{};{};{};{};{};{};{};{};{}",
+            self.confusion,
+            self.encore,
+            self.lockedmove,
+            self.slowstart,
+            self.taunt,
+            self.yawn,
+            self.healblock,
+            self.throatchop,
+            self.partiallytrapped
         )
     }
     pub fn deserialize(serialized: &str) -> VolatileStatusDurations {
         let split: Vec<&str> = serialized.split(";").collect();
+        let optional = |index: usize| {
+            split
+                .get(index)
+                .map_or(0, |value| value.parse::<i8>().unwrap())
+        };
         VolatileStatusDurations {
             confusion: split[0].parse::<i8>().unwrap(),
             encore: split[1].parse::<i8>().unwrap(),
@@ -844,6 +866,9 @@ impl VolatileStatusDurations {
             slowstart: split[3].parse::<i8>().unwrap(),
             taunt: split[4].parse::<i8>().unwrap(),
             yawn: split[5].parse::<i8>().unwrap(),
+            healblock: optional(6),
+            throatchop: optional(7),
+            partiallytrapped: optional(8),
         }
     }
 }
@@ -1631,6 +1656,15 @@ impl State {
             }
             PokemonVolatileStatus::YAWN => {
                 side.volatile_status_durations.yawn += amount;
+            }
+            PokemonVolatileStatus::HEALBLOCK => {
+                side.volatile_status_durations.healblock += amount;
+            }
+            PokemonVolatileStatus::THROATCHOP => {
+                side.volatile_status_durations.throatchop += amount;
+            }
+            PokemonVolatileStatus::PARTIALLYTRAPPED => {
+                side.volatile_status_durations.partiallytrapped += amount;
             }
             _ => panic!(
                 "Invalid volatile status for increment_volatile_status_duration: {:?}",

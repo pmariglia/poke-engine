@@ -21301,6 +21301,16 @@ fn test_healblock_prevents_drainpunch() {
                 side_ref: SideReference::SideOne,
                 volatile_status: PokemonVolatileStatus::HEALBLOCK,
             }),
+            Instruction::ChangeVolatileStatusDuration(ChangeVolatileStatusDurationInstruction {
+                side_ref: SideReference::SideOne,
+                volatile_status: PokemonVolatileStatus::HEALBLOCK,
+                amount: 2,
+            }),
+            Instruction::ChangeVolatileStatusDuration(ChangeVolatileStatusDurationInstruction {
+                side_ref: SideReference::SideOne,
+                volatile_status: PokemonVolatileStatus::HEALBLOCK,
+                amount: -1,
+            }),
         ],
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
@@ -21326,6 +21336,16 @@ fn test_healblock_prevents_synthesis() {
             Instruction::ApplyVolatileStatus(ApplyVolatileStatusInstruction {
                 side_ref: SideReference::SideOne,
                 volatile_status: PokemonVolatileStatus::HEALBLOCK,
+            }),
+            Instruction::ChangeVolatileStatusDuration(ChangeVolatileStatusDurationInstruction {
+                side_ref: SideReference::SideOne,
+                volatile_status: PokemonVolatileStatus::HEALBLOCK,
+                amount: 2,
+            }),
+            Instruction::ChangeVolatileStatusDuration(ChangeVolatileStatusDurationInstruction {
+                side_ref: SideReference::SideOne,
+                volatile_status: PokemonVolatileStatus::HEALBLOCK,
+                amount: -1,
             }),
         ],
     }];
@@ -21353,9 +21373,19 @@ fn test_healblock_does_not_prevent_tackle() {
                 side_ref: SideReference::SideOne,
                 volatile_status: PokemonVolatileStatus::HEALBLOCK,
             }),
+            Instruction::ChangeVolatileStatusDuration(ChangeVolatileStatusDurationInstruction {
+                side_ref: SideReference::SideOne,
+                volatile_status: PokemonVolatileStatus::HEALBLOCK,
+                amount: 2,
+            }),
             Instruction::Damage(DamageInstruction {
                 side_ref: SideReference::SideTwo,
                 damage_amount: 48,
+            }),
+            Instruction::ChangeVolatileStatusDuration(ChangeVolatileStatusDurationInstruction {
+                side_ref: SideReference::SideOne,
+                volatile_status: PokemonVolatileStatus::HEALBLOCK,
+                amount: -1,
             }),
         ],
     }];
@@ -23906,4 +23936,191 @@ fn test_moldbreaker_ignores_sturdy() {
         })],
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[test]
+fn test_healblock_expires_and_blocks_leftovers() {
+    let mut state = State::default();
+    state.side_one.get_active().hp = 50;
+    state.side_one.get_active().item = Items::LEFTOVERS;
+    state
+        .side_one
+        .volatile_statuses
+        .insert(PokemonVolatileStatus::HEALBLOCK);
+    state.side_one.volatile_status_durations.healblock = 1;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SPLASH,
+        Choices::SPLASH,
+    );
+
+    #[cfg(not(feature = "gen4"))]
+    let mut instruction_list = vec![];
+    #[cfg(feature = "gen4")]
+    let mut instruction_list = vec![Instruction::Heal(HealInstruction {
+        side_ref: SideReference::SideOne,
+        heal_amount: 6,
+    })];
+    instruction_list.extend(vec![
+        Instruction::RemoveVolatileStatus(RemoveVolatileStatusInstruction {
+            side_ref: SideReference::SideOne,
+            volatile_status: PokemonVolatileStatus::HEALBLOCK,
+        }),
+        Instruction::ChangeVolatileStatusDuration(ChangeVolatileStatusDurationInstruction {
+            side_ref: SideReference::SideOne,
+            volatile_status: PokemonVolatileStatus::HEALBLOCK,
+            amount: -1,
+        }),
+    ]);
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list,
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[test]
+fn test_leechseed_does_not_heal_a_healblocked_pokemon() {
+    let mut state = State::default();
+    state.side_one.get_active().hp = 50;
+    state
+        .side_one
+        .volatile_statuses
+        .insert(PokemonVolatileStatus::HEALBLOCK);
+    state.side_one.volatile_status_durations.healblock = 3;
+    state
+        .side_two
+        .volatile_statuses
+        .insert(PokemonVolatileStatus::LEECHSEED);
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SPLASH,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideTwo,
+                damage_amount: 12,
+            }),
+            Instruction::ChangeVolatileStatusDuration(ChangeVolatileStatusDurationInstruction {
+                side_ref: SideReference::SideOne,
+                volatile_status: PokemonVolatileStatus::HEALBLOCK,
+                amount: -1,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[test]
+fn test_throatchop_prevents_sound_moves_for_two_turns() {
+    let mut state = State::default();
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::HYPERVOICE,
+        Choices::THROATCHOP,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideOne,
+                damage_amount: 63,
+            }),
+            Instruction::ApplyVolatileStatus(ApplyVolatileStatusInstruction {
+                side_ref: SideReference::SideOne,
+                volatile_status: PokemonVolatileStatus::THROATCHOP,
+            }),
+            Instruction::ChangeVolatileStatusDuration(ChangeVolatileStatusDurationInstruction {
+                side_ref: SideReference::SideOne,
+                volatile_status: PokemonVolatileStatus::THROATCHOP,
+                amount: 2,
+            }),
+            Instruction::ChangeVolatileStatusDuration(ChangeVolatileStatusDurationInstruction {
+                side_ref: SideReference::SideOne,
+                volatile_status: PokemonVolatileStatus::THROATCHOP,
+                amount: -1,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[test]
+fn test_healblock_and_throatchop_remove_moves_from_options() {
+    let mut state = State::default();
+    let active = state.side_one.get_active();
+    active.replace_move(PokemonMoveIndex::M0, Choices::RECOVER);
+    active.replace_move(PokemonMoveIndex::M1, Choices::HYPERVOICE);
+    active.replace_move(PokemonMoveIndex::M2, Choices::TACKLE);
+    state
+        .side_one
+        .volatile_statuses
+        .insert(PokemonVolatileStatus::HEALBLOCK);
+    let (options, _) = state.get_all_options();
+    assert!(!options.contains(&MoveChoice::Move(PokemonMoveIndex::M0)));
+    assert!(options.contains(&MoveChoice::Move(PokemonMoveIndex::M1)));
+
+    state
+        .side_one
+        .volatile_statuses
+        .insert(PokemonVolatileStatus::THROATCHOP);
+    let (options, _) = state.get_all_options();
+    assert!(!options.contains(&MoveChoice::Move(PokemonMoveIndex::M1)));
+    assert!(options.contains(&MoveChoice::Move(PokemonMoveIndex::M2)));
+}
+
+#[test]
+fn test_partiallytrapped_expires_without_dealing_damage() {
+    let mut state = State::default();
+    state
+        .side_one
+        .volatile_statuses
+        .insert(PokemonVolatileStatus::PARTIALLYTRAPPED);
+    state.side_one.volatile_status_durations.partiallytrapped = 1;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SPLASH,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::RemoveVolatileStatus(RemoveVolatileStatusInstruction {
+                side_ref: SideReference::SideOne,
+                volatile_status: PokemonVolatileStatus::PARTIALLYTRAPPED,
+            }),
+            Instruction::ChangeVolatileStatusDuration(ChangeVolatileStatusDurationInstruction {
+                side_ref: SideReference::SideOne,
+                volatile_status: PokemonVolatileStatus::PARTIALLYTRAPPED,
+                amount: -1,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[test]
+fn test_volatile_status_durations_serialization() {
+    let mut state = State::default();
+    state.side_one.volatile_status_durations.healblock = 2;
+    state.side_one.volatile_status_durations.throatchop = 1;
+    state.side_one.volatile_status_durations.partiallytrapped = 4;
+
+    let serialized = state.serialize();
+    assert_eq!(serialized, State::deserialize(&serialized).serialize());
+
+    let without_new_fields = serialized.replacen("0;0;0;0;0;0;2;1;4", "0;0;0;0;0;0", 1);
+    assert_ne!(serialized, without_new_fields);
+    let deserialized = State::deserialize(&without_new_fields);
+    assert_eq!(0, deserialized.side_one.volatile_status_durations.healblock);
 }

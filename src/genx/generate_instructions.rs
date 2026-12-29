@@ -347,17 +347,15 @@ fn generate_instructions_from_switch(
         .volatile_statuses
         .contains(&PokemonVolatileStatus::PARTIALLYTRAPPED)
     {
-        incoming_instructions
-            .instruction_list
-            .push(Instruction::RemoveVolatileStatus(
-                RemoveVolatileStatusInstruction {
-                    side_ref: switching_side_ref.get_other_side(),
-                    volatile_status: PokemonVolatileStatus::PARTIALLYTRAPPED,
-                },
-            ));
-        opposite_side
-            .volatile_statuses
-            .remove(&PokemonVolatileStatus::PARTIALLYTRAPPED);
+        let turns_remaining = opposite_side.volatile_status_durations.partiallytrapped;
+        opposite_side.volatile_status_durations.partiallytrapped = 0;
+        remove_volatile_with_duration(
+            opposite_side,
+            switching_side_ref.get_other_side(),
+            PokemonVolatileStatus::PARTIALLYTRAPPED,
+            turns_remaining,
+            incoming_instructions,
+        );
     }
     if opposite_side
         .volatile_statuses
@@ -707,7 +705,90 @@ fn get_instructions_from_volatile_statuses(
         side.volatile_statuses
             .insert(volatile_status.volatile_status);
         incoming_instructions.instruction_list.push(ins);
+
+        let duration = match volatile_status.volatile_status {
+            PokemonVolatileStatus::HEALBLOCK
+                if attacker_choice.move_id == Choices::PSYCHICNOISE =>
+            {
+                PSYCHIC_NOISE_HEALBLOCK_TURNS
+            }
+            PokemonVolatileStatus::HEALBLOCK => HEALBLOCK_TURNS,
+            PokemonVolatileStatus::THROATCHOP => THROATCHOP_TURNS,
+            PokemonVolatileStatus::PARTIALLYTRAPPED => PARTIALLYTRAPPED_TURNS,
+            _ => 0,
+        };
+        if duration > 0 {
+            let ins = Instruction::ChangeVolatileStatusDuration(
+                ChangeVolatileStatusDurationInstruction {
+                    side_ref: target_side,
+                    volatile_status: volatile_status.volatile_status,
+                    amount: duration,
+                },
+            );
+            state.apply_one_instruction(&ins);
+            incoming_instructions.instruction_list.push(ins);
+        }
     }
+}
+
+fn remove_volatile_with_duration(
+    side: &mut Side,
+    side_ref: SideReference,
+    volatile_status: PokemonVolatileStatus,
+    turns_remaining: i8,
+    incoming_instructions: &mut StateInstructions,
+) {
+    side.volatile_statuses.remove(&volatile_status);
+    incoming_instructions
+        .instruction_list
+        .push(Instruction::RemoveVolatileStatus(
+            RemoveVolatileStatusInstruction {
+                side_ref,
+                volatile_status,
+            },
+        ));
+    if turns_remaining != 0 {
+        incoming_instructions
+            .instruction_list
+            .push(Instruction::ChangeVolatileStatusDuration(
+                ChangeVolatileStatusDurationInstruction {
+                    side_ref,
+                    volatile_status,
+                    amount: -1 * turns_remaining,
+                },
+            ));
+    }
+}
+
+fn tick_volatile_duration(
+    state: &mut State,
+    side_ref: &SideReference,
+    volatile_status: PokemonVolatileStatus,
+    turns_remaining: i8,
+    incoming_instructions: &mut StateInstructions,
+) -> bool {
+    let ticked =
+        Instruction::ChangeVolatileStatusDuration(ChangeVolatileStatusDurationInstruction {
+            side_ref: *side_ref,
+            volatile_status,
+            amount: -1,
+        });
+    if turns_remaining > 1 {
+        state.apply_one_instruction(&ticked);
+        incoming_instructions.instruction_list.push(ticked);
+        return true;
+    }
+    if turns_remaining == 1 {
+        state.apply_one_instruction(&ticked);
+    }
+    remove_volatile_with_duration(
+        state.get_side(side_ref),
+        *side_ref,
+        volatile_status,
+        turns_remaining,
+        incoming_instructions,
+    );
+    false
 }
 
 pub fn add_remove_status_instructions(
@@ -1198,7 +1279,11 @@ fn get_instructions_from_heal(
         MoveTarget::User => target_side_ref = *attacking_side_reference,
     }
 
-    let target_pkmn = state.get_side(&target_side_ref).get_active();
+    let target_side = state.get_side(&target_side_ref);
+    if heal.amount > 0.0 && target_side.healing_is_blocked() {
+        return;
+    }
+    let target_pkmn = target_side.get_active();
 
     let fraction_of_maxhp = heal.amount * target_pkmn.maxhp as f32;
     let mut health_recovered = if heal.amount > 0.0 && heal.target == MoveTarget::User {
@@ -1606,8 +1691,13 @@ fn generate_instructions_from_damage(
             }
         }
 
-        let attacking_pokemon = state.get_side(attacking_side_ref).get_active();
-        if let Some(drain_fraction) = choice.drain {
+        let attacking_side = state.get_side(attacking_side_ref);
+        let healing_is_blocked = attacking_side.healing_is_blocked();
+        let attacking_pokemon = attacking_side.get_active();
+        if let Some(drain_fraction) = choice
+            .drain
+            .filter(|fraction| *fraction < 0.0 || !healing_is_blocked)
+        {
             let drain_amount = if damage_dealt > 0 && drain_fraction > 0.0 {
                 cmp::max(round_hp(damage_dealt as f32 * drain_fraction), 1)
             } else {
@@ -1715,6 +1805,12 @@ fn cannot_use_move(state: &State, choice: &Choice, attacking_side_ref: &SideRefe
         && attacking_side
             .volatile_statuses
             .contains(&PokemonVolatileStatus::HEALBLOCK)
+    {
+        return true;
+    } else if choice.flags.sound
+        && attacking_side
+            .volatile_statuses
+            .contains(&PokemonVolatileStatus::THROATCHOP)
     {
         return true;
     }
@@ -3162,6 +3258,14 @@ fn on_terrain_end(
 }
 
 const MAX_TOXIC_STAGE: i8 = 15;
+const HEALBLOCK_TURNS: i8 = 5;
+const PSYCHIC_NOISE_HEALBLOCK_TURNS: i8 = 2;
+const THROATCHOP_TURNS: i8 = 2;
+
+#[cfg(feature = "gen4")]
+const PARTIALLYTRAPPED_TURNS: i8 = 4;
+#[cfg(not(feature = "gen4"))]
+const PARTIALLYTRAPPED_TURNS: i8 = 5;
 
 fn add_end_of_turn_instructions(
     state: &mut State,
@@ -3300,13 +3404,18 @@ fn add_end_of_turn_instructions(
     for side_ref in sides {
         let side = state.get_side(side_ref);
         let side_wish = side.wish;
+        let healing_is_blocked = side.healing_is_blocked();
         let active_pkmn = side.get_active();
 
         if side_wish.0 > 0 {
             let decrement_wish_instruction = Instruction::DecrementWish(DecrementWishInstruction {
                 side_ref: *side_ref,
             });
-            if side_wish.0 == 1 && 0 < active_pkmn.hp && active_pkmn.hp < active_pkmn.maxhp {
+            if side_wish.0 == 1
+                && !healing_is_blocked
+                && 0 < active_pkmn.hp
+                && active_pkmn.hp < active_pkmn.maxhp
+            {
                 #[cfg(not(feature = "gen4"))]
                 let heal_amount = cmp::min(active_pkmn.maxhp - active_pkmn.hp, side_wish.1);
 
@@ -3334,8 +3443,9 @@ fn add_end_of_turn_instructions(
     if state.terrain.terrain_type == Terrain::GRASSYTERRAIN && state.terrain.turns_remaining > 0 {
         for side_ref in sides {
             let side = state.get_side(side_ref);
+            let healing_is_blocked = side.item_and_ability_healing_is_blocked();
             let active_pkmn = side.get_active();
-            if active_pkmn.hp == 0 || !active_pkmn.is_grounded() {
+            if healing_is_blocked || active_pkmn.hp == 0 || !active_pkmn.is_grounded() {
                 continue;
             }
             let heal_amount = cmp::min(
@@ -3367,6 +3477,12 @@ fn add_end_of_turn_instructions(
         if state.get_side(side_ref).get_active().hp == 0 {
             continue;
         }
+        if state
+            .get_side(side_ref)
+            .item_and_ability_healing_is_blocked()
+        {
+            continue;
+        }
         item_on_residual_heal(state, side_ref, &mut incoming_instructions);
     }
 
@@ -3377,6 +3493,7 @@ fn add_end_of_turn_instructions(
             .volatile_statuses
             .contains(&PokemonVolatileStatus::LEECHSEED)
         {
+            let other_healing_is_blocked = other_side.healing_is_blocked();
             let active_pkmn = leechseed_side.get_active();
             let other_active_pkmn = other_side.get_active();
             if active_pkmn.hp == 0
@@ -3398,7 +3515,7 @@ fn add_end_of_turn_instructions(
                 health_sapped,
                 other_active_pkmn.maxhp - other_active_pkmn.hp,
             );
-            if health_recovered > 0 {
+            if health_recovered > 0 && !other_healing_is_blocked {
                 let heal_ins = Instruction::Heal(HealInstruction {
                     side_ref: side_ref.get_other_side(),
                     heal_amount: health_recovered,
@@ -3504,36 +3621,68 @@ fn add_end_of_turn_instructions(
         if active_pkmn.status == PokemonStatus::NONE || active_pkmn.hp == 0 {
             continue;
         }
+        if state
+            .get_side(side_ref)
+            .item_and_ability_healing_is_blocked()
+        {
+            continue;
+        }
         ability_poison_heal(state, side_ref, &mut incoming_instructions);
     }
 
     // partial trapping / salt cure
     for side_ref in sides {
-        let side = state.get_side(side_ref);
-        if side.get_active().hp == 0 {
+        if state.get_side(side_ref).get_active().hp == 0 {
             continue;
         }
 
-        if side
+        if state
+            .get_side(side_ref)
             .volatile_statuses
             .contains(&PokemonVolatileStatus::PARTIALLYTRAPPED)
         {
-            let active_pkmn = side.get_active();
-            let damage_amount = cmp::min(
-                (active_pkmn.maxhp as f32 * PARTIALLY_TRAPPED_DAMAGE_PCT) as i16,
-                active_pkmn.hp,
-            );
-            incoming_instructions
-                .instruction_list
-                .push(Instruction::Damage(DamageInstruction {
-                    side_ref: *side_ref,
-                    damage_amount,
-                }));
-            active_pkmn.hp -= damage_amount;
+            let trapper_hp = state.get_side(&side_ref.get_other_side()).get_active().hp;
+            let side = state.get_side(side_ref);
+            let turns_remaining = side.volatile_status_durations.partiallytrapped;
+            if trapper_hp == 0 {
+                side.volatile_status_durations.partiallytrapped = 0;
+                remove_volatile_with_duration(
+                    side,
+                    *side_ref,
+                    PokemonVolatileStatus::PARTIALLYTRAPPED,
+                    turns_remaining,
+                    incoming_instructions,
+                );
+            } else if turns_remaining == 0
+                || tick_volatile_duration(
+                    state,
+                    side_ref,
+                    PokemonVolatileStatus::PARTIALLYTRAPPED,
+                    turns_remaining,
+                    incoming_instructions,
+                )
+            {
+                let active_pkmn = state.get_side(side_ref).get_active();
+                let damage_amount = cmp::min(
+                    (active_pkmn.maxhp as f32 * PARTIALLY_TRAPPED_DAMAGE_PCT) as i16,
+                    active_pkmn.hp,
+                );
+                if active_pkmn.ability != Abilities::MAGICGUARD {
+                    incoming_instructions
+                        .instruction_list
+                        .push(Instruction::Damage(DamageInstruction {
+                            side_ref: *side_ref,
+                            damage_amount,
+                        }));
+                    active_pkmn.hp -= damage_amount;
+                }
+            }
         }
+        let side = state.get_side(side_ref);
         if side
             .volatile_statuses
             .contains(&PokemonVolatileStatus::SALTCURE)
+            && side.get_active_immutable().ability != Abilities::MAGICGUARD
         {
             let active_pkmn = side.get_active();
             let mut divisor = SALT_CURE_DAMAGE_DIVISOR;
@@ -3567,6 +3716,37 @@ fn add_end_of_turn_instructions(
         if side.get_active().hp == 0 {
             continue;
         }
+
+        let heal_blocked = side
+            .volatile_statuses
+            .contains(&PokemonVolatileStatus::HEALBLOCK);
+        let throat_chopped = side
+            .volatile_statuses
+            .contains(&PokemonVolatileStatus::THROATCHOP);
+        if heal_blocked {
+            let turns_remaining = side.volatile_status_durations.healblock;
+            tick_volatile_duration(
+                state,
+                side_ref,
+                PokemonVolatileStatus::HEALBLOCK,
+                turns_remaining,
+                incoming_instructions,
+            );
+        }
+        if throat_chopped {
+            let turns_remaining = state
+                .get_side(side_ref)
+                .volatile_status_durations
+                .throatchop;
+            tick_volatile_duration(
+                state,
+                side_ref,
+                PokemonVolatileStatus::THROATCHOP,
+                turns_remaining,
+                incoming_instructions,
+            );
+        }
+        let side = state.get_side(side_ref);
 
         if side
             .volatile_statuses

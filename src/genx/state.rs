@@ -494,12 +494,19 @@ impl Pokemon {
         last_used_move: &LastUsedMove,
         encored: bool,
         taunted: bool,
+        volatile_statuses: &VolatileStatusBitset,
         can_tera: bool,
         side_can_mega: bool,
     ) {
+        let heal_blocked = volatile_statuses.contains(&PokemonVolatileStatus::HEALBLOCK);
+        let throat_chopped = volatile_statuses.contains(&PokemonVolatileStatus::THROATCHOP);
         let mut iter = self.moves.into_iter();
         while let Some(p) = iter.next() {
             if !p.disabled && p.pp > 0 {
+                if (heal_blocked && p.choice.flags.heal) || (throat_chopped && p.choice.flags.sound)
+                {
+                    continue;
+                }
                 match last_used_move {
                     LastUsedMove::Move(last_used_move) => {
                         if encored && last_used_move != &iter.pokemon_move_index {
@@ -819,6 +826,21 @@ const ALL_POKEMON_INDICES: [PokemonIndex; 6] = [
 ];
 
 impl Side {
+    pub fn healing_is_blocked(&self) -> bool {
+        self.volatile_statuses
+            .contains(&PokemonVolatileStatus::HEALBLOCK)
+    }
+
+    #[cfg(feature = "gen4")]
+    pub fn item_and_ability_healing_is_blocked(&self) -> bool {
+        false
+    }
+
+    #[cfg(not(feature = "gen4"))]
+    pub fn item_and_ability_healing_is_blocked(&self) -> bool {
+        self.healing_is_blocked()
+    }
+
     // generates BSS team preview options
     // BSS is a 6v6 game at team preview, but only 3v3 in battle.
     // This should generate all 60 options for both sides using MoveChoice::TeamPreview.
@@ -1213,6 +1235,7 @@ impl State {
                 &self.side_one.last_used_move,
                 encored,
                 taunted,
+                &self.side_one.volatile_statuses,
                 self.side_one.can_use_tera(),
                 self.side_one.can_use_mega(),
             );
@@ -1241,6 +1264,7 @@ impl State {
                 &self.side_two.last_used_move,
                 encored,
                 taunted,
+                &self.side_two.volatile_statuses,
                 self.side_two.can_use_tera(),
                 self.side_two.can_use_mega(),
             );
@@ -1330,6 +1354,7 @@ impl State {
                 &self.side_one.last_used_move,
                 encored,
                 taunted,
+                &self.side_one.volatile_statuses,
                 self.side_one.can_use_tera(),
                 self.side_one.can_use_mega(),
             );
@@ -1360,6 +1385,7 @@ impl State {
                 &self.side_two.last_used_move,
                 encored,
                 taunted,
+                &self.side_two.volatile_statuses,
                 self.side_two.can_use_tera(),
                 self.side_two.can_use_mega(),
             );
@@ -1446,6 +1472,39 @@ impl State {
                         },
                     ));
                     side.volatile_status_durations.yawn = 0;
+                    false
+                }
+                PokemonVolatileStatus::HEALBLOCK => {
+                    instructions.push(Instruction::ChangeVolatileStatusDuration(
+                        ChangeVolatileStatusDurationInstruction {
+                            side_ref: *side_ref,
+                            volatile_status: *pkmn_volatile_status,
+                            amount: -1 * side.volatile_status_durations.healblock,
+                        },
+                    ));
+                    side.volatile_status_durations.healblock = 0;
+                    false
+                }
+                PokemonVolatileStatus::THROATCHOP => {
+                    instructions.push(Instruction::ChangeVolatileStatusDuration(
+                        ChangeVolatileStatusDurationInstruction {
+                            side_ref: *side_ref,
+                            volatile_status: *pkmn_volatile_status,
+                            amount: -1 * side.volatile_status_durations.throatchop,
+                        },
+                    ));
+                    side.volatile_status_durations.throatchop = 0;
+                    false
+                }
+                PokemonVolatileStatus::PARTIALLYTRAPPED => {
+                    instructions.push(Instruction::ChangeVolatileStatusDuration(
+                        ChangeVolatileStatusDurationInstruction {
+                            side_ref: *side_ref,
+                            volatile_status: *pkmn_volatile_status,
+                            amount: -1 * side.volatile_status_durations.partiallytrapped,
+                        },
+                    ));
+                    side.volatile_status_durations.partiallytrapped = 0;
                     false
                 }
                 PokemonVolatileStatus::TAUNT => {

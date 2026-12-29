@@ -183,6 +183,12 @@ fn view_side(view: &mut View, prefix: &str, side: &Side, pre: &Side, other: &Sid
         (PokemonVolatileStatus::TAUNT, "taunt", d.taunt),
         (PokemonVolatileStatus::YAWN, "yawn", d.yawn),
         (PokemonVolatileStatus::SLOWSTART, "slowstart", d.slowstart),
+        (PokemonVolatileStatus::HEALBLOCK, "healblock", d.healblock),
+        (
+            PokemonVolatileStatus::THROATCHOP,
+            "throatchop",
+            d.throatchop,
+        ),
     ] {
         if side.volatile_statuses.contains(&volatile) {
             put(&format!("{} turns", name), value.to_string());
