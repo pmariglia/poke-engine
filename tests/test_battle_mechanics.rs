@@ -24820,3 +24820,117 @@ fn test_replacing_two_fainted_pokemon_switches_before_abilities() {
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
 }
+
+#[cfg(not(any(feature = "gen4", feature = "gen5")))]
+#[test]
+fn test_knockoff_releases_choice_lock() {
+    let mut state = State::default();
+    let active = state.side_two.get_active();
+    active.item = Items::CHOICEBAND;
+    active.moves.m1.disabled = true;
+    active.moves.m2.disabled = true;
+    active.moves.m3.disabled = true;
+    state.side_two.get_active().hp = 400;
+    state.side_two.get_active().maxhp = 400;
+    state.side_two.get_active().speed = 1;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::KNOCKOFF,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::Damage(DamageInstruction {
+                side_ref: SideReference::SideTwo,
+                damage_amount: 76,
+            }),
+            Instruction::ChangeItem(ChangeItemInstruction {
+                side_ref: SideReference::SideTwo,
+                current_item: Items::CHOICEBAND,
+                new_item: Items::NONE,
+            }),
+            Instruction::EnableMove(EnableMoveInstruction {
+                side_ref: SideReference::SideTwo,
+                move_index: PokemonMoveIndex::M1,
+            }),
+            Instruction::EnableMove(EnableMoveInstruction {
+                side_ref: SideReference::SideTwo,
+                move_index: PokemonMoveIndex::M2,
+            }),
+            Instruction::EnableMove(EnableMoveInstruction {
+                side_ref: SideReference::SideTwo,
+                move_index: PokemonMoveIndex::M3,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[test]
+fn test_trick_releases_choice_lock_of_user() {
+    let mut state = State::default();
+    state.side_one.get_active().item = Items::CHOICESCARF;
+    state.side_two.get_active().item = Items::LEFTOVERS;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::TRICK,
+        Choices::SPLASH,
+    );
+
+    let expected_instructions = vec![StateInstructions {
+        percentage: 100.0,
+        instruction_list: vec![
+            Instruction::DisableMove(DisableMoveInstruction {
+                side_ref: SideReference::SideOne,
+                move_index: PokemonMoveIndex::M1,
+            }),
+            Instruction::DisableMove(DisableMoveInstruction {
+                side_ref: SideReference::SideOne,
+                move_index: PokemonMoveIndex::M2,
+            }),
+            Instruction::DisableMove(DisableMoveInstruction {
+                side_ref: SideReference::SideOne,
+                move_index: PokemonMoveIndex::M3,
+            }),
+            Instruction::ChangeItem(ChangeItemInstruction {
+                side_ref: SideReference::SideOne,
+                current_item: Items::CHOICESCARF,
+                new_item: Items::LEFTOVERS,
+            }),
+            Instruction::ChangeItem(ChangeItemInstruction {
+                side_ref: SideReference::SideTwo,
+                current_item: Items::LEFTOVERS,
+                new_item: Items::CHOICESCARF,
+            }),
+            Instruction::EnableMove(EnableMoveInstruction {
+                side_ref: SideReference::SideOne,
+                move_index: PokemonMoveIndex::M1,
+            }),
+            Instruction::EnableMove(EnableMoveInstruction {
+                side_ref: SideReference::SideOne,
+                move_index: PokemonMoveIndex::M2,
+            }),
+            Instruction::EnableMove(EnableMoveInstruction {
+                side_ref: SideReference::SideOne,
+                move_index: PokemonMoveIndex::M3,
+            }),
+            Instruction::DisableMove(DisableMoveInstruction {
+                side_ref: SideReference::SideTwo,
+                move_index: PokemonMoveIndex::M1,
+            }),
+            Instruction::DisableMove(DisableMoveInstruction {
+                side_ref: SideReference::SideTwo,
+                move_index: PokemonMoveIndex::M2,
+            }),
+            Instruction::DisableMove(DisableMoveInstruction {
+                side_ref: SideReference::SideTwo,
+                move_index: PokemonMoveIndex::M3,
+            }),
+        ],
+    }];
+    assert_eq!(expected_instructions, vec_of_instructions);
+}

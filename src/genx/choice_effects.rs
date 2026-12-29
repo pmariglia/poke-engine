@@ -1,7 +1,7 @@
 use super::abilities::{ignores_target_ability, Abilities};
 use super::damage_calc::move_type_effectiveness;
 use super::generate_instructions::{add_remove_status_instructions, apply_boost_instruction};
-use super::items::{get_choice_move_disable_instructions, Items};
+use super::items::{get_choice_move_disable_instructions, is_choice_item, Items};
 use super::state::{PokemonVolatileStatus, Terrain, Weather};
 use crate::choices::{
     Boost, Choice, Choices, Effect, Heal, MoveCategory, MoveTarget, Secondary, StatBoosts,
@@ -895,7 +895,14 @@ pub fn choice_after_damage_hit(
                     new_item: Items::NONE,
                 });
                 instructions.instruction_list.push(instruction);
+                let released_choice_lock = is_choice_item(defender_active.item);
                 defender_active.item = Items::NONE;
+                if released_choice_lock {
+                    state.re_enable_disabled_moves(
+                        &attacking_side_ref.get_other_side(),
+                        &mut instructions.instruction_list,
+                    );
+                }
             }
         }
         Choices::THIEF => {
@@ -1698,6 +1705,18 @@ pub fn choice_special_effect(
             instructions
                 .instruction_list
                 .push(change_defender_item_instruction);
+            if is_choice_item(attacker_item) {
+                state.re_enable_disabled_moves(
+                    attacking_side_ref,
+                    &mut instructions.instruction_list,
+                );
+            }
+            if is_choice_item(defender_item) {
+                state.re_enable_disabled_moves(
+                    &attacking_side_ref.get_other_side(),
+                    &mut instructions.instruction_list,
+                );
+            }
         }
         Choices::SUNNYDAY => {
             if state.weather.weather_type != Weather::SUN

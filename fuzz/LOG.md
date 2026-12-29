@@ -41,6 +41,7 @@ engine's approximated hit counts.
 - **Speed Boost does not activate, and Slow Start does not count down, on the turn the Pokemon switches in.** After an opponent's pivot this relies on `last_used_move` being tracked (`use_last_used_move`).
 - **PP is no longer spent when the Pokemon is asleep, frozen, fully paralyzed or hits itself in confusion**, and a move called by Sleep Talk does not lose PP.
 - **Double switches resolve in speed order** (reversed by Trick Room) instead of side one always going first. When both sides replace a fainted Pokemon, both enter before hazards and abilities run.
+- **Losing or swapping a Choice item (Knock Off, Trick, Switcheroo) re-enables the locked moves.** They used to stay disabled until switching.
 
 ## Existing tests that were changed
 

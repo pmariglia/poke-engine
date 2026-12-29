@@ -287,6 +287,13 @@ define_enum_with_from_str! {
     default = UNKNOWNITEM
 }
 
+pub fn is_choice_item(item: Items) -> bool {
+    matches!(
+        item,
+        Items::CHOICEBAND | Items::CHOICESPECS | Items::CHOICESCARF
+    )
+}
+
 pub fn get_choice_move_disable_instructions(
     pkmn: &Pokemon,
     side_ref: &SideReference,
