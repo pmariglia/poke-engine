@@ -1626,9 +1626,15 @@ pub fn apply_boost_from_opponent(
     instructions: &mut StateInstructions,
 ) -> bool {
     let source_side_ref = target_side_ref.get_other_side();
+    let is_suppressed = suppresses_abilities(
+        state
+            .get_side_immutable(&source_side_ref)
+            .get_active_immutable(),
+    );
     let target_side = state.get_side(target_side_ref);
     if boost < &0
         && !ignores_ability
+        && !is_suppressed
         && target_side.get_active_immutable().ability == Abilities::MIRRORARMOR
         && target_side.get_active_immutable().hp > 0
     {
@@ -1654,7 +1660,7 @@ pub fn apply_boost_from_opponent(
         return false;
     }
     let ability = target_side.get_active_immutable().ability;
-    let suppresses_ability = ignores_ability && mold_breaker_ignores(&ability);
+    let suppresses_ability = is_suppressed || (ignores_ability && mold_breaker_ignores(&ability));
     if suppresses_ability {
         target_side.get_active().ability = Abilities::NONE;
     }
@@ -1723,7 +1729,16 @@ fn get_instructions_from_boosts(
             );
             continue;
         }
+        let is_suppressed = suppresses_abilities(
+            state
+                .get_side_immutable(&target_side_ref.get_other_side())
+                .get_active_immutable(),
+        );
         let side = state.get_side(&target_side_ref);
+        let ability = side.get_active_immutable().ability;
+        if is_suppressed {
+            side.get_active().ability = Abilities::NONE;
+        }
         apply_boost_instruction(
             side,
             pkmn_boostable_stat,
@@ -1732,6 +1747,7 @@ fn get_instructions_from_boosts(
             &target_side_ref,
             incoming_instructions,
         );
+        side.get_active().ability = ability;
     }
 }
 
@@ -5425,7 +5441,7 @@ fn end_of_turn_status_damage(
             PokemonStatus::BURN if !has_magic_guard => {
                 let mut damage_factor = BURN_RESIDUAL_DAMAGE_PCT;
 
-                if active_pkmn.ability == Abilities::HEATPROOF {
+                if active_pkmn.ability == Abilities::HEATPROOF && !abilities_are_suppressed {
                     damage_factor /= 2.0;
                 }
                 let damage_amount = cmp::max(

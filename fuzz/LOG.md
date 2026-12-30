@@ -363,6 +363,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Focus Sash, Sturdy and Endure survive Counter, Mirror Coat, Metal Burst and Comeuppance.** Sturdy does not work against the holder of Neutralizing Gas.
 - **Rock Head and Magic Guard prevent recoil when the hit knocks out the holder of Neutralizing Gas.**
 - **Pickpocket and Magician steal items after the whole move**, so not between the hits of Triple Axel, and after Knock Off removed an item.
+- **Neutralizing Gas stops abilities that change or prevent stat changes**, such as Contrary, Clear Body and Defiant, **and Heatproof's halved burn damage**.
 
 ## Existing tests that were changed
 

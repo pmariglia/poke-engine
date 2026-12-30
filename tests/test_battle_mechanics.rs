@@ -25327,6 +25327,59 @@ fn test_pickpocket_steals_after_all_effects_of_the_move() {
     }
 }
 
+#[cfg(any(feature = "gen8", feature = "gen9"))]
+#[test]
+fn test_neutralizinggas_stops_abilities_that_change_boosts() {
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::CONTRARY;
+    state.side_two.get_active().ability = Abilities::NEUTRALIZINGGAS;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SWORDSDANCE,
+        Choices::GROWL,
+    );
+
+    assert_eq!(1, vec_of_instructions.len());
+    state.apply_instructions(&vec_of_instructions[0].instruction_list);
+    assert_eq!(1, state.side_one.attack_boost);
+
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::CLEARBODY;
+    state.side_two.get_active().ability = Abilities::NEUTRALIZINGGAS;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SPLASH,
+        Choices::GROWL,
+    );
+
+    assert_eq!(1, vec_of_instructions.len());
+    state.apply_instructions(&vec_of_instructions[0].instruction_list);
+    assert_eq!(-1, state.side_one.attack_boost);
+}
+
+#[cfg(any(feature = "gen8", feature = "gen9"))]
+#[test]
+fn test_neutralizinggas_stops_heatproof_from_halving_burn_damage() {
+    for (ability, expected_hp) in [(Abilities::NONE, 97), (Abilities::NEUTRALIZINGGAS, 94)] {
+        let mut state = State::default();
+        state.side_one.get_active().ability = Abilities::HEATPROOF;
+        state.side_one.get_active().status = PokemonStatus::BURN;
+        state.side_two.get_active().ability = ability;
+
+        let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+            &mut state,
+            Choices::SPLASH,
+            Choices::SPLASH,
+        );
+
+        assert_eq!(1, vec_of_instructions.len());
+        state.apply_instructions(&vec_of_instructions[0].instruction_list);
+        assert_eq!(expected_hp, state.side_one.get_active().hp);
+    }
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();
