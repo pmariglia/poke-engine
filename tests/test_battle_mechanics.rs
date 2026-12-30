@@ -25216,6 +25216,27 @@ fn test_neutralizinggas_stops_abilities_that_prevent_status() {
 }
 
 #[test]
+fn test_custap_berry_is_eaten_while_recharging() {
+    let mut state = State::default();
+    state.side_one.get_active().hp = 25;
+    state.side_one.get_active().item = Items::CUSTAPBERRY;
+    state
+        .side_one
+        .volatile_statuses
+        .insert(PokemonVolatileStatus::MUSTRECHARGE);
+
+    let vec_of_instructions = generate_instructions_with_state_assertion(
+        &mut state,
+        &MoveChoice::None,
+        &MoveChoice::Move(PokemonMoveIndex::M0),
+    );
+
+    assert_eq!(1, vec_of_instructions.len());
+    state.apply_instructions(&vec_of_instructions[0].instruction_list);
+    assert_eq!(Items::NONE, state.side_one.get_active().item);
+}
+
+#[test]
 fn test_technician() {
     let mut state = State::default();
     state.side_one.get_active().ability = Abilities::TECHNICIAN;

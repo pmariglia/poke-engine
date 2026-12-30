@@ -4648,7 +4648,10 @@ fn eat_custap_berry(
         || active.hp <= 0
         || active.hp > active.maxhp / 4
         || choice.category == MoveCategory::Switch
-        || choice.move_id == Choices::NONE
+        || (choice.move_id == Choices::NONE
+            && !side
+                .volatile_statuses
+                .contains(&PokemonVolatileStatus::MUSTRECHARGE))
         || moves_last_in_priority_bracket(active, choice)
         || opponent_side.force_switch
         || opponent.hp <= 0

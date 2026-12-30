@@ -358,6 +358,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Embody Aspect does not boost again when Neutralizing Gas ends.** The engine does not know if it already activated, so it checks whether the stat is raised.
 - **Endure survives Future Sight.**
 - **Neutralizing Gas stops abilities that prevent status conditions, flinching or Taunt**, such as Purifying Salt.
+- **Custap Berry is also eaten on the turn its holder recharges.**
 
 ## Existing tests that were changed
 
