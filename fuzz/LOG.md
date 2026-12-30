@@ -333,6 +333,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **A Sitrus Berry is eaten before Magician can steal it.**
 - **Endure, Baneful Bunker, Spiky Shield, Silk Trap and Burning Bulwark fail when the opponent switches**, like Protect.
 - **Smack Down and Thousand Arrows only ground a Flying type or a Pokemon with Levitate or Magnet Rise.**
+- **Air Balloon pops as soon as its holder is hit**, so Pickpocket can steal an item and Magician can not steal the balloon.
 
 ## Existing tests that were changed
 

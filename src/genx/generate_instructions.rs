@@ -2406,6 +2406,16 @@ fn generate_instructions_from_damage(
                 incoming_instructions
                     .instruction_list
                     .push(damage_instruction);
+                if !knocked_out && defending_pokemon.item == Items::AIRBALLOON {
+                    defending_pokemon.item = Items::NONE;
+                    incoming_instructions
+                        .instruction_list
+                        .push(Instruction::ChangeItem(ChangeItemInstruction {
+                            side_ref: attacking_side_ref.get_other_side(),
+                            current_item: Items::AIRBALLOON,
+                            new_item: Items::NONE,
+                        }));
+                }
 
                 if knocked_out
                     && defending_side

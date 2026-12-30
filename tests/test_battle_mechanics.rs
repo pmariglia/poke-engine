@@ -24547,6 +24547,26 @@ fn test_smackdown_only_affects_a_pokemon_that_is_not_grounded() {
     }
 }
 
+#[cfg(not(feature = "gen4"))]
+#[test]
+fn test_pickpocket_steals_after_airballoon_pops() {
+    let mut state = State::default();
+    state.side_one.get_active().item = Items::LEFTOVERS;
+    state.side_two.get_active().ability = Abilities::PICKPOCKET;
+    state.side_two.get_active().item = Items::AIRBALLOON;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::TACKLE,
+        Choices::SPLASH,
+    );
+
+    assert_eq!(1, vec_of_instructions.len());
+    state.apply_instructions(&vec_of_instructions[0].instruction_list);
+    assert_eq!(Items::NONE, state.side_one.get_active().item);
+    assert_eq!(Items::LEFTOVERS, state.side_two.get_active().item);
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();
