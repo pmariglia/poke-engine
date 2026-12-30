@@ -341,6 +341,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Soak makes its target a pure Water type.** It did nothing.
 - **Skill Swap swaps the abilities and activates them.** It did nothing.
 - **Defog from a Neutralizing Gas holder is not reflected by Magic Bounce or blocked by Good as Gold.**
+- **Resist berries are only eaten against calculated damage.** Spikes used up a Shuca Berry, and Ruination a Colbur Berry.
 
 ## Existing tests that were changed
 

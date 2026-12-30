@@ -296,6 +296,30 @@ pub fn is_choice_item(item: Items) -> bool {
     )
 }
 
+fn can_activate_resist_berry(choice: &Choice) -> bool {
+    choice.category != MoveCategory::Status
+        && !matches!(
+            choice.move_id,
+            Choices::COMEUPPANCE
+                | Choices::COUNTER
+                | Choices::DRAGONRAGE
+                | Choices::ENDEAVOR
+                | Choices::FINALGAMBIT
+                | Choices::FISSURE
+                | Choices::GUILLOTINE
+                | Choices::HORNDRILL
+                | Choices::METALBURST
+                | Choices::MIRRORCOAT
+                | Choices::NATURESMADNESS
+                | Choices::NIGHTSHADE
+                | Choices::RUINATION
+                | Choices::SEISMICTOSS
+                | Choices::SHEERCOLD
+                | Choices::SONICBOOM
+                | Choices::SUPERFANG
+        )
+}
+
 fn damage_reduction_berry(
     defending_pkmn: &mut Pokemon,
     defending_types: &(PokemonType, PokemonType),
@@ -616,6 +640,7 @@ pub fn item_before_move(
     let berries_are_blocked = prevents_eating_berries(defending_side.get_active_immutable());
     let defending_pkmn = defending_side.get_active();
     match defending_pkmn.item {
+        _ if !can_activate_resist_berry(choice) => {}
         Items::CHOPLEBERRY => damage_reduction_berry(
             defending_pkmn,
             &defending_types,

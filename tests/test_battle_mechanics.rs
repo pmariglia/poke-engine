@@ -24774,6 +24774,33 @@ fn test_neutralizinggas_defog_is_not_reflected() {
 }
 
 #[test]
+fn test_resist_berries_are_not_eaten_against_moves_without_calculated_damage() {
+    for (berry, types, choice) in [
+        (
+            Items::SHUCABERRY,
+            (PokemonType::STEEL, PokemonType::TYPELESS),
+            Choices::SPIKES,
+        ),
+        (
+            Items::CHOPLEBERRY,
+            (PokemonType::NORMAL, PokemonType::TYPELESS),
+            Choices::SEISMICTOSS,
+        ),
+    ] {
+        let mut state = State::default();
+        state.side_two.get_active().item = berry;
+        state.side_two.get_active().types = types;
+
+        let vec_of_instructions =
+            set_moves_on_pkmn_and_call_generate_instructions(&mut state, choice, Choices::SPLASH);
+
+        assert_eq!(1, vec_of_instructions.len());
+        state.apply_instructions(&vec_of_instructions[0].instruction_list);
+        assert_eq!(berry, state.side_two.get_active().item);
+    }
+}
+
+#[test]
 fn test_technician() {
     let mut state = State::default();
     state.side_one.get_active().ability = Abilities::TECHNICIAN;
