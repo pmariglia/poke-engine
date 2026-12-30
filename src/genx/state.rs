@@ -774,7 +774,12 @@ impl Pokemon {
             }
             PokemonVolatileStatus::SUBSTITUTE => self.hp > self.maxhp / 4,
             PokemonVolatileStatus::FLINCH => first_move,
-            PokemonVolatileStatus::PROTECT => first_move,
+            PokemonVolatileStatus::PROTECT
+            | PokemonVolatileStatus::BANEFULBUNKER
+            | PokemonVolatileStatus::BURNINGBULWARK
+            | PokemonVolatileStatus::SPIKYSHIELD
+            | PokemonVolatileStatus::SILKTRAP
+            | PokemonVolatileStatus::ENDURE => first_move,
             #[cfg(not(any(feature = "gen4", feature = "gen5")))]
             PokemonVolatileStatus::TAUNT if self.ability == Abilities::OBLIVIOUS => false,
             PokemonVolatileStatus::ATTRACT if self.ability == Abilities::OBLIVIOUS => false,

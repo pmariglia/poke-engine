@@ -24488,6 +24488,33 @@ fn test_sitrusberry_is_eaten_before_magician_steals_it() {
 }
 
 #[test]
+fn test_protecting_moves_fail_when_the_opponent_switches() {
+    for move_id in [
+        Choices::PROTECT,
+        Choices::ENDURE,
+        Choices::BANEFULBUNKER,
+        Choices::SPIKYSHIELD,
+        Choices::SILKTRAP,
+    ] {
+        let mut state = State::default();
+        state
+            .side_one
+            .get_active()
+            .replace_move(PokemonMoveIndex::M0, move_id);
+
+        let vec_of_instructions = generate_instructions_with_state_assertion(
+            &mut state,
+            &MoveChoice::Move(PokemonMoveIndex::M0),
+            &MoveChoice::Switch(PokemonIndex::P1),
+        );
+
+        assert_eq!(1, vec_of_instructions.len());
+        state.apply_instructions(&vec_of_instructions[0].instruction_list);
+        assert_eq!(0, state.side_one.side_conditions.protect, "{:?}", move_id);
+    }
+}
+
+#[test]
 fn test_technician() {
     let mut state = State::default();
     state.side_one.get_active().ability = Abilities::TECHNICIAN;

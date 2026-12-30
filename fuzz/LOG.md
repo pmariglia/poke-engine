@@ -331,6 +331,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Air Balloon and Weakness Policy activate when their holder is hit by Future Sight.**
 - **Water Compaction activates on every hit of a multi-hit move.**
 - **A Sitrus Berry is eaten before Magician can steal it.**
+- **Endure, Baneful Bunker, Spiky Shield, Silk Trap and Burning Bulwark fail when the opponent switches**, like Protect.
 
 ## Existing tests that were changed
 
