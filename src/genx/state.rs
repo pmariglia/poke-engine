@@ -1,4 +1,4 @@
-use super::abilities::Abilities;
+use super::abilities::{suppresses_abilities, Abilities};
 use super::items::Items;
 use crate::choices::{Choices, MoveCategory};
 use crate::define_enum_with_from_str;
@@ -1218,6 +1218,12 @@ impl Side {
 }
 
 impl State {
+    pub fn has_magic_guard(&self, side_ref: &SideReference) -> bool {
+        let (side, other_side) = self.get_both_sides_immutable(side_ref);
+        side.get_active_immutable().ability == Abilities::MAGICGUARD
+            && !suppresses_abilities(other_side.get_active_immutable())
+    }
+
     pub fn root_get_all_options(&self) -> (Vec<MoveChoice>, Vec<MoveChoice>) {
         #[cfg(feature = "bss")]
         if self.team_preview {

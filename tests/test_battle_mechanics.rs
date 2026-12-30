@@ -25134,6 +25134,27 @@ fn test_grassyseed_activates_when_the_opponent_sets_grassy_terrain() {
     assert_eq!(1, state.side_one.defense_boost);
 }
 
+#[cfg(any(feature = "gen8", feature = "gen9"))]
+#[test]
+fn test_neutralizinggas_stops_magicguard() {
+    for (ability, expected_hp) in [(Abilities::NONE, 100), (Abilities::NEUTRALIZINGGAS, 94)] {
+        let mut state = State::default();
+        state.side_one.get_active().ability = Abilities::MAGICGUARD;
+        state.side_one.get_active().status = PokemonStatus::BURN;
+        state.side_two.get_active().ability = ability;
+
+        let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+            &mut state,
+            Choices::SPLASH,
+            Choices::SPLASH,
+        );
+
+        assert_eq!(1, vec_of_instructions.len());
+        state.apply_instructions(&vec_of_instructions[0].instruction_list);
+        assert_eq!(expected_hp, state.side_one.get_active().hp);
+    }
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();

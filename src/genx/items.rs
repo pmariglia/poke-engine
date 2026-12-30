@@ -1012,9 +1012,10 @@ pub fn rocky_helmet_after_damage_hit(
     if damage_dealt <= 0 || !choice.flags.contact {
         return;
     }
+    let has_magic_guard = state.has_magic_guard(attacking_side_ref);
     let attacker = state.get_side(attacking_side_ref).get_active();
     let damage = cmp::min(attacker.maxhp / 6, attacker.hp);
-    if attacker.ability != Abilities::MAGICGUARD && damage > 0 {
+    if !has_magic_guard && damage > 0 {
         attacker.hp -= damage;
         instructions
             .instruction_list
@@ -1552,7 +1553,7 @@ pub fn item_modify_attack_being_used(
                 if !defending_side
                     .volatile_statuses
                     .contains(&PokemonVolatileStatus::SUBSTITUTE)
-                    && attacking_side.get_active_immutable().ability != Abilities::MAGICGUARD
+                    && !state.has_magic_guard(attacking_side_ref)
                 {
                     attacking_choice.add_or_create_secondaries(Secondary {
                         chance: 100.0,
@@ -1568,9 +1569,7 @@ pub fn item_modify_attack_being_used(
                     && loses_secondaries_to_sheer_force(&attacking_choice.move_id);
 
                 #[cfg(not(feature = "gen4"))]
-                if attacking_side.get_active_immutable().ability != Abilities::MAGICGUARD
-                    && !negated_by_sheer_force
-                {
+                if !state.has_magic_guard(attacking_side_ref) && !negated_by_sheer_force {
                     attacking_choice.add_or_create_secondaries(Secondary {
                         chance: 100.0,
                         effect: Effect::Heal(-0.1),

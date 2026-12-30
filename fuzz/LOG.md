@@ -354,6 +354,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **A Pokemon grounded by Smack Down is hit by Ground moves and affected by terrain.**
 - **Payback through Sleep Talk is doubled when moving last.**
 - **Terrain seeds activate whenever their terrain starts**, not only when their holder switches in.
+- **Neutralizing Gas stops Magic Guard**, so its holder takes damage from status, hazards, weather and items.
 
 ## Existing tests that were changed
 

@@ -703,9 +703,9 @@ fn generate_instructions_from_switch_in_effects(
             }
         }
 
+        let has_magic_guard = state.has_magic_guard(&switching_side_ref);
         let side = state.get_side(&switching_side_ref);
-        let active = side.get_active_immutable();
-        if active.ability != Abilities::MAGICGUARD {
+        if !has_magic_guard {
             if side.side_conditions.stealth_rock == 1 {
                 let switched_in_pkmn = side.get_active();
                 let multiplier = type_effectiveness_modifier(&PokemonType::ROCK, &switched_in_pkmn);
@@ -3107,11 +3107,7 @@ fn before_move(
             .volatile_statuses
             .contains(&PokemonVolatileStatus::SPIKYSHIELD)
             && choice.flags.contact
-            && state
-                .get_side_immutable(attacking_side)
-                .get_active_immutable()
-                .ability
-                != Abilities::MAGICGUARD
+            && !state.has_magic_guard(attacking_side)
         {
             choice.heal = Some(Heal {
                 target: MoveTarget::User,
@@ -4033,10 +4029,7 @@ fn generate_instructions_from_move_with_applied_prefix(
         #[cfg(any(feature = "gen9", feature = "champions"))]
         use_up_charge(state, choice, &attacking_side, &mut incoming_instructions);
         if let Some(crash_fraction) = choice.crash {
-            let attacker = state
-                .get_side_immutable(&attacking_side)
-                .get_active_immutable();
-            if attacker.ability != Abilities::MAGICGUARD {
+            if !state.has_magic_guard(&attacking_side) {
                 take_crash_damage(
                     state,
                     crash_fraction,
@@ -5041,9 +5034,10 @@ fn end_of_turn_weather(
     // Weather Damage
     for side_ref in sides {
         if state.weather_is_active(&Weather::HAIL) {
+            let has_magic_guard = state.has_magic_guard(side_ref);
             let active_pkmn = state.get_side(side_ref).get_active();
             if active_pkmn.hp == 0
-                || active_pkmn.ability == Abilities::MAGICGUARD
+                || has_magic_guard
                 || active_pkmn.ability == Abilities::OVERCOAT
                 || active_pkmn.ability == Abilities::ICEBODY
                 || active_pkmn.has_type(&PokemonType::ICE)
@@ -5063,9 +5057,10 @@ fn end_of_turn_weather(
                 .instruction_list
                 .push(hail_damage_instruction);
         } else if state.weather_is_active(&Weather::SAND) {
+            let has_magic_guard = state.has_magic_guard(side_ref);
             let active_pkmn = state.get_side(side_ref).get_active();
             if active_pkmn.hp == 0
-                || active_pkmn.ability == Abilities::MAGICGUARD
+                || has_magic_guard
                 || active_pkmn.ability == Abilities::OVERCOAT
                 || active_pkmn.has_type(&PokemonType::GROUND)
                 || active_pkmn.has_type(&PokemonType::STEEL)
@@ -5326,6 +5321,8 @@ fn end_of_turn_leech_seed(
         sides
     };
     for side_ref in leechseed_sides {
+        let has_magic_guard = state.has_magic_guard(side_ref);
+        let other_has_magic_guard = state.has_magic_guard(&side_ref.get_other_side());
         let (leechseed_side, other_side) = state.get_both_sides(side_ref);
         if leechseed_side
             .volatile_statuses
@@ -5334,10 +5331,7 @@ fn end_of_turn_leech_seed(
             let other_healing_is_blocked = other_side.healing_is_blocked();
             let active_pkmn = leechseed_side.get_active();
             let other_active_pkmn = other_side.get_active();
-            if active_pkmn.hp == 0
-                || other_active_pkmn.hp == 0
-                || active_pkmn.ability == Abilities::MAGICGUARD
-            {
+            if active_pkmn.hp == 0 || other_active_pkmn.hp == 0 || has_magic_guard {
                 continue;
             }
 
@@ -5350,7 +5344,7 @@ fn end_of_turn_leech_seed(
             incoming_instructions.instruction_list.push(damage_ins);
 
             if active_pkmn.ability == Abilities::LIQUIDOOZE {
-                if other_active_pkmn.ability != Abilities::MAGICGUARD {
+                if !other_has_magic_guard {
                     let damage_amount = cmp::min(health_sapped, other_active_pkmn.hp);
                     other_active_pkmn.hp -= damage_amount;
                     incoming_instructions
@@ -5394,7 +5388,9 @@ fn end_of_turn_status_damage(
         if active_pkmn.hp == 0 {
             continue;
         }
-        let has_magic_guard = active_pkmn.ability == Abilities::MAGICGUARD;
+        let abilities_are_suppressed = suppresses_abilities(other_side_active);
+        let has_magic_guard =
+            active_pkmn.ability == Abilities::MAGICGUARD && !abilities_are_suppressed;
 
         match active_pkmn.status {
             PokemonStatus::BURN if !has_magic_guard => {
@@ -5420,7 +5416,9 @@ fn end_of_turn_status_damage(
                     .push(burn_damage_instruction);
             }
             PokemonStatus::POISON
-                if !has_magic_guard && active_pkmn.ability != Abilities::POISONHEAL =>
+                if !has_magic_guard
+                    && (active_pkmn.ability != Abilities::POISONHEAL
+                        || abilities_are_suppressed) =>
             {
                 let damage_amount = cmp::max(
                     1,
@@ -5438,8 +5436,7 @@ fn end_of_turn_status_damage(
             }
             PokemonStatus::TOXIC => {
                 if !has_magic_guard
-                    && (active_pkmn.ability != Abilities::POISONHEAL
-                        || suppresses_abilities(other_side_active))
+                    && (active_pkmn.ability != Abilities::POISONHEAL || abilities_are_suppressed)
                 {
                     let toxic_stage = cmp::min(toxic_count + 1, MAX_TOXIC_STAGE) as i16;
                     let damage_amount = cmp::min(
@@ -5497,13 +5494,14 @@ fn end_of_turn_residual_volatiles(
     incoming_instructions: &mut StateInstructions,
 ) {
     for side_ref in sides {
+        let has_magic_guard = state.has_magic_guard(side_ref);
         let side = state.get_side(side_ref);
         if side
             .volatile_statuses
             .contains(&PokemonVolatileStatus::CURSE)
         {
             let active_pkmn = side.get_active();
-            if active_pkmn.hp > 0 && active_pkmn.ability != Abilities::MAGICGUARD {
+            if active_pkmn.hp > 0 && !has_magic_guard {
                 let damage_amount = cmp::min(cmp::max(active_pkmn.maxhp / 4, 1), active_pkmn.hp);
                 active_pkmn.hp -= damage_amount;
                 incoming_instructions
@@ -5520,6 +5518,7 @@ fn end_of_turn_residual_volatiles(
         if state.get_side(side_ref).get_active().hp == 0 {
             continue;
         }
+        let has_magic_guard = state.has_magic_guard(side_ref);
 
         if state
             .get_side(side_ref)
@@ -5552,7 +5551,7 @@ fn end_of_turn_residual_volatiles(
                     (active_pkmn.maxhp as f32 * PARTIALLY_TRAPPED_DAMAGE_PCT) as i16,
                     active_pkmn.hp,
                 );
-                if active_pkmn.ability != Abilities::MAGICGUARD {
+                if !has_magic_guard {
                     incoming_instructions
                         .instruction_list
                         .push(Instruction::Damage(DamageInstruction {
@@ -5567,7 +5566,7 @@ fn end_of_turn_residual_volatiles(
         if side
             .volatile_statuses
             .contains(&PokemonVolatileStatus::SALTCURE)
-            && side.get_active_immutable().ability != Abilities::MAGICGUARD
+            && !has_magic_guard
         {
             let active_pkmn = side.get_active();
             let mut divisor = SALT_CURE_DAMAGE_DIVISOR;

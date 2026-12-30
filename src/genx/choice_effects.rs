@@ -1,6 +1,6 @@
 use super::abilities::{
     ability_after_damage_hit, ignores_target_ability, restore_ice_face, skill_swap,
-    soulheart_after_indirect_faint, target_item_can_be_removed, Abilities,
+    soulheart_after_indirect_faint, suppresses_abilities, target_item_can_be_removed, Abilities,
 };
 use super::damage_calc::move_type_effectiveness;
 use super::generate_instructions::{
@@ -467,7 +467,9 @@ pub fn modify_choice(
         Choices::STEELBEAM | Choices::CHLOROBLAST => {
             let attacker = attacking_side.get_active_immutable();
             let maxhp = attacker.maxhp;
-            attacker_choice.heal = (attacker.ability != Abilities::MAGICGUARD).then(|| Heal {
+            attacker_choice.heal = (attacker.ability != Abilities::MAGICGUARD
+                || suppresses_abilities(defending_side.get_active_immutable()))
+            .then(|| Heal {
                 target: MoveTarget::User,
                 amount: -1.0 * ((maxhp + 1) / 2) as f32 / maxhp as f32,
             });
@@ -1301,11 +1303,12 @@ pub fn choice_before_move(
             attacker.hp = 0;
         }
         Choices::MINDBLOWN if defender.ability != Abilities::DAMP => {
-            let damage_amount = if attacker.ability == Abilities::MAGICGUARD {
-                0
-            } else {
-                cmp::min((attacker.maxhp + 1) / 2, attacker.hp)
-            };
+            let damage_amount =
+                if attacker.ability == Abilities::MAGICGUARD && !suppresses_abilities(defender) {
+                    0
+                } else {
+                    cmp::min((attacker.maxhp + 1) / 2, attacker.hp)
+                };
             instructions
                 .instruction_list
                 .push(Instruction::Damage(DamageInstruction {
