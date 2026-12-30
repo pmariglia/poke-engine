@@ -1393,14 +1393,17 @@ pub fn choice_hazard_clear(
             }
         }
         Choices::DEFOG
-            if defending_side.get_active_immutable().ability != Abilities::GOODASGOLD =>
+            if defending_side.get_active_immutable().ability != Abilities::GOODASGOLD
+                || attacking_side.get_active_immutable().ability == Abilities::NEUTRALIZINGGAS =>
         {
-            let user_side_ref =
-                if defending_side.get_active_immutable().ability == Abilities::MAGICBOUNCE {
-                    attacking_side_ref.get_other_side()
-                } else {
-                    *attacking_side_ref
-                };
+            let user_side_ref = if defending_side.get_active_immutable().ability
+                == Abilities::MAGICBOUNCE
+                && attacking_side.get_active_immutable().ability != Abilities::NEUTRALIZINGGAS
+            {
+                attacking_side_ref.get_other_side()
+            } else {
+                *attacking_side_ref
+            };
             let (attacking_side, defending_side) = state.get_both_sides(&user_side_ref);
             let behind_substitute = defending_side
                 .volatile_statuses

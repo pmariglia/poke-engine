@@ -24754,6 +24754,25 @@ fn test_skillswap_fails_with_multitype() {
     assert_eq!(Abilities::LEVITATE, state.side_one.get_active().ability);
 }
 
+#[cfg(any(feature = "gen8", feature = "gen9"))]
+#[test]
+fn test_neutralizinggas_defog_is_not_reflected() {
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::NEUTRALIZINGGAS;
+    state.side_two.get_active().ability = Abilities::MAGICBOUNCE;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::DEFOG,
+        Choices::SPLASH,
+    );
+
+    assert_eq!(1, vec_of_instructions.len());
+    state.apply_instructions(&vec_of_instructions[0].instruction_list);
+    assert_eq!(0, state.side_one.evasion_boost);
+    assert_eq!(-1, state.side_two.evasion_boost);
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();

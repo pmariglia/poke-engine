@@ -340,6 +340,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Focus Sash and Sturdy survive Future Sight.**
 - **Soak makes its target a pure Water type.** It did nothing.
 - **Skill Swap swaps the abilities and activates them.** It did nothing.
+- **Defog from a Neutralizing Gas holder is not reflected by Magic Bounce or blocked by Good as Gold.**
 
 ## Existing tests that were changed
 
