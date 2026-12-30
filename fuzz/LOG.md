@@ -426,6 +426,7 @@ Each of these needs a design decision or new state, so I left the engine as it i
 - **Unnerve and As One**: a berry should be eaten as soon as the Pokemon with the ability faints. If it switches out this works.
 - **Soul-Heart, Moxie** and similar abilities should activate after the stat drop of the move that knocked out the target. This only matters at -5, -6 and +6: Fleur Cannon at +6 should end at +5, and the engine ends at +4. Weak Armor has the same problem when Pounce hits a Pokemon at +6 Speed.
 - **Terapagos**: Tera Shift and Terastallizing raise max HP, and there is no instruction for that. Tera Shell, Teraform Zero and the Stellar type are missing too.
+- **Protean and Libero** should still activate after Soak changed the type of their holder. The engine has one marker for both, so it thinks they already activated.
 - **The Stellar Tera type** should boost one move of each type once: 2x with STAB, 1.2x without. The engine never applies it, and would need to know which types were already used.
 - **Disguise and Ice Face** break even when the move misses (existing comment in the code).
 - **Fickle Beam** always deals normal damage. Showdown doubles it 30% of the time.
