@@ -352,6 +352,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Neutralizing Gas also stops the boosts of Protosynthesis and Quark Drive and abilities that change Speed**, and it ends when its holder faints.
 - **The opponent's ability activates again when the holder of Neutralizing Gas leaves or faints**, such as Grassy Surge, Dauntless Shield and Quark Drive with a Booster Energy.
 - **A Pokemon grounded by Smack Down is hit by Ground moves and affected by terrain.**
+- **Payback through Sleep Talk is doubled when moving last.**
 
 ## Existing tests that were changed
 

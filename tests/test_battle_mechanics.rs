@@ -25061,6 +25061,46 @@ fn test_ground_moves_hit_a_target_grounded_by_smackdown() {
     }
 }
 
+#[cfg(not(feature = "gen4"))]
+#[test]
+fn test_payback_through_sleeptalk_is_boosted_when_moving_last() {
+    let damage_with_speed = |speed: i16| {
+        let mut state = State::default();
+        state.side_one.get_active().status = PokemonStatus::SLEEP;
+        state.side_one.get_active().rest_turns = 3;
+        state.side_one.get_active().speed = speed;
+        state
+            .side_one
+            .get_active()
+            .replace_move(PokemonMoveIndex::M0, Choices::SLEEPTALK);
+        state
+            .side_one
+            .get_active()
+            .replace_move(PokemonMoveIndex::M1, Choices::PAYBACK);
+        state.side_two.get_active().hp = 1000;
+        state.side_two.get_active().maxhp = 1000;
+        let vec_of_instructions = generate_instructions_with_state_assertion(
+            &mut state,
+            &MoveChoice::Move(PokemonMoveIndex::M0),
+            &MoveChoice::Move(PokemonMoveIndex::M0),
+        );
+        vec_of_instructions
+            .iter()
+            .flat_map(|i| i.instruction_list.iter())
+            .find_map(|i| match i {
+                Instruction::Damage(damage) if damage.side_ref == SideReference::SideTwo => {
+                    Some(damage.damage_amount)
+                }
+                _ => None,
+            })
+            .unwrap()
+    };
+
+    let damage_moving_first = damage_with_speed(200);
+    let damage_moving_last = damage_with_speed(50);
+    assert!((damage_moving_last - 2 * damage_moving_first).abs() <= 3);
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();

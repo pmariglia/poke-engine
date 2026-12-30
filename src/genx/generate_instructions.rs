@@ -3965,6 +3965,7 @@ fn generate_instructions_from_move_with_applied_prefix(
         let num_choices = new_choices.len() as f32;
         for mut new_choice in new_choices {
             new_choice.sleep_talk_move = true;
+            new_choice.first_move = choice.first_move;
             let mut sleep_talk_instructions = incoming_instructions.clone();
             let sleep_talk_pp = state
                 .get_side_immutable(&attacking_side)
