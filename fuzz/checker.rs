@@ -1,11 +1,11 @@
-use poke_engine::choices::Choices;
+use poke_engine::choices::{Choices, MOVES};
 use poke_engine::engine::generate_instructions::generate_instructions_from_move_pair;
 use poke_engine::engine::state::{MoveChoice, PokemonVolatileStatus, Weather};
 use poke_engine::fuzz_hooks::{
     effective_speed, set_oracle, take_calculated, CalculatedDamage, Hit, SideOracle,
 };
 use poke_engine::state::{
-    Pokemon, PokemonIndex, PokemonMoveIndex, PokemonStatus, Side, SideReference, State,
+    Pokemon, PokemonIndex, PokemonMoveIndex, PokemonStatus, PokemonType, Side, SideReference, State,
 };
 use std::collections::{BTreeMap, HashSet};
 use std::io::{BufRead, Write};
@@ -263,7 +263,15 @@ fn diff(showdown: &View, engine: &View) -> Vec<String> {
         .collect()
 }
 
-fn check_damage(oracles: &[SideOracle; 2]) -> Vec<String> {
+fn is_boosted_by_weather(move_id: Choices, weather: &Weather) -> bool {
+    matches!(
+        (MOVES.get(&move_id).map(|c| c.move_type), weather),
+        (Some(PokemonType::FIRE), Weather::SUN | Weather::HARSHSUN)
+            | (Some(PokemonType::WATER), Weather::RAIN | Weather::HEAVYRAIN)
+    )
+}
+
+fn check_damage(oracles: &[SideOracle; 2], weather: &Weather) -> Vec<String> {
     let mut problems = vec![];
     let calculated = take_calculated();
     for (i, side_ref) in [SideReference::SideOne, SideReference::SideTwo]
@@ -315,7 +323,10 @@ fn check_damage(oracles: &[SideOracle; 2]) -> Vec<String> {
         if !candidates.iter().any(|c| {
             power_multipliers.iter().any(|m| {
                 let e = expected(calculated_max(c)) * m;
-                let rounding_steps = if c.effectiveness >= 4.0 || hit.crit {
+                let rounding_steps = if c.effectiveness >= 4.0
+                    || hit.crit
+                    || is_boosted_by_weather(hit.move_id, weather)
+                {
                     3.0
                 } else {
                     2.0
@@ -414,7 +425,7 @@ fn check(line: &str) -> Vec<String> {
     }
     let (differences, branch) = best.unwrap_or((vec!["no branches".to_string()], String::new()));
     if differences.is_empty() {
-        let problems = check_damage(&oracles);
+        let problems = check_damage(&oracles, &pre.weather.weather_type);
         if problems.is_empty() {
             out.push("match".to_string());
         } else {

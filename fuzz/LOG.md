@@ -31,6 +31,7 @@ engine's approximated hit counts.
 - **Fake Out after a turn in which its user could not move is omitted.** See Unresolved.
 - **The damage check allows one more rounding step for 4x weaknesses.** Mach Punch from a Guts user into Bastiodon was 12 HP off, because Showdown rounds the boosted attack stat down.
 - **Supreme Overlord after Revival Blessing, and Power Herb without a target, are omitted.** See Unresolved. Critical hits also get one more rounding step.
+- **Fire moves in sun and Water moves in rain get one more rounding step**, like critical hits. Torch Song in sun into a Thick Fat Mamoswine did 158 instead of 166, only from rounding.
 - **The rounding allowance is doubled when Fickle Beam deals double damage**, because the checker doubles the calculated damage and its rounding error with it.
 - **A Pokemon that still has to recharge when its opponent pivots is converted as already recharged.** The engine ends `MUSTRECHARGE` before the replacement comes in, which gives the same state once the turn continues.
 - **A sleeping Pokemon that tries to dance is omitted with the other Dancer cases.** Showdown counts the failed dance as a turn asleep. See Unresolved.
