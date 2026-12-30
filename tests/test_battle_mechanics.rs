@@ -24822,6 +24822,23 @@ fn test_knockoff_is_still_boosted_when_colburberry_is_eaten() {
     assert!(difference.abs() <= 4);
 }
 
+#[cfg(feature = "gen9")]
+#[test]
+fn test_covertcloak_does_not_prevent_effects_on_the_attacker() {
+    let mut state = State::default();
+    state.side_two.get_active().item = Items::COVERTCLOAK;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::TRAILBLAZE,
+        Choices::SPLASH,
+    );
+
+    assert_eq!(1, vec_of_instructions.len());
+    state.apply_instructions(&vec_of_instructions[0].instruction_list);
+    assert_eq!(1, state.side_one.speed_boost);
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();

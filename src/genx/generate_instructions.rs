@@ -6817,14 +6817,13 @@ fn run_move(
         }
     }
 
-    if state
-        .get_side_immutable(&attacking_side.get_other_side())
-        .get_active_immutable()
-        .item
-        == Items::COVERTCLOAK
-    {
-        final_instructions.push_and_unwind_to(state, instructions, keep_len);
-    } else if let Some(secondaries_vec) = &choice.secondaries {
+    if let Some(secondaries_vec) = &choice.secondaries {
+        let target_is_protected = hit_sub
+            || state
+                .get_side_immutable(&attacking_side.get_other_side())
+                .get_active_immutable()
+                .item
+                == Items::COVERTCLOAK;
         get_instructions_from_secondaries(
             state,
             &choice,
@@ -6832,7 +6831,7 @@ fn run_move(
             &attacking_side,
             instructions,
             keep_len,
-            hit_sub,
+            target_is_protected,
             final_instructions,
         );
     } else {
