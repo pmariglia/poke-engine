@@ -360,6 +360,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Neutralizing Gas stops abilities that prevent status conditions, flinching or Taunt**, such as Purifying Salt.
 - **Custap Berry is also eaten on the turn its holder recharges.**
 - **Magician activates after the abilities of the target**, so it steals back an item taken by Pickpocket.
+- **Focus Sash, Sturdy and Endure survive Counter, Mirror Coat, Metal Burst and Comeuppance.** Sturdy does not work against the holder of Neutralizing Gas.
 
 ## Existing tests that were changed
 

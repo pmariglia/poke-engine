@@ -25257,6 +25257,27 @@ fn test_magician_steals_back_the_item_taken_by_pickpocket() {
 }
 
 #[test]
+fn test_focussash_survives_mirrorcoat() {
+    let mut state = State::default();
+    state.use_damage_dealt = true;
+    state.side_one.get_active().item = Items::FOCUSSASH;
+    state.side_one.get_active().special_attack = 200;
+    state.side_two.get_active().hp = 500;
+    state.side_two.get_active().maxhp = 500;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::WATERGUN,
+        Choices::MIRRORCOAT,
+    );
+
+    assert_eq!(1, vec_of_instructions.len());
+    state.apply_instructions(&vec_of_instructions[0].instruction_list);
+    assert_eq!(1, state.side_one.get_active().hp);
+    assert_eq!(Items::NONE, state.side_one.get_active().item);
+}
+
+#[test]
 fn test_technician() {
     let mut state = State::default();
     state.side_one.get_active().ability = Abilities::TECHNICIAN;

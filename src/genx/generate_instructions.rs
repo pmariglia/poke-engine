@@ -2328,7 +2328,7 @@ fn set_damage_dealt(
 }
 
 #[cfg(feature = "gen4")]
-fn survives_lethal_hit_with_sturdy(
+pub fn survives_lethal_hit_with_sturdy(
     _attacker: &Pokemon,
     _choice: &Choice,
     _defender: &Pokemon,
@@ -2337,12 +2337,13 @@ fn survives_lethal_hit_with_sturdy(
 }
 
 #[cfg(not(feature = "gen4"))]
-fn survives_lethal_hit_with_sturdy(
+pub fn survives_lethal_hit_with_sturdy(
     attacker: &Pokemon,
     choice: &Choice,
     defender: &Pokemon,
 ) -> bool {
     defender.ability == Abilities::STURDY
+        && !suppresses_abilities(attacker)
         && !ignores_target_ability(attacker, choice, &defender.ability)
 }
 

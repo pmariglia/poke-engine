@@ -5,6 +5,7 @@ use super::abilities::{
 use super::damage_calc::move_type_effectiveness;
 use super::generate_instructions::{
     add_remove_status_instructions, apply_boost_from_opponent, apply_boost_instruction,
+    survives_lethal_hit_with_sturdy,
 };
 use super::items::{
     eat_stolen_berry, is_berry, is_choice_item, rocky_helmet_after_damage_hit, Items,
@@ -1701,13 +1702,39 @@ fn return_damage(
         }
         return;
     }
+    let is_enduring = target_side
+        .volatile_statuses
+        .contains(&PokemonVolatileStatus::ENDURE);
     let target = target_side.get_active();
     if disguise_was_broken(target, &target_side_ref, instructions) {
         return;
     }
-    let damage_amount = cmp::min(damage, target.hp);
+    let mut damage_amount = cmp::min(damage, target.hp);
     if damage_amount <= 0 {
         return;
+    }
+    if damage_amount == target.hp {
+        let at_full_hp = target.hp == target.maxhp;
+        if is_enduring
+            || (at_full_hp
+                && survives_lethal_hit_with_sturdy(
+                    attacking_side.get_active_immutable(),
+                    choice,
+                    target,
+                ))
+        {
+            damage_amount -= 1;
+        } else if at_full_hp && target.item == Items::FOCUSSASH {
+            damage_amount -= 1;
+            target.item = Items::NONE;
+            instructions
+                .instruction_list
+                .push(Instruction::ChangeItem(ChangeItemInstruction {
+                    side_ref: target_side_ref,
+                    current_item: Items::FOCUSSASH,
+                    new_item: Items::NONE,
+                }));
+        }
     }
     target.hp -= damage_amount;
     instructions
