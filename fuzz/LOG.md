@@ -46,13 +46,17 @@ engine's approximated hit counts.
 `fuzz/run.sh --seed 210 --games 1000` finished with no divergence, on the final code.
 It had 47742 steps: 46891 matched, 467 were skipped and 384 were omitted. The fixes made for it
 (everything after 66c6096) made the search benchmark about 2% slower in total. Five `perf:` commits
-and `lto = "fat"` in the release profile won that back: it is now about 4% faster than 66c6096, or
-about 1% faster if 66c6096 is also built with LTO. The same 1000 games still have no divergence and
-the same counts.
+and `lto = "fat"` in the release profile won that back.
 
 Seeds 211 and 212 also finished 1000 games each with no divergence, after the fixes for Future Sight
 without a target and Queenly Majesty. Seed 213 had one divergence in 1000 games, the rounding of
 Technician, which is fixed.
+
+After that, seeds 214 to 280 ran 1000 games each to look for 10000 games in a row without a
+divergence. That was not reached before the run was stopped: 25 of the 67 seeds were clean on the
+first run, and the longest streak was 4 (274 to 277). Every divergence found is fixed or omitted. The
+search benchmark is now about 2% faster than 66c6096, or about 1% slower if 66c6096 is also built
+with LTO.
 
 Before that, `fuzz/run.sh --seed 27 --games 100` finished with no divergence, on a seed that was not used before.
 It had 5159 steps: 5038 matched, 69 were skipped and 52 were omitted (see Omitted from the fuzzer).
