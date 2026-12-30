@@ -350,6 +350,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Status moves miss a target that is in the middle of Fly, Dig, Phantom Force and similar.** Taunt hit a Pokemon using Phantom Force.
 - **Salac, Petaya and Liechi Berries are eaten as soon as HP is low enough**, not only before the next move of their holder.
 - **Neutralizing Gas also stops the boosts of Protosynthesis and Quark Drive and abilities that change Speed**, and it ends when its holder faints.
+- **The opponent's ability activates again when the holder of Neutralizing Gas leaves or faints**, such as Grassy Surge, Dauntless Shield and Quark Drive with a Booster Energy.
 
 ## Existing tests that were changed
 

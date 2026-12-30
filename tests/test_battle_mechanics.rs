@@ -24990,6 +24990,44 @@ fn test_poisonheal_heals_after_neutralizinggas_holder_fainted() {
     assert_eq!(62, state.side_one.get_active().hp);
 }
 
+#[cfg(feature = "gen9")]
+#[test]
+fn test_abilities_activate_when_neutralizinggas_holder_switches_out() {
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::NEUTRALIZINGGAS;
+    state.side_two.get_active().ability = Abilities::GRASSYSURGE;
+
+    let vec_of_instructions = generate_instructions_with_state_assertion(
+        &mut state,
+        &MoveChoice::Switch(PokemonIndex::P1),
+        &MoveChoice::None,
+    );
+
+    assert_eq!(1, vec_of_instructions.len());
+    state.apply_instructions(&vec_of_instructions[0].instruction_list);
+    assert_eq!(Terrain::GRASSYTERRAIN, state.terrain.terrain_type);
+    assert_eq!(4, state.terrain.turns_remaining);
+}
+
+#[cfg(feature = "gen9")]
+#[test]
+fn test_abilities_activate_once_when_neutralizinggas_holder_faints() {
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::NEUTRALIZINGGAS;
+    state.side_one.get_active().hp = 1;
+    state.side_two.get_active().ability = Abilities::DAUNTLESSSHIELD;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SPLASH,
+        Choices::TACKLE,
+    );
+
+    assert_eq!(1, vec_of_instructions.len());
+    state.apply_instructions(&vec_of_instructions[0].instruction_list);
+    assert_eq!(1, state.side_two.defense_boost);
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();

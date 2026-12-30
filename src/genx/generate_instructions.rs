@@ -4,8 +4,8 @@ use super::abilities::{
     ability_after_damage_hit, ability_after_future_sight, ability_before_move, ability_end_of_turn,
     ability_modify_attack_against, ability_modify_attack_being_used, ability_on_residual_cure,
     ability_on_switch_in, ability_on_switch_out, ability_on_weather, ability_poison_heal,
-    ignores_target_ability, is_end_of_turn_ability, mold_breaker_ignores,
-    protosynthesis_volatile_from_side, quarkdrive_volatile_from_side,
+    has_protosynthesis_or_quarkdrive_volatile, ignores_target_ability, is_end_of_turn_ability,
+    mold_breaker_ignores, protosynthesis_volatile_from_side, quarkdrive_volatile_from_side,
     soulheart_after_indirect_faint, suppresses_abilities, Abilities,
 };
 use super::choice_effects::{
@@ -361,6 +361,14 @@ fn replace_active_pokemon(
     incoming_instructions: &mut StateInstructions,
 ) {
     let should_last_used_move = state.use_last_used_move;
+
+    if suppresses_abilities(
+        state
+            .get_side_immutable(&switching_side_ref)
+            .get_active_immutable(),
+    ) {
+        restart_ability_after_neutralizing_gas(state, switching_side_ref, incoming_instructions);
+    }
 
     let (side, opposite_side) = state.get_both_sides(&switching_side_ref);
     if side.force_switch {
@@ -776,6 +784,62 @@ fn generate_instructions_from_switch_in_effects(
     item_on_switch_in(state, &switching_side_ref, incoming_instructions);
     for side_ref in [SideReference::SideOne, SideReference::SideTwo] {
         use_white_herb(state, side_ref, incoming_instructions);
+    }
+}
+
+fn restart_ability_after_neutralizing_gas(
+    state: &mut State,
+    holder_side_ref: SideReference,
+    incoming_instructions: &mut StateInstructions,
+) {
+    let side_ref = holder_side_ref.get_other_side();
+    let side = state.get_side_immutable(&side_ref);
+    let active = side.get_active_immutable();
+    if active.hp <= 0
+        || active.ability == Abilities::NEUTRALIZINGGAS
+        || has_protosynthesis_or_quarkdrive_volatile(side)
+        || side
+            .volatile_statuses
+            .contains(&PokemonVolatileStatus::SLOWSTART)
+    {
+        return;
+    }
+    let holder = state.get_side(&holder_side_ref).get_active();
+    holder.ability = Abilities::NONE;
+
+    #[cfg(any(feature = "gen9", feature = "champions"))]
+    let field_before_restart =
+        boosting_field_is_present(state).then(|| incoming_instructions.instruction_list.len());
+    ability_on_switch_in(state, &side_ref, incoming_instructions);
+    #[cfg(any(feature = "gen9", feature = "champions"))]
+    {
+        if let Some(first_new_instruction) = field_before_restart {
+            end_field_abilities_after_change(state, first_new_instruction, incoming_instructions);
+        }
+        protosynthesis_and_quarkdrive_after_field_change(state, incoming_instructions);
+    }
+
+    state.get_side(&holder_side_ref).get_active().ability = Abilities::NEUTRALIZINGGAS;
+}
+
+fn neutralizing_gas_holder(state: &State) -> Option<SideReference> {
+    [SideReference::SideOne, SideReference::SideTwo]
+        .iter()
+        .copied()
+        .find(|s| suppresses_abilities(state.get_side_immutable(s).get_active_immutable()))
+}
+
+fn restart_ability_if_neutralizing_gas_ended(
+    state: &mut State,
+    previous_holder: Option<SideReference>,
+    incoming_instructions: &mut StateInstructions,
+) {
+    let Some(side_ref) = previous_holder else {
+        return;
+    };
+    let holder = state.get_side_immutable(&side_ref).get_active_immutable();
+    if holder.ability == Abilities::NEUTRALIZINGGAS && holder.hp <= 0 {
+        restart_ability_after_neutralizing_gas(state, side_ref, incoming_instructions);
     }
 }
 
@@ -4310,11 +4374,17 @@ struct EndOfTurnOutput<'a> {
     first_move_side_ref: SideReference,
     skip_end_of_turn: bool,
     switched_in: [bool; 2],
+    neutralizing_gas_holder: Option<SideReference>,
 }
 
 impl EndOfTurnOutput<'_> {
     fn finish(&self, state: &mut State, instructions: &mut StateInstructions) {
         after_move_finish_applied(state, instructions);
+        restart_ability_if_neutralizing_gas_ended(
+            state,
+            self.neutralizing_gas_holder,
+            instructions,
+        );
         if !(self.skip_end_of_turn || state.side_one.force_switch || state.side_two.force_switch) {
             let mut switched_in = self.switched_in;
             for side_ref in [SideReference::SideOne, SideReference::SideTwo] {
@@ -4331,6 +4401,7 @@ impl EndOfTurnOutput<'_> {
                 }
             }
             let sides = [SideReference::SideOne, SideReference::SideTwo];
+            let gas_holder = neutralizing_gas_holder(state);
             let was_alive =
                 sides.map(|s| state.get_side_immutable(&s).get_active_immutable().hp > 0);
             add_end_of_turn_instructions(
@@ -4350,6 +4421,7 @@ impl EndOfTurnOutput<'_> {
                     soulheart_after_indirect_faint(state, &side_ref, instructions);
                 }
             }
+            restart_ability_if_neutralizing_gas_ended(state, gas_holder, instructions);
             activate_unburden(state, SideReference::SideOne, instructions);
             activate_unburden(state, SideReference::SideTwo, instructions);
         }
@@ -6998,6 +7070,7 @@ fn handle_both_moves(
     branch_on_damage: bool,
     skip_end_of_turn: bool,
 ) {
+    let gas_holder = neutralizing_gas_holder(state);
     let mut first_move_instructions = Vec::with_capacity(4);
     generate_instructions_from_move(
         state,
@@ -7029,11 +7102,14 @@ fn handle_both_moves(
         first_move_side_ref,
         skip_end_of_turn,
         switched_in,
+        neutralizing_gas_holder: None,
     };
     let mut remaining_instructions = first_move_instructions.into_iter().peekable();
     while let Some(mut state_instruction) = remaining_instructions.next() {
         state.apply_instructions(&state_instruction.instruction_list);
         after_move_finish_applied(state, &mut state_instruction);
+        restart_ability_if_neutralizing_gas_ended(state, gas_holder, &mut state_instruction);
+        end_of_turn_output.neutralizing_gas_holder = neutralizing_gas_holder(state);
         let applied_len = state_instruction.instruction_list.len();
         let mut cloned_choice;
         let choice = if remaining_instructions.peek().is_some() {

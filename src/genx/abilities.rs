@@ -1989,7 +1989,7 @@ pub fn protosynthesis_and_quarkdrive_after_field_change(
     }
 }
 
-fn has_protosynthesis_or_quarkdrive_volatile(side: &Side) -> bool {
+pub fn has_protosynthesis_or_quarkdrive_volatile(side: &Side) -> bool {
     [
         PokemonVolatileStatus::PROTOSYNTHESISATK,
         PokemonVolatileStatus::PROTOSYNTHESISDEF,
