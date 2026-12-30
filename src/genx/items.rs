@@ -1,5 +1,5 @@
 #![allow(unused_variables)]
-use super::abilities::{loses_secondaries_to_sheer_force, Abilities};
+use super::abilities::{loses_secondaries_to_sheer_force, suppresses_abilities, Abilities};
 use super::damage_calc::{
     effective_defending_types, move_type_effectiveness, move_type_effectiveness_against_types,
 };
@@ -1545,7 +1545,7 @@ pub fn item_modify_attack_being_used(
                 #[cfg(not(feature = "gen4"))]
                 let negated_by_sheer_force = attacking_side.get_active_immutable().ability
                     == Abilities::SHEERFORCE
-                    && defending_side.get_active_immutable().ability != Abilities::NEUTRALIZINGGAS
+                    && !suppresses_abilities(defending_side.get_active_immutable())
                     && loses_secondaries_to_sheer_force(&attacking_choice.move_id);
 
                 #[cfg(not(feature = "gen4"))]

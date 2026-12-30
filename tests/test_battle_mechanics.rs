@@ -24942,6 +24942,54 @@ fn test_salac_berry_is_eaten_at_the_end_of_the_turn() {
     assert_eq!(1, state.side_one.speed_boost);
 }
 
+#[cfg(feature = "gen9")]
+#[test]
+fn test_neutralizinggas_stops_the_speed_boost_of_quarkdrive() {
+    for (ability, moves_first) in [(Abilities::NONE, true), (Abilities::NEUTRALIZINGGAS, false)] {
+        let mut state = State::default();
+        state.side_one.get_active().speed = 100;
+        state.side_one.get_active().ability = Abilities::QUARKDRIVE;
+        state
+            .side_one
+            .volatile_statuses
+            .insert(PokemonVolatileStatus::QUARKDRIVESPE);
+        state.side_two.get_active().speed = 120;
+        state.side_two.get_active().ability = ability;
+
+        let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+            &mut state,
+            Choices::TACKLE,
+            Choices::TACKLE,
+        );
+
+        let Instruction::Damage(first_hit) = &vec_of_instructions[0].instruction_list[0] else {
+            panic!("the first instruction is not damage");
+        };
+        assert_eq!(moves_first, first_hit.side_ref == SideReference::SideTwo);
+    }
+}
+
+#[cfg(feature = "gen9")]
+#[test]
+fn test_poisonheal_heals_after_neutralizinggas_holder_fainted() {
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::POISONHEAL;
+    state.side_one.get_active().status = PokemonStatus::TOXIC;
+    state.side_one.get_active().hp = 50;
+    state.side_two.get_active().ability = Abilities::NEUTRALIZINGGAS;
+    state.side_two.get_active().hp = 1;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::TACKLE,
+        Choices::SPLASH,
+    );
+
+    assert_eq!(1, vec_of_instructions.len());
+    state.apply_instructions(&vec_of_instructions[0].instruction_list);
+    assert_eq!(62, state.side_one.get_active().hp);
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();

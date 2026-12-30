@@ -6,7 +6,7 @@ use super::abilities::{
     ability_on_switch_in, ability_on_switch_out, ability_on_weather, ability_poison_heal,
     ignores_target_ability, is_end_of_turn_ability, mold_breaker_ignores,
     protosynthesis_volatile_from_side, quarkdrive_volatile_from_side,
-    soulheart_after_indirect_faint, Abilities,
+    soulheart_after_indirect_faint, suppresses_abilities, Abilities,
 };
 use super::choice_effects::{
     charge_choice_to_volatile, choice_after_damage_hit, choice_before_move,
@@ -4444,23 +4444,32 @@ pub(crate) fn get_effective_speed(state: &State, side_reference: &SideReference)
     let side = state.get_side_immutable(side_reference);
     let active_pkmn = side.get_active_immutable();
 
+    let ability_is_suppressed = suppresses_abilities(
+        state
+            .get_side_immutable(&side_reference.get_other_side())
+            .get_active_immutable(),
+    );
+    let ability = if ability_is_suppressed {
+        Abilities::NONE
+    } else {
+        active_pkmn.ability
+    };
+
     let mut boosted_speed = side.calculate_boosted_stat(PokemonBoostableStat::Speed) as f32;
 
     match state.get_weather() {
-        Weather::SUN | Weather::HARSHSUN if active_pkmn.ability == Abilities::CHLOROPHYLL => {
+        Weather::SUN | Weather::HARSHSUN if ability == Abilities::CHLOROPHYLL => {
             boosted_speed *= 2.0
         }
-        Weather::RAIN | Weather::HEAVYRAIN if active_pkmn.ability == Abilities::SWIFTSWIM => {
+        Weather::RAIN | Weather::HEAVYRAIN if ability == Abilities::SWIFTSWIM => {
             boosted_speed *= 2.0
         }
-        Weather::SAND if active_pkmn.ability == Abilities::SANDRUSH => boosted_speed *= 2.0,
-        Weather::HAIL | Weather::SNOW if active_pkmn.ability == Abilities::SLUSHRUSH => {
-            boosted_speed *= 2.0
-        }
+        Weather::SAND if ability == Abilities::SANDRUSH => boosted_speed *= 2.0,
+        Weather::HAIL | Weather::SNOW if ability == Abilities::SLUSHRUSH => boosted_speed *= 2.0,
         _ => {}
     }
 
-    match active_pkmn.ability {
+    match ability {
         Abilities::SURGESURFER if state.terrain.terrain_type == Terrain::ELECTRICTERRAIN => {
             boosted_speed *= 2.0
         }
@@ -4483,12 +4492,13 @@ pub(crate) fn get_effective_speed(state: &State, side_reference: &SideReference)
         boosted_speed *= 0.5;
     }
 
-    if side
-        .volatile_statuses
-        .contains(&PokemonVolatileStatus::PROTOSYNTHESISSPE)
-        || side
+    if !ability_is_suppressed
+        && (side
             .volatile_statuses
-            .contains(&PokemonVolatileStatus::QUARKDRIVESPE)
+            .contains(&PokemonVolatileStatus::PROTOSYNTHESISSPE)
+            || side
+                .volatile_statuses
+                .contains(&PokemonVolatileStatus::QUARKDRIVESPE))
     {
         boosted_speed *= 1.5;
     }
@@ -4503,8 +4513,7 @@ pub(crate) fn get_effective_speed(state: &State, side_reference: &SideReference)
         _ => {}
     }
 
-    if active_pkmn.status == PokemonStatus::PARALYZE && active_pkmn.ability != Abilities::QUICKFEET
-    {
+    if active_pkmn.status == PokemonStatus::PARALYZE && ability != Abilities::QUICKFEET {
         boosted_speed *= PARALYSIS_SPEED_MULTIPLIER;
     }
 
@@ -5351,7 +5360,7 @@ fn end_of_turn_status_damage(
             PokemonStatus::TOXIC => {
                 if !has_magic_guard
                     && (active_pkmn.ability != Abilities::POISONHEAL
-                        || other_side_active.ability == Abilities::NEUTRALIZINGGAS)
+                        || suppresses_abilities(other_side_active))
                 {
                     let toxic_stage = cmp::min(toxic_count + 1, MAX_TOXIC_STAGE) as i16;
                     let damage_amount = cmp::min(

@@ -349,6 +349,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Magician does not steal the item that Knock Off removes.**
 - **Status moves miss a target that is in the middle of Fly, Dig, Phantom Force and similar.** Taunt hit a Pokemon using Phantom Force.
 - **Salac, Petaya and Liechi Berries are eaten as soon as HP is low enough**, not only before the next move of their holder.
+- **Neutralizing Gas also stops the boosts of Protosynthesis and Quark Drive and abilities that change Speed**, and it ends when its holder faints.
 
 ## Existing tests that were changed
 

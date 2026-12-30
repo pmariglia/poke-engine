@@ -556,7 +556,7 @@ pub fn ability_before_move(
     let defending_pkmn = defending_side.get_active();
 
     match defending_pkmn.ability {
-        Abilities::NEUTRALIZINGGAS => {
+        Abilities::NEUTRALIZINGGAS if defending_pkmn.hp > 0 => {
             return;
         }
         Abilities::ICEFACE => {
@@ -758,6 +758,10 @@ fn use_once_per_battle_ability(
         ));
 }
 
+pub fn suppresses_abilities(pokemon: &Pokemon) -> bool {
+    pokemon.ability == Abilities::NEUTRALIZINGGAS && pokemon.hp > 0
+}
+
 pub fn ability_after_damage_hit(
     state: &mut State,
     choice: &mut Choice,
@@ -767,8 +771,8 @@ pub fn ability_after_damage_hit(
 ) {
     let (attacking_side, defending_side) = state.get_both_sides(side_ref);
     let active_pkmn = attacking_side.get_active();
-    if defending_side.get_active_immutable().ability == Abilities::NEUTRALIZINGGAS
-        || active_pkmn.ability == Abilities::NEUTRALIZINGGAS
+    if suppresses_abilities(defending_side.get_active_immutable())
+        || suppresses_abilities(active_pkmn)
     {
         return;
     }
@@ -910,7 +914,7 @@ pub fn ability_after_future_sight(
     instructions: &mut StateInstructions,
 ) {
     let (attacking_side, defending_side) = state.get_both_sides_immutable(side_ref);
-    if attacking_side.get_active_immutable().ability == Abilities::NEUTRALIZINGGAS
+    if suppresses_abilities(attacking_side.get_active_immutable())
         || !matches!(
             defending_side.get_active_immutable().ability,
             Abilities::ANGERSHELL
@@ -1380,7 +1384,7 @@ pub fn ability_on_switch_out(
 ) {
     let (attacking_side, defending_side) = state.get_both_sides(side_ref);
     let active_pkmn = attacking_side.get_active();
-    if defending_side.get_active_immutable().ability == Abilities::NEUTRALIZINGGAS {
+    if suppresses_abilities(defending_side.get_active_immutable()) {
         return;
     }
     match active_pkmn.ability {
@@ -1510,7 +1514,7 @@ pub fn ability_on_weather(
     let (attacking_side, defending_side) = state.get_both_sides(side_ref);
     let healing_is_blocked = attacking_side.item_and_ability_healing_is_blocked();
     let active_pkmn = attacking_side.get_active();
-    if defending_side.get_active_immutable().ability == Abilities::NEUTRALIZINGGAS {
+    if suppresses_abilities(defending_side.get_active_immutable()) {
         return;
     }
     match active_pkmn.ability {
@@ -1604,7 +1608,7 @@ pub fn ability_on_residual_cure(
 ) {
     let (attacking_side, defending_side) = state.get_both_sides(side_ref);
     let active_pkmn = attacking_side.get_active();
-    if defending_side.get_active_immutable().ability == Abilities::NEUTRALIZINGGAS {
+    if suppresses_abilities(defending_side.get_active_immutable()) {
         return;
     }
     match active_pkmn.ability {
@@ -1652,7 +1656,7 @@ pub fn ability_poison_heal(
 ) {
     let (attacking_side, defending_side) = state.get_both_sides(side_ref);
     let active_pkmn = attacking_side.get_active();
-    if defending_side.get_active_immutable().ability == Abilities::NEUTRALIZINGGAS {
+    if suppresses_abilities(defending_side.get_active_immutable()) {
         return;
     }
     match active_pkmn.ability {
@@ -1697,7 +1701,7 @@ pub fn ability_end_of_turn(
 ) {
     let (attacking_side, defending_side) = state.get_both_sides(side_ref);
     let active_pkmn = attacking_side.get_active();
-    if defending_side.get_active_immutable().ability == Abilities::NEUTRALIZINGGAS {
+    if suppresses_abilities(defending_side.get_active_immutable()) {
         return;
     }
     match active_pkmn.ability {
@@ -2010,7 +2014,7 @@ pub fn ability_on_switch_in(
     let (attacking_side, defending_side) = state.get_both_sides(side_ref);
     let active_pkmn = attacking_side.get_active();
     let defending_pkmn = defending_side.get_active_immutable();
-    if defending_pkmn.ability == Abilities::NEUTRALIZINGGAS {
+    if suppresses_abilities(defending_pkmn) {
         return;
     }
 
@@ -2565,7 +2569,7 @@ pub fn ability_modify_attack_being_used(
 ) {
     let (attacking_side, defending_side) = state.get_both_sides_immutable(attacking_side_ref);
     let attacking_pkmn = attacking_side.get_active_immutable();
-    if defending_side.get_active_immutable().ability == Abilities::NEUTRALIZINGGAS {
+    if suppresses_abilities(defending_side.get_active_immutable()) {
         return;
     }
     match attacking_pkmn.ability {
@@ -3065,8 +3069,8 @@ pub fn ability_modify_attack_against(
     let (attacking_side, defending_side) = state.get_both_sides_immutable(attacking_side_ref);
     let attacking_pkmn = attacking_side.get_active_immutable();
     let target_pkmn = defending_side.get_active_immutable();
-    if target_pkmn.ability == Abilities::NEUTRALIZINGGAS
-        || attacking_pkmn.ability == Abilities::NEUTRALIZINGGAS
+    if suppresses_abilities(target_pkmn)
+        || suppresses_abilities(attacking_pkmn)
         || attacker_choice.target == MoveTarget::User
         || attacker_choice.blocked
     {

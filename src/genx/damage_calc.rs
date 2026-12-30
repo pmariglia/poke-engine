@@ -1,4 +1,4 @@
-use super::abilities::{ignores_target_ability, Abilities};
+use super::abilities::{ignores_target_ability, suppresses_abilities, Abilities};
 use super::state::{PokemonVolatileStatus, Terrain, Weather};
 use crate::choices::{Choice, MoveCategory};
 use crate::choices::{Choices, MOVES};
@@ -323,12 +323,14 @@ fn volatile_status_modifier(choice: &Choice, attacking_side: &Side, defending_si
     }
     if (atk.contains(&PokemonVolatileStatus::PROTOSYNTHESISATK)
         || atk.contains(&PokemonVolatileStatus::QUARKDRIVEATK))
+        && !suppresses_abilities(defending_side.get_active_immutable())
         && choice.category == MoveCategory::Physical
     {
         modifier *= 1.3;
     }
     if (atk.contains(&PokemonVolatileStatus::PROTOSYNTHESISSPA)
         || atk.contains(&PokemonVolatileStatus::QUARKDRIVESPA))
+        && !suppresses_abilities(defending_side.get_active_immutable())
         && choice.category == MoveCategory::Special
     {
         modifier *= 1.3;
@@ -358,12 +360,14 @@ fn volatile_status_modifier(choice: &Choice, attacking_side: &Side, defending_si
     }
     if (def.contains(&PokemonVolatileStatus::PROTOSYNTHESISDEF)
         || def.contains(&PokemonVolatileStatus::QUARKDRIVEDEF))
+        && !suppresses_abilities(attacking_side.get_active_immutable())
         && choice.targets_physical_defense()
     {
         modifier /= 1.3;
     }
     if (def.contains(&PokemonVolatileStatus::PROTOSYNTHESISSPD)
         || def.contains(&PokemonVolatileStatus::QUARKDRIVESPD))
+        && !suppresses_abilities(attacking_side.get_active_immutable())
         && choice.targets_special_defense()
     {
         modifier /= 1.3;
