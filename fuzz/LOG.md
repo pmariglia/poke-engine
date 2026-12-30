@@ -335,6 +335,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Smack Down and Thousand Arrows only ground a Flying type or a Pokemon with Levitate or Magnet Rise.**
 - **Air Balloon pops as soon as its holder is hit**, so Pickpocket can steal an item and Magician can not steal the balloon.
 - **Protean and Libero do not change type when Sucker Punch, Thunderclap or Upper Hand fails.**
+- **Neutralizing Gas also stops the abilities of the target when its holder attacks**, such as Magic Bounce.
 
 ## Existing tests that were changed
 

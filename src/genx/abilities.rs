@@ -2964,6 +2964,7 @@ pub fn ability_modify_attack_against(
     let attacking_pkmn = attacking_side.get_active_immutable();
     let target_pkmn = defending_side.get_active_immutable();
     if target_pkmn.ability == Abilities::NEUTRALIZINGGAS
+        || attacking_pkmn.ability == Abilities::NEUTRALIZINGGAS
         || attacker_choice.target == MoveTarget::User
         || attacker_choice.blocked
     {

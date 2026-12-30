@@ -24589,6 +24589,25 @@ fn test_protean_does_not_change_type_when_suckerpunch_fails() {
     }
 }
 
+#[cfg(any(feature = "gen8", feature = "gen9"))]
+#[test]
+fn test_neutralizinggas_user_ignores_target_abilities() {
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::NEUTRALIZINGGAS;
+    state.side_two.get_active().ability = Abilities::MAGICBOUNCE;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SPIKES,
+        Choices::SPLASH,
+    );
+
+    assert_eq!(1, vec_of_instructions.len());
+    state.apply_instructions(&vec_of_instructions[0].instruction_list);
+    assert_eq!(0, state.side_one.side_conditions.spikes);
+    assert_eq!(1, state.side_two.side_conditions.spikes);
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();
