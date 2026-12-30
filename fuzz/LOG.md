@@ -344,6 +344,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Resist berries are only eaten against calculated damage.** Spikes used up a Shuca Berry, and Ruination a Colbur Berry.
 - **Knock Off is still boosted when its target eats a Colbur Berry**, because Showdown applies the boost first.
 - **Covert Cloak only stops secondary effects on its holder.** Rapid Spin and Fiery Dance did not boost their user.
+- **Guard Dog raises Attack instead of losing it to Intimidate.**
 
 ## Existing tests that were changed
 

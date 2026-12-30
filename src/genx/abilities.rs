@@ -2223,7 +2223,21 @@ pub fn ability_on_switch_in(
         }
         Abilities::INTIMIDATE => {
             let defender = defending_side.get_active_immutable();
-            if !(defender.ability == Abilities::OWNTEMPO
+            if defender.ability == Abilities::GUARDDOG {
+                if !defending_side
+                    .volatile_statuses
+                    .contains(&PokemonVolatileStatus::SUBSTITUTE)
+                {
+                    apply_boost_instruction(
+                        defending_side,
+                        &PokemonBoostableStat::Attack,
+                        &1,
+                        &side_ref.get_other_side(),
+                        &side_ref.get_other_side(),
+                        instructions,
+                    );
+                }
+            } else if !(defender.ability == Abilities::OWNTEMPO
                 || defender.ability == Abilities::OBLIVIOUS
                 || defender.ability == Abilities::INNERFOCUS
                 || defender.ability == Abilities::SCRAPPY
