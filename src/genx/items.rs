@@ -1132,7 +1132,15 @@ fn is_residual_berry(item: Items) -> bool {
             | Items::CHESTOBERRY
             | Items::PECHABERRY
             | Items::RAWSTBERRY
+            | Items::PETAYABERRY
+            | Items::LIECHIBERRY
+            | Items::SALACBERRY
     )
+}
+
+fn eats_pinch_berry(pokemon: &Pokemon) -> bool {
+    pokemon.hp <= pokemon.maxhp / 4
+        || (pokemon.ability == Abilities::GLUTTONY && pokemon.hp <= pokemon.maxhp / 2)
 }
 
 #[inline]
@@ -1192,6 +1200,18 @@ fn eat_residual_berry(
         }
         Items::RAWSTBERRY if active_pkmn.status == PokemonStatus::BURN => {
             status_cure_berry(Items::RAWSTBERRY, side_ref, attacking_side, instructions)
+        }
+        Items::PETAYABERRY if eats_pinch_berry(active_pkmn) => boost_berry(
+            side_ref,
+            state,
+            PokemonBoostableStat::SpecialAttack,
+            instructions,
+        ),
+        Items::LIECHIBERRY if eats_pinch_berry(active_pkmn) => {
+            boost_berry(side_ref, state, PokemonBoostableStat::Attack, instructions)
+        }
+        Items::SALACBERRY if eats_pinch_berry(active_pkmn) => {
+            boost_berry(side_ref, state, PokemonBoostableStat::Speed, instructions)
         }
         _ => {}
     }

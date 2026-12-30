@@ -24925,6 +24925,24 @@ fn test_status_moves_miss_a_semi_invulnerable_target() {
 }
 
 #[test]
+fn test_salac_berry_is_eaten_at_the_end_of_the_turn() {
+    let mut state = State::default();
+    state.side_one.get_active().hp = 25;
+    state.side_one.get_active().item = Items::SALACBERRY;
+
+    let vec_of_instructions = generate_instructions_with_state_assertion(
+        &mut state,
+        &MoveChoice::None,
+        &MoveChoice::None,
+    );
+
+    assert_eq!(1, vec_of_instructions.len());
+    state.apply_instructions(&vec_of_instructions[0].instruction_list);
+    assert_eq!(Items::NONE, state.side_one.get_active().item);
+    assert_eq!(1, state.side_one.speed_boost);
+}
+
+#[test]
 fn test_technician() {
     let mut state = State::default();
     state.side_one.get_active().ability = Abilities::TECHNICIAN;
