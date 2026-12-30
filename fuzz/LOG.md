@@ -36,7 +36,7 @@ engine's approximated hit counts.
 - **A Pokemon that still has to recharge when its opponent pivots is converted as already recharged.** The engine ends `MUSTRECHARGE` before the replacement comes in, which gives the same state once the turn continues.
 - **A sleeping Pokemon that tries to dance is omitted with the other Dancer cases.** Showdown counts the failed dance as a turn asleep. See Unresolved.
 - **Whether an empty move slot is disabled is not compared.** A Choice item disables the empty slots of a Ditto that did not transform.
-- **Shell Side Arm ties and Seed Sower after Future Sight are omitted.** See Unresolved.
+- **Shell Side Arm ties, Seed Sower after Future Sight, and Future Sight missing are omitted.** See Unresolved.
 - **Hazard order, berries after Unnerve leaves, and Soul-Heart at -5 are omitted.** See Unresolved. The damage check also uses the real effectiveness of Freeze-Dry against Water.
 - **A Pokemon stays trapped until the fainted trapper is replaced or the turn ends**, as in the engine. The converter removed Whirlpool and similar as soon as the trapper fainted.
 - **Damage into Fluffy that is less than 10% off, and resisted damage with Tinted Lens that is less than 10% too low, are omitted.** See Unresolved.
@@ -395,6 +395,7 @@ Each of these needs a design decision or new state, so I left the engine as it i
 - **Disguise and Ice Face** break even when the move misses (existing comment in the code).
 - **Fickle Beam** always deals normal damage. Showdown doubles it 30% of the time.
 - **Shell Side Arm** is special if both categories would do the same damage. Showdown picks one at random. The physical version makes contact, so it also takes damage from Rocky Helmet and Rough Skin.
+- **Future Sight** can miss when the accuracy of its user was lowered. The engine always hits, because it does not branch at the end of the turn.
 - **Seed Sower activated by Future Sight** starts Grassy Terrain at the end of the turn. The engine heals and counts down on that same turn, and Showdown waits for the next one.
 - **Protosynthesis and Quark Drive from a used Booster Energy** should stay when sun or Electric Terrain ends. The state does not say where the boost came from, so the engine removes it if the item is gone. This needs new state.
 - **Leppa Berry** does not exist, because the item enum is full.
