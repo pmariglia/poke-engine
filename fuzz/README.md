@@ -1,6 +1,6 @@
 # Fuzzing poke-engine against Pokemon Showdown
 
-Plays gen 9 random battles in Showdown with random choices and checks that poke-engine generates
+Plays gen 9 battles in Showdown, random battles or a folder of teams, with random choices and checks that poke-engine generates
 the state Showdown reached. `LOG.md` has what is checked, every fix so far, the unresolved bugs and
 the omitted cases. Read its "Unresolved" section before you start, so you don't redo that work.
 
@@ -19,6 +19,8 @@ the omitted cases. Read its "Unresolved" section before you start, so you don't 
     fuzz/run.sh --seed 200 --start 500 --games 1000
     fuzz/run.sh --seed 200 --keep               # survey: keep going after a divergence
     fuzz/run.sh --seed 200 --start 12 --step 34 # print one step (the id is seed:game:step)
+    fuzz/run.sh --teams DIR                     # gen9ou with random teams from DIR, one export per file
+    fuzz/run.sh --teams DIR --format gen9ubers  # another format
     fuzz/run.sh --shard 0/4                     # one of four independent processes
     fuzz/run.sh --corrupt --keep                # sanity check: every step must diverge
 

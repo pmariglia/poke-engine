@@ -36,6 +36,7 @@ engine's approximated hit counts.
 - **A Pokemon that still has to recharge when its opponent pivots is converted as already recharged.** The engine ends `MUSTRECHARGE` before the replacement comes in, which gives the same state once the turn continues.
 - **A sleeping Pokemon that tries to dance is omitted with the other Dancer cases.** Showdown counts the failed dance as a turn asleep. See Unresolved.
 - **Whether an empty move slot is disabled is not compared.** A Choice item disables the empty slots of a Ditto that did not transform.
+- **The fuzzer can also play a folder of teams** with `--teams`, by default as gen9ou. Red Card, Eject Button, Eject Pack and Sticky Barb are not in the item enum, so steps with them are skipped.
 - **Shell Side Arm ties, Seed Sower after Future Sight, and Future Sight missing are omitted.** See Unresolved.
 - **Hazard order, berries after Unnerve leaves, and Soul-Heart at -5 are omitted.** See Unresolved. The damage check also uses the real effectiveness of Freeze-Dry against Water.
 - **A Pokemon stays trapped until the fainted trapper is replaced or the turn ends**, as in the engine. The converter removed Whirlpool and similar as soon as the trapper fainted.

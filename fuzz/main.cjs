@@ -1,8 +1,9 @@
 const { spawn } = require('node:child_process');
+const fs = require('node:fs');
 const path = require('node:path');
 const readline = require('node:readline');
 const { parseArgs } = require('node:util');
-const { Battle, PRNG, startRecording, commitChoices } = require('./showdown.cjs');
+const { Battle, PRNG, Teams, startRecording, commitChoices } = require('./showdown.cjs');
 const { convert, Skip, upper } = require('./convert.cjs');
 const omissions = require('./omissions.cjs');
 
@@ -13,6 +14,8 @@ const { values: args } = parseArgs({
 		games: { type: 'string', default: '100' },
 		shard: { type: 'string', default: '0/1' },
 		step: { type: 'string' },
+		format: { type: 'string', default: 'gen9ou' },
+		teams: { type: 'string' },
 		keep: { type: 'boolean', default: false },
 		quiet: { type: 'boolean', default: false },
 		corrupt: { type: 'boolean', default: false },
@@ -30,6 +33,25 @@ async function check(fields) {
 }
 
 const pick = (rng, list) => list[rng.random(list.length)];
+
+const teams = args.teams && fs.readdirSync(args.teams).sort()
+	.map(file => Teams.import(fs.readFileSync(path.join(args.teams, file), 'utf8')));
+
+function startBattle(game) {
+	const battle = new Battle({ formatid: teams ? args.format : 'gen9randombattle', seed: `${args.seed},${game},7,9` });
+	const rng = new PRNG(`${game},${args.seed},5,6`);
+	for (const [i, id] of ['p1', 'p2'].entries()) {
+		const team = teams && { team: structuredClone(pick(rng, teams)) };
+		battle.setPlayer(id, { name: id, seed: `${args.seed},${game},${i + 1},11`, ...team });
+	}
+	if (battle.requestState === 'teampreview') {
+		for (const side of battle.sides) {
+			if (!side.choose(`team ${1 + rng.random(side.pokemon.length)}`)) throw new Error(side.choice.error);
+		}
+		commitChoices(battle);
+	}
+	return battle;
+}
 
 function choose(side, order, rng) {
 	const request = side.activeRequest;
@@ -78,9 +100,7 @@ const count = (bucket, key) => {
 
 async function play(game) {
 	const rng = new PRNG(`${game},${args.seed},3,4`);
-	const battle = new Battle({ formatid: 'gen9randombattle', seed: `${args.seed},${game},7,9` });
-	battle.setPlayer('p1', { name: 'p1', seed: `${args.seed},${game},1,11` });
-	battle.setPlayer('p2', { name: 'p2', seed: `${args.seed},${game},2,11` });
+	const battle = startBattle(game);
 	const orders = battle.sides.map(s => s.pokemon.slice());
 	for (let step = 0; !battle.ended; step++) {
 		if (step > 2000) throw new Error(`game ${game} does not end`);
