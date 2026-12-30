@@ -32,7 +32,7 @@ use crate::state::{
 };
 use std::cmp;
 
-const CHOICE_THAWS_USER: [Choices; 10] = [
+pub const CHOICE_THAWS_USER: [Choices; 10] = [
     Choices::FLAMEWHEEL,
     Choices::SACREDFIRE,
     Choices::FLAREBLITZ,
@@ -1227,6 +1227,9 @@ pub fn choice_before_status_checks(
 
     if attacking_side.get_active_immutable().status == PokemonStatus::FREEZE
         && CHOICE_THAWS_USER.contains(&choice.move_id)
+        && !attacking_side
+            .volatile_statuses
+            .contains(&PokemonVolatileStatus::FLINCH)
     {
         add_remove_status_instructions(
             instructions,

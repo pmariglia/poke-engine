@@ -12,7 +12,7 @@ use super::abilities::{
 use super::choice_effects::{
     charge_choice_to_volatile, choice_after_damage_hit, choice_before_move,
     choice_before_status_checks, choice_hazard_clear, choice_special_effect, disguise_was_broken,
-    focus_was_lost, modify_choice, reacting_move_fails, user_can_finish_move,
+    focus_was_lost, modify_choice, reacting_move_fails, user_can_finish_move, CHOICE_THAWS_USER,
 };
 use crate::choices::{
     Boost, Choices, Effect, Heal, MoveTarget, MultiHitMove, Secondary, SideCondition, StatBoosts,
@@ -3872,6 +3872,12 @@ fn generate_instructions_from_move_with_applied_prefix(
                 .status,
             PokemonStatus::SLEEP | PokemonStatus::FREEZE
         ) && !choice.sleep_talk_move
+            && !(state
+                .get_side_immutable(&attacking_side)
+                .get_active_immutable()
+                .status
+                == PokemonStatus::FREEZE
+                && CHOICE_THAWS_USER.contains(&choice.move_id))
         {
             generate_instructions_from_existing_status_conditions(
                 state,

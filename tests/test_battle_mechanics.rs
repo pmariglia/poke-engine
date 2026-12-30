@@ -25407,6 +25407,26 @@ fn test_confusion_does_not_end_when_taunt_prevents_the_move() {
         .contains(&PokemonVolatileStatus::CONFUSION));
 }
 
+#[cfg(feature = "gen9")]
+#[test]
+fn test_flinching_prevents_a_move_from_thawing_its_user() {
+    let mut state = State::default();
+    state.side_one.get_active().status = PokemonStatus::FREEZE;
+    state.side_one.get_active().hp = 1000;
+    state.side_one.get_active().maxhp = 1000;
+    state.side_two.get_active().speed = 200;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::FLAREBLITZ,
+        Choices::FAKEOUT,
+    );
+
+    assert_eq!(1, vec_of_instructions.len());
+    state.apply_instructions(&vec_of_instructions[0].instruction_list);
+    assert_eq!(PokemonStatus::FREEZE, state.side_one.get_active().status);
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();
