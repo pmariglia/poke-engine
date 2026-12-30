@@ -357,6 +357,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Neutralizing Gas stops Magic Guard**, so its holder takes damage from status, hazards, weather and items.
 - **Embody Aspect does not boost again when Neutralizing Gas ends.** The engine does not know if it already activated, so it checks whether the stat is raised.
 - **Endure survives Future Sight.**
+- **Neutralizing Gas stops abilities that prevent status conditions, flinching or Taunt**, such as Purifying Salt.
 
 ## Existing tests that were changed
 

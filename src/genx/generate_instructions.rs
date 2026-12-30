@@ -4,9 +4,9 @@ use super::abilities::{
     ability_after_damage_hit, ability_after_future_sight, ability_before_move, ability_end_of_turn,
     ability_modify_attack_against, ability_modify_attack_being_used, ability_on_residual_cure,
     ability_on_switch_in, ability_on_switch_out, ability_on_weather, ability_poison_heal,
-    has_protosynthesis_or_quarkdrive_volatile, ignores_target_ability, is_end_of_turn_ability,
-    mold_breaker_ignores, protosynthesis_volatile_from_side, quarkdrive_volatile_from_side,
-    soulheart_after_indirect_faint, suppresses_abilities, Abilities,
+    ability_unless_suppressed, has_protosynthesis_or_quarkdrive_volatile, ignores_target_ability,
+    is_end_of_turn_ability, mold_breaker_ignores, protosynthesis_volatile_from_side,
+    quarkdrive_volatile_from_side, soulheart_after_indirect_faint, suppresses_abilities, Abilities,
 };
 use super::choice_effects::{
     charge_choice_to_volatile, choice_after_damage_hit, choice_before_move,
@@ -1031,10 +1031,14 @@ fn get_instructions_from_volatile_statuses(
     {
         return;
     }
-    let target_ability = state
-        .get_side_immutable(&target_side)
-        .get_active_immutable()
-        .ability;
+    let target_ability = ability_unless_suppressed(
+        state
+            .get_side_immutable(&target_side)
+            .get_active_immutable(),
+        state
+            .get_side_immutable(&target_side.get_other_side())
+            .get_active_immutable(),
+    );
     if ability_blocks_volatile_status(target_ability, volatile_status.volatile_status)
         && !ignores_target_ability(
             state
@@ -1251,8 +1255,10 @@ fn immune_to_status_ignoring_sleep_clause(
     let target_pkmn = target_side.get_active_immutable();
     let attacking_pkmn = attacking_side.get_active_immutable();
 
+    let target_ability = ability_unless_suppressed(target_pkmn, attacking_pkmn);
+
     // General Status Immunity
-    match target_pkmn.ability {
+    match target_ability {
         Abilities::SHIELDSDOWN if target_pkmn.id == PokemonName::MINIORMETEOR => return true,
         Abilities::PURIFYINGSALT => return true,
         Abilities::COMATOSE => return true,
@@ -1284,11 +1290,11 @@ fn immune_to_status_ignoring_sleep_clause(
                         Abilities::WATERBUBBLE,
                         Abilities::THERMALEXCHANGE,
                     ]
-                    .contains(&target_pkmn.ability)
+                    .contains(&target_ability)
             }
             PokemonStatus::FREEZE => {
                 target_pkmn.has_type(&PokemonType::ICE)
-                    || target_pkmn.ability == Abilities::MAGMAARMOR
+                    || target_ability == Abilities::MAGMAARMOR
                     || state.weather_is_active(&Weather::SUN)
                     || state.weather_is_active(&Weather::HARSHSUN)
             }
@@ -1300,7 +1306,7 @@ fn immune_to_status_ignoring_sleep_clause(
                         Abilities::SWEETVEIL,
                         Abilities::VITALSPIRIT,
                     ]
-                    .contains(&target_pkmn.ability)
+                    .contains(&target_ability)
             }
 
             #[cfg(any(
@@ -1311,18 +1317,17 @@ fn immune_to_status_ignoring_sleep_clause(
                 feature = "champions"
             ))]
             PokemonStatus::PARALYZE => {
-                target_pkmn.has_type(&PokemonType::ELECTRIC)
-                    || target_pkmn.ability == Abilities::LIMBER
+                target_pkmn.has_type(&PokemonType::ELECTRIC) || target_ability == Abilities::LIMBER
             }
 
             #[cfg(any(feature = "gen4", feature = "gen5"))]
-            PokemonStatus::PARALYZE => target_pkmn.ability == Abilities::LIMBER,
+            PokemonStatus::PARALYZE => target_ability == Abilities::LIMBER,
 
             PokemonStatus::POISON | PokemonStatus::TOXIC => {
                 ((target_pkmn.has_type(&PokemonType::POISON)
                     || target_pkmn.has_type(&PokemonType::STEEL))
                     && attacking_pkmn.ability != Abilities::CORROSION)
-                    || [Abilities::IMMUNITY, Abilities::PASTELVEIL].contains(&target_pkmn.ability)
+                    || [Abilities::IMMUNITY, Abilities::PASTELVEIL].contains(&target_ability)
             }
             _ => false,
         }

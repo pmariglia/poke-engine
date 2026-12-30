@@ -25193,6 +25193,28 @@ fn test_endure_survives_futuresight() {
     assert_eq!(1, state.side_two.get_active().hp);
 }
 
+#[cfg(any(feature = "gen8", feature = "gen9"))]
+#[test]
+fn test_neutralizinggas_stops_abilities_that_prevent_status() {
+    for ability in [Abilities::PURIFYINGSALT, Abilities::WATERVEIL] {
+        let mut state = State::default();
+        state.side_one.get_active().ability = Abilities::NEUTRALIZINGGAS;
+        state.side_two.get_active().ability = ability;
+
+        let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+            &mut state,
+            Choices::WILLOWISP,
+            Choices::SPLASH,
+        );
+
+        assert!(vec_of_instructions.iter().any(|i| {
+            i.instruction_list
+                .iter()
+                .any(|i| matches!(i, Instruction::ChangeStatus(_)))
+        }));
+    }
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();

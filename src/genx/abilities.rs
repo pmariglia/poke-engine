@@ -758,6 +758,19 @@ fn use_once_per_battle_ability(
         ));
 }
 
+pub fn ability_unless_suppressed(pokemon: &Pokemon, opponent: &Pokemon) -> Abilities {
+    if suppresses_abilities(opponent)
+        && !matches!(
+            pokemon.ability,
+            Abilities::COMATOSE | Abilities::SHIELDSDOWN
+        )
+    {
+        Abilities::NONE
+    } else {
+        pokemon.ability
+    }
+}
+
 pub fn suppresses_abilities(pokemon: &Pokemon) -> bool {
     pokemon.ability == Abilities::NEUTRALIZINGGAS && pokemon.hp > 0
 }
