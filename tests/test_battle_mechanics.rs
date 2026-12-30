@@ -24608,6 +24608,32 @@ fn test_neutralizinggas_user_ignores_target_abilities() {
     assert_eq!(1, state.side_two.side_conditions.spikes);
 }
 
+#[cfg(any(feature = "gen8", feature = "gen9"))]
+#[test]
+fn test_steelbeam_costs_half_hp_when_it_misses_or_is_blocked() {
+    for (maxhp, opponent_move) in [
+        (321, Choices::SPLASH),
+        (321, Choices::PROTECT),
+        (300, Choices::SPLASH),
+    ] {
+        let mut state = State::default();
+        state.side_one.get_active().hp = maxhp;
+        state.side_one.get_active().maxhp = maxhp;
+
+        let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+            &mut state,
+            Choices::STEELBEAM,
+            opponent_move,
+        );
+
+        for instructions in &vec_of_instructions {
+            state.apply_instructions(&instructions.instruction_list);
+            assert_eq!(maxhp / 2, state.side_one.get_active().hp);
+            state.reverse_instructions(&instructions.instruction_list);
+        }
+    }
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();

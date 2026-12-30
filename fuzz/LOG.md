@@ -336,6 +336,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Air Balloon pops as soon as its holder is hit**, so Pickpocket can steal an item and Magician can not steal the balloon.
 - **Protean and Libero do not change type when Sucker Punch, Thunderclap or Upper Hand fails.**
 - **Neutralizing Gas also stops the abilities of the target when its holder attacks**, such as Magic Bounce.
+- **Steel Beam costs half of max HP when it misses or is blocked by Protect.**
 
 ## Existing tests that were changed
 

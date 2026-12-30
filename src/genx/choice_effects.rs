@@ -471,6 +471,9 @@ pub fn modify_choice(
                 target: MoveTarget::User,
                 amount: -1.0 * ((maxhp + 1) / 2) as f32 / maxhp as f32,
             });
+            if attacker_choice.move_id == Choices::STEELBEAM {
+                attacker_choice.crash = Some((((maxhp + 1) / 2) as f32 + 0.25) / maxhp as f32);
+            }
         }
         Choices::STEELROLLER => {
             if state.terrain.terrain_type == Terrain::NONE {

@@ -2657,7 +2657,9 @@ pub fn ability_modify_attack_being_used(
             }
         }
         Abilities::RECKLESS => {
-            if attacker_choice.crash.is_some() || attacker_choice.recoil.is_some() {
+            if (attacker_choice.crash.is_some() && attacker_choice.move_id != Choices::STEELBEAM)
+                || attacker_choice.recoil.is_some()
+            {
                 attacker_choice.base_power *= 1.2;
             }
         }
