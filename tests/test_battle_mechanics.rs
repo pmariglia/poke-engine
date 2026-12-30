@@ -24515,6 +24515,39 @@ fn test_protecting_moves_fail_when_the_opponent_switches() {
 }
 
 #[test]
+fn test_smackdown_only_affects_a_pokemon_that_is_not_grounded() {
+    for (pkmn_type, ability, item, is_affected) in [
+        (PokemonType::NORMAL, Abilities::NONE, Items::NONE, false),
+        (PokemonType::FLYING, Abilities::NONE, Items::NONE, true),
+        (PokemonType::NORMAL, Abilities::LEVITATE, Items::NONE, true),
+        (PokemonType::FLYING, Abilities::NONE, Items::IRONBALL, false),
+    ] {
+        let mut state = State::default();
+        state.side_two.get_active().types.0 = pkmn_type;
+        state.side_two.get_active().ability = ability;
+        state.side_two.get_active().item = item;
+        state.side_two.get_active().hp = 1000;
+        state.side_two.get_active().maxhp = 1000;
+
+        let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+            &mut state,
+            Choices::SMACKDOWN,
+            Choices::SPLASH,
+        );
+
+        assert_eq!(1, vec_of_instructions.len());
+        state.apply_instructions(&vec_of_instructions[0].instruction_list);
+        assert_eq!(
+            is_affected,
+            state
+                .side_two
+                .volatile_statuses
+                .contains(&PokemonVolatileStatus::SMACKDOWN)
+        );
+    }
+}
+
+#[test]
 fn test_technician() {
     let mut state = State::default();
     state.side_one.get_active().ability = Abilities::TECHNICIAN;

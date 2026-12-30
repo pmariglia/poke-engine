@@ -332,6 +332,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Water Compaction activates on every hit of a multi-hit move.**
 - **A Sitrus Berry is eaten before Magician can steal it.**
 - **Endure, Baneful Bunker, Spiky Shield, Silk Trap and Burning Bulwark fail when the opponent switches**, like Protect.
+- **Smack Down and Thousand Arrows only ground a Flying type or a Pokemon with Levitate or Magnet Rise.**
 
 ## Existing tests that were changed
 

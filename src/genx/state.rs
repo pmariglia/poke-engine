@@ -773,6 +773,13 @@ impl Pokemon {
                 true
             }
             PokemonVolatileStatus::SUBSTITUTE => self.hp > self.maxhp / 4,
+            PokemonVolatileStatus::SMACKDOWN => {
+                active_volatiles.contains(&PokemonVolatileStatus::MAGNETRISE)
+                    || (self.item != Items::IRONBALL
+                        && !active_volatiles.contains(&PokemonVolatileStatus::INGRAIN)
+                        && (self.has_type(&PokemonType::FLYING)
+                            || matches!(self.ability, Abilities::LEVITATE | Abilities::EELEVATE)))
+            }
             PokemonVolatileStatus::FLINCH => first_move,
             PokemonVolatileStatus::PROTECT
             | PokemonVolatileStatus::BANEFULBUNKER
