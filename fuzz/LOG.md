@@ -346,6 +346,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Covert Cloak only stops secondary effects on its holder.** Rapid Spin and Fiery Dance did not boost their user.
 - **Guard Dog raises Attack instead of losing it to Intimidate.**
 - **A Rocky Helmet stolen by Pickpocket does not hurt the attacker it was stolen from.**
+- **Magician does not steal the item that Knock Off removes.**
 
 ## Existing tests that were changed
 

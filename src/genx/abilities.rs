@@ -818,7 +818,7 @@ pub fn ability_after_damage_hit(
                 );
             }
         }
-        Abilities::MAGICIAN => {
+        Abilities::MAGICIAN if choice.move_id != Choices::KNOCKOFF => {
             if damage_dealt > 0
                 && active_pkmn.item == Items::NONE
                 && defending_side.get_active_immutable().hp > 0
