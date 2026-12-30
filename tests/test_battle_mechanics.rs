@@ -25381,6 +25381,33 @@ fn test_neutralizinggas_stops_heatproof_from_halving_burn_damage() {
 }
 
 #[test]
+fn test_confusion_does_not_end_when_taunt_prevents_the_move() {
+    let mut state = State::default();
+    state
+        .side_one
+        .volatile_statuses
+        .insert(PokemonVolatileStatus::CONFUSION);
+    state.side_one.volatile_status_durations.confusion = 4;
+    state
+        .side_one
+        .volatile_statuses
+        .insert(PokemonVolatileStatus::TAUNT);
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SPLASH,
+        Choices::SPLASH,
+    );
+
+    assert_eq!(1, vec_of_instructions.len());
+    state.apply_instructions(&vec_of_instructions[0].instruction_list);
+    assert!(state
+        .side_one
+        .volatile_statuses
+        .contains(&PokemonVolatileStatus::CONFUSION));
+}
+
+#[test]
 fn test_technician() {
     let mut state = State::default();
     state.side_one.get_active().ability = Abilities::TECHNICIAN;

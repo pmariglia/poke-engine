@@ -6552,9 +6552,7 @@ fn chance_to_snap_out_of_confusion(
         .volatile_statuses
         .contains(&PokemonVolatileStatus::CONFUSION)
         || choice.sleep_talk_move
-        || attacking_side
-            .volatile_statuses
-            .contains(&PokemonVolatileStatus::FLINCH)
+        || cannot_use_move(state, choice, attacking_side_ref)
     {
         return 0.0;
     }
