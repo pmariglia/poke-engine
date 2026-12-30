@@ -1,4 +1,4 @@
-# Fuzzing poke-engine against Pokemon Showdown (gen 9 random battles)
+# Fuzzing poke-engine against Pokemon Showdown (gen 9 random battles and gen9ou)
 
 How to run it, and how to fix a divergence, is in `README.md`.
 
@@ -56,8 +56,14 @@ Technician, which is fixed.
 After that, seeds 214 to 280 ran 1000 games each to look for 10000 games in a row without a
 divergence. That was not reached before the run was stopped: 25 of the 67 seeds were clean on the
 first run, and the longest streak was 4 (274 to 277). Every divergence found is fixed or omitted. The
-search benchmark is now about 2% faster than 66c6096, or about 1% slower if 66c6096 is also built
+search benchmark was then about 2% faster than 66c6096, or about 1% slower if 66c6096 was also built
 with LTO.
+
+Then gen9ou was played with a folder of 228 teams (`--teams`). Seeds 1 to 8 finish 1000 games each
+with no divergence on the final code, after fixing or omitting what they found. Only seed 7 was clean
+on the first run, so a new seed will probably still find something. About 5% of the steps are skipped,
+nearly all because of Red Card, Eject Button, Eject Pack and Sticky Barb. The search benchmark is now
+about as fast as 66c6096, or about 2% slower if 66c6096 is also built with LTO.
 
 Before that, `fuzz/run.sh --seed 27 --games 100` finished with no divergence, on a seed that was not used before.
 It had 5159 steps: 5038 matched, 69 were skipped and 52 were omitted (see Omitted from the fuzzer).
