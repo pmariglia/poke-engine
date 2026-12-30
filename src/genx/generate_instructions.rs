@@ -5155,6 +5155,9 @@ fn end_of_turn_future_sight(
                         );
                     }
                 } else {
+                    let is_enduring = defending_side
+                        .volatile_statuses
+                        .contains(&PokemonVolatileStatus::ENDURE);
                     let defender = defending_side.get_active();
                     if damage >= defender.hp && defender.hp == defender.maxhp && defender.hp > 0 {
                         if !cfg!(feature = "gen4") && defender.ability == Abilities::STURDY {
@@ -5170,6 +5173,9 @@ fn end_of_turn_future_sight(
                                     new_item: Items::NONE,
                                 }));
                         }
+                    }
+                    if damage >= defender.hp && defender.hp > 0 && is_enduring {
+                        damage = defender.hp - 1;
                     }
                     damage = cmp::min(damage, defender.hp);
                     let future_sight_damage_instruction = Instruction::Damage(DamageInstruction {
