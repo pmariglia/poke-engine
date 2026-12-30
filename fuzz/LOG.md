@@ -361,6 +361,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Custap Berry is also eaten on the turn its holder recharges.**
 - **Magician activates after the abilities of the target**, so it steals back an item taken by Pickpocket.
 - **Focus Sash, Sturdy and Endure survive Counter, Mirror Coat, Metal Burst and Comeuppance.** Sturdy does not work against the holder of Neutralizing Gas.
+- **Rock Head and Magic Guard prevent recoil when the hit knocks out the holder of Neutralizing Gas.**
 
 ## Existing tests that were changed
 

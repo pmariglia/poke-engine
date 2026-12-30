@@ -841,6 +841,22 @@ fn restart_ability_after_neutralizing_gas(
     state.get_side(&holder_side_ref).get_active().ability = Abilities::NEUTRALIZINGGAS;
 }
 
+fn avoids_recoil_after_neutralizing_gas(
+    state: &State,
+    choice: &Choice,
+    attacking_side_ref: &SideReference,
+) -> bool {
+    let (attacking_side, defending_side) = state.get_both_sides_immutable(attacking_side_ref);
+    let defender = defending_side.get_active_immutable();
+    defender.hp <= 0
+        && defender.ability == Abilities::NEUTRALIZINGGAS
+        && choice.move_id != Choices::STRUGGLE
+        && matches!(
+            attacking_side.get_active_immutable().ability,
+            Abilities::MAGICGUARD | Abilities::ROCKHEAD
+        )
+}
+
 fn neutralizing_gas_holder(state: &State) -> Option<SideReference> {
     [SideReference::SideOne, SideReference::SideTwo]
         .iter()
@@ -2644,7 +2660,10 @@ fn generate_instructions_from_damage(
             }
         }
 
-        if let Some(recoil_fraction) = choice.recoil {
+        let recoil = choice
+            .recoil
+            .filter(|_| !avoids_recoil_after_neutralizing_gas(&state, choice, attacking_side_ref));
+        if let Some(recoil_fraction) = recoil {
             if state.get_side(attacking_side_ref).get_active().hp > 0 {
                 berry_end_of_turn(state, attacking_side_ref, incoming_instructions);
             }

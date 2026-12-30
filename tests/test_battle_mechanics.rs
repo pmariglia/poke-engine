@@ -25277,6 +25277,28 @@ fn test_focussash_survives_mirrorcoat() {
     assert_eq!(Items::NONE, state.side_one.get_active().item);
 }
 
+#[cfg(any(feature = "gen8", feature = "gen9"))]
+#[test]
+fn test_rockhead_prevents_recoil_after_knocking_out_neutralizinggas_holder() {
+    for (target_hp, takes_recoil) in [(1, false), (1000, true)] {
+        let mut state = State::default();
+        state.side_one.get_active().ability = Abilities::ROCKHEAD;
+        state.side_two.get_active().ability = Abilities::NEUTRALIZINGGAS;
+        state.side_two.get_active().hp = target_hp;
+        state.side_two.get_active().maxhp = 1000;
+
+        let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+            &mut state,
+            Choices::DOUBLEEDGE,
+            Choices::SPLASH,
+        );
+
+        assert_eq!(1, vec_of_instructions.len());
+        state.apply_instructions(&vec_of_instructions[0].instruction_list);
+        assert_eq!(takes_recoil, state.side_one.get_active().hp < 100);
+    }
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();
