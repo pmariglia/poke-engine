@@ -339,6 +339,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Steel Beam costs half of max HP when it misses or is blocked by Protect.**
 - **Focus Sash and Sturdy survive Future Sight.**
 - **Soak makes its target a pure Water type.** It did nothing.
+- **Skill Swap swaps the abilities and activates them.** It did nothing.
 
 ## Existing tests that were changed
 

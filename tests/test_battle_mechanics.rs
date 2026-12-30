@@ -24719,6 +24719,42 @@ fn test_soak_changes_the_type_of_the_target() {
 }
 
 #[test]
+fn test_skillswap_swaps_abilities_and_activates_them() {
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::LEVITATE;
+    state.side_two.get_active().ability = Abilities::INTIMIDATE;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SKILLSWAP,
+        Choices::SPLASH,
+    );
+
+    assert_eq!(1, vec_of_instructions.len());
+    state.apply_instructions(&vec_of_instructions[0].instruction_list);
+    assert_eq!(Abilities::INTIMIDATE, state.side_one.get_active().ability);
+    assert_eq!(Abilities::LEVITATE, state.side_two.get_active().ability);
+    assert_eq!(-1, state.side_two.attack_boost);
+}
+
+#[test]
+fn test_skillswap_fails_with_multitype() {
+    let mut state = State::default();
+    state.side_one.get_active().ability = Abilities::LEVITATE;
+    state.side_two.get_active().ability = Abilities::MULTITYPE;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SKILLSWAP,
+        Choices::SPLASH,
+    );
+
+    assert_eq!(1, vec_of_instructions.len());
+    state.apply_instructions(&vec_of_instructions[0].instruction_list);
+    assert_eq!(Abilities::LEVITATE, state.side_one.get_active().ability);
+}
+
+#[test]
 fn test_technician() {
     let mut state = State::default();
     state.side_one.get_active().ability = Abilities::TECHNICIAN;

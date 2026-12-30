@@ -1,5 +1,5 @@
 use super::abilities::{
-    ability_after_damage_hit, ignores_target_ability, restore_ice_face,
+    ability_after_damage_hit, ignores_target_ability, restore_ice_face, skill_swap,
     soulheart_after_indirect_faint, target_item_can_be_removed, Abilities,
 };
 use super::damage_calc::move_type_effectiveness;
@@ -2095,6 +2095,7 @@ pub fn choice_special_effect(
                 }
             }
         }
+        Choices::SKILLSWAP => skill_swap(state, attacking_side_ref, instructions),
         Choices::SOAK => {
             let target_side_ref = match choice.target {
                 MoveTarget::User => *attacking_side_ref,

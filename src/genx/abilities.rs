@@ -15,8 +15,8 @@ use crate::instruction::{
     ApplyVolatileStatusInstruction, BoostInstruction, ChangeAbilityInstruction,
     ChangeItemInstruction, ChangeSideConditionInstruction, ChangeTerrain, ChangeType,
     ChangeVolatileStatusDurationInstruction, ChangeWeather, DamageInstruction,
-    FormeChangeInstruction, HealInstruction, Instruction, StateInstructions,
-    ToggleAbilityTriggeredInstruction,
+    FormeChangeInstruction, HealInstruction, Instruction, RemoveVolatileStatusInstruction,
+    StateInstructions, ToggleAbilityTriggeredInstruction,
 };
 use crate::pokemon::PokemonName;
 use crate::state::{
@@ -1800,6 +1800,92 @@ pub fn ability_end_of_turn(
             }
         }
         _ => {}
+    }
+}
+
+fn can_be_skill_swapped(ability: Abilities) -> bool {
+    !matches!(
+        ability,
+        Abilities::ASONEGLASTRIER
+            | Abilities::ASONESPECTRIER
+            | Abilities::BATTLEBOND
+            | Abilities::COMATOSE
+            | Abilities::COMMANDER
+            | Abilities::DISGUISE
+            | Abilities::EMBODYASPECTCORNERSTONE
+            | Abilities::EMBODYASPECTHEARTHFLAME
+            | Abilities::EMBODYASPECTTEAL
+            | Abilities::EMBODYASPECTWELLSPRING
+            | Abilities::HUNGERSWITCH
+            | Abilities::ICEFACE
+            | Abilities::ILLUSION
+            | Abilities::MULTITYPE
+            | Abilities::NEUTRALIZINGGAS
+            | Abilities::POISONPUPPETEER
+            | Abilities::POWERCONSTRUCT
+            | Abilities::PROTOSYNTHESIS
+            | Abilities::QUARKDRIVE
+            | Abilities::RKSSYSTEM
+            | Abilities::SCHOOLING
+            | Abilities::SHIELDSDOWN
+            | Abilities::STANCECHANGE
+            | Abilities::TERAFORMZERO
+            | Abilities::TERASHELL
+            | Abilities::TERASHIFT
+            | Abilities::WONDERGUARD
+            | Abilities::ZENMODE
+            | Abilities::ZEROTOHERO
+    )
+}
+
+pub fn skill_swap(
+    state: &mut State,
+    attacking_side_ref: &SideReference,
+    instructions: &mut StateInstructions,
+) {
+    let (attacking_side, defending_side) = state.get_both_sides(attacking_side_ref);
+    let attacker = attacking_side.get_active();
+    let defender = defending_side.get_active();
+    let (attacker_ability, defender_ability) = (attacker.ability, defender.ability);
+    if defender.hp == 0
+        || !can_be_skill_swapped(attacker_ability)
+        || !can_be_skill_swapped(defender_ability)
+        || (cfg!(any(feature = "gen4", feature = "gen5")) && attacker_ability == defender_ability)
+    {
+        return;
+    }
+    let target_side_ref = attacking_side_ref.get_other_side();
+    for (side_ref, old_ability, new_ability) in [
+        (*attacking_side_ref, attacker_ability, defender_ability),
+        (target_side_ref, defender_ability, attacker_ability),
+    ] {
+        let side = state.get_side(&side_ref);
+        if old_ability == Abilities::FLASHFIRE
+            && side
+                .volatile_statuses
+                .remove_with_check(&PokemonVolatileStatus::FLASHFIRE)
+        {
+            instructions
+                .instruction_list
+                .push(Instruction::RemoveVolatileStatus(
+                    RemoveVolatileStatusInstruction {
+                        side_ref,
+                        volatile_status: PokemonVolatileStatus::FLASHFIRE,
+                    },
+                ));
+        }
+        if old_ability != new_ability {
+            side.get_active().ability = new_ability;
+            instructions
+                .instruction_list
+                .push(Instruction::ChangeAbility(ChangeAbilityInstruction {
+                    side_ref,
+                    ability_change: new_ability as i16 - old_ability as i16,
+                }));
+        }
+    }
+    for side_ref in [target_side_ref, *attacking_side_ref] {
+        ability_on_switch_in(state, &side_ref, instructions);
     }
 }
 
