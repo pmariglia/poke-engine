@@ -875,29 +875,89 @@ pub fn ability_after_damage_hit(
         _ => {}
     }
     defender_ability_after_damage_hit(state, choice, side_ref, damage_dealt, instructions);
-    if state
-        .get_side_immutable(side_ref)
-        .get_active_immutable()
-        .ability
-        == Abilities::MAGICIAN
-        && choice.move_id != Choices::KNOCKOFF
+}
+
+pub fn steal_items_after_move(
+    state: &mut State,
+    choice: &mut Choice,
+    side_ref: &SideReference,
+    instructions: &mut StateInstructions,
+) {
+    let (attacking_side, defending_side) = state.get_both_sides_immutable(side_ref);
+    let attacker = attacking_side.get_active_immutable();
+    let defender = defending_side.get_active_immutable();
+    let has_pickpocket = defender.ability == Abilities::PICKPOCKET;
+    let has_magician = attacker.ability == Abilities::MAGICIAN;
+    if !(has_pickpocket || has_magician)
+        || suppresses_abilities(attacker)
+        || suppresses_abilities(defender)
     {
-        magician_steals_item(state, side_ref, damage_dealt, instructions);
+        return;
+    }
+    if has_pickpocket {
+        pickpocket_steals_item(state, choice, side_ref, instructions);
+    }
+    if has_magician {
+        magician_steals_item(state, side_ref, instructions);
+    }
+}
+
+fn pickpocket_steals_item(
+    state: &mut State,
+    choice: &mut Choice,
+    side_ref: &SideReference,
+    instructions: &mut StateInstructions,
+) {
+    let (attacking_side, defending_side) = state.get_both_sides(side_ref);
+    let attacking_pkmn = attacking_side.get_active();
+    let defending_pkmn = defending_side.get_active();
+    let stolen_item = attacking_pkmn.item;
+    if !choice.flags.contact
+        || choice.flags.drag
+        || defending_pkmn.hp <= 0
+        || defending_pkmn.item != Items::NONE
+        || stolen_item == Items::NONE
+        || !attacking_pkmn.item_can_be_removed()
+    {
+        return;
+    }
+    instructions
+        .instruction_list
+        .push(Instruction::ChangeItem(ChangeItemInstruction {
+            side_ref: side_ref.get_other_side(),
+            current_item: Items::NONE,
+            new_item: stolen_item,
+        }));
+    instructions
+        .instruction_list
+        .push(Instruction::ChangeItem(ChangeItemInstruction {
+            side_ref: *side_ref,
+            current_item: stolen_item,
+            new_item: Items::NONE,
+        }));
+    defending_pkmn.item = stolen_item;
+    attacking_pkmn.item = Items::NONE;
+    if is_choice_item(stolen_item) {
+        state.re_enable_disabled_moves(side_ref, &mut instructions.instruction_list);
+    }
+    if stolen_item == Items::LIFEORB {
+        if let Some(secondaries) = &mut choice.secondaries {
+            secondaries.retain(|s| {
+                s.target != MoveTarget::User
+                    || !matches!(s.effect, Effect::Heal(amount) if amount < 0.0)
+            });
+        }
     }
 }
 
 fn magician_steals_item(
     state: &mut State,
     side_ref: &SideReference,
-    damage_dealt: i16,
     instructions: &mut StateInstructions,
 ) {
     let (attacking_side, defending_side) = state.get_both_sides(side_ref);
     let active_pkmn = attacking_side.get_active();
-    if damage_dealt > 0
-        && active_pkmn.item == Items::NONE
-        && defending_side.get_active_immutable().hp > 0
-    {
+    if active_pkmn.item == Items::NONE && defending_side.get_active_immutable().hp > 0 {
         berry_end_of_turn(state, &side_ref.get_other_side(), instructions);
     }
     let (attacking_side, defending_side) = state.get_both_sides(side_ref);
@@ -906,7 +966,7 @@ fn magician_steals_item(
         .volatile_statuses
         .contains(&PokemonVolatileStatus::LOCKEDMOVE);
     let defending_pkmn = defending_side.get_active();
-    if damage_dealt > 0 && defending_pkmn.item_can_be_removed() && active_pkmn.item == Items::NONE {
+    if defending_pkmn.item_can_be_removed() && active_pkmn.item == Items::NONE {
         instructions
             .instruction_list
             .push(Instruction::ChangeItem(ChangeItemInstruction {
@@ -1036,36 +1096,6 @@ fn defender_ability_after_damage_hit(
                 });
                 defending_pkmn.types = (choice.move_type, PokemonType::TYPELESS);
                 instructions.instruction_list.push(change_type_instruction);
-            }
-        }
-        Abilities::PICKPOCKET => {
-            if damage_dealt > 0
-                && choice.flags.contact
-                && defending_pkmn.hp > 0
-                && defending_pkmn.item == Items::NONE
-                && attacking_pkmn.item != Items::NONE
-                && attacking_pkmn.item_can_be_removed()
-            {
-                let stolen_item = attacking_pkmn.item;
-                instructions.instruction_list.push(Instruction::ChangeItem(
-                    ChangeItemInstruction {
-                        side_ref: side_ref.get_other_side(),
-                        current_item: Items::NONE,
-                        new_item: stolen_item,
-                    },
-                ));
-                instructions.instruction_list.push(Instruction::ChangeItem(
-                    ChangeItemInstruction {
-                        side_ref: *side_ref,
-                        current_item: stolen_item,
-                        new_item: Items::NONE,
-                    },
-                ));
-                defending_pkmn.item = stolen_item;
-                attacking_pkmn.item = Items::NONE;
-                if is_choice_item(stolen_item) {
-                    state.re_enable_disabled_moves(side_ref, &mut instructions.instruction_list);
-                }
             }
         }
         Abilities::JUSTIFIED

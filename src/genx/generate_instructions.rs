@@ -6,7 +6,8 @@ use super::abilities::{
     ability_on_switch_in, ability_on_switch_out, ability_on_weather, ability_poison_heal,
     ability_unless_suppressed, has_protosynthesis_or_quarkdrive_volatile, ignores_target_ability,
     is_end_of_turn_ability, mold_breaker_ignores, protosynthesis_volatile_from_side,
-    quarkdrive_volatile_from_side, soulheart_after_indirect_faint, suppresses_abilities, Abilities,
+    quarkdrive_volatile_from_side, soulheart_after_indirect_faint, steal_items_after_move,
+    suppresses_abilities, Abilities,
 };
 use super::choice_effects::{
     charge_choice_to_volatile, choice_after_damage_hit, choice_before_move,
@@ -2623,11 +2624,6 @@ fn generate_instructions_from_damage(
                 .get_active_immutable()
                 .item
                 == Items::ROCKYHELMET;
-            let had_lifeorb = state
-                .get_side_immutable(attacking_side_ref)
-                .get_active_immutable()
-                .item
-                == Items::LIFEORB;
             ability_after_damage_hit(
                 &mut state,
                 choice,
@@ -2643,20 +2639,6 @@ fn generate_instructions_from_damage(
                     damage_dealt,
                     &mut incoming_instructions,
                 );
-            }
-            if had_lifeorb
-                && state
-                    .get_side_immutable(attacking_side_ref)
-                    .get_active_immutable()
-                    .item
-                    == Items::NONE
-            {
-                if let Some(secondaries) = &mut choice.secondaries {
-                    secondaries.retain(|s| {
-                        s.target != MoveTarget::User
-                            || !matches!(s.effect, Effect::Heal(amount) if amount < 0.0)
-                    });
-                }
             }
         }
 
@@ -6734,6 +6716,9 @@ fn run_move(
             }
         }
     } // end multi-hit
+    if does_damage && damage_amount > 0 && !hit_sub {
+        steal_items_after_move(state, choice, &attacking_side, &mut instructions);
+    }
     #[cfg(any(feature = "gen9", feature = "champions"))]
     if let Some(first_new_instruction) = field_before_move {
         end_field_abilities_after_change(state, first_new_instruction, &mut instructions);

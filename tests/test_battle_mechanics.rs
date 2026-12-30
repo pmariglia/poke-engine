@@ -25299,6 +25299,34 @@ fn test_rockhead_prevents_recoil_after_knocking_out_neutralizinggas_holder() {
     }
 }
 
+#[cfg(feature = "gen9")]
+#[test]
+fn test_pickpocket_steals_after_all_effects_of_the_move() {
+    for (choice, target_hp, attacker_item, target_item) in [
+        (Choices::TRIPLEAXEL, 60, Items::LEFTOVERS, Items::NONE),
+        (Choices::KNOCKOFF, 100, Items::NONE, Items::LEFTOVERS),
+    ] {
+        let mut state = State::default();
+        state.side_one.get_active().item = Items::LEFTOVERS;
+        state.side_two.get_active().ability = Abilities::PICKPOCKET;
+        state.side_two.get_active().hp = target_hp;
+        if choice == Choices::KNOCKOFF {
+            state.side_two.get_active().item = Items::CHOICEBAND;
+        }
+
+        let vec_of_instructions =
+            set_moves_on_pkmn_and_call_generate_instructions(&mut state, choice, Choices::SPLASH);
+
+        let hits = vec_of_instructions
+            .iter()
+            .max_by(|a, b| a.percentage.partial_cmp(&b.percentage).unwrap())
+            .unwrap();
+        state.apply_instructions(&hits.instruction_list);
+        assert_eq!(attacker_item, state.side_one.get_active().item);
+        assert_eq!(target_item, state.side_two.get_active().item);
+    }
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();

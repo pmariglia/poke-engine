@@ -1,6 +1,7 @@
 use super::abilities::{
     ability_after_damage_hit, ignores_target_ability, restore_ice_face, skill_swap,
-    soulheart_after_indirect_faint, suppresses_abilities, target_item_can_be_removed, Abilities,
+    soulheart_after_indirect_faint, steal_items_after_move, suppresses_abilities,
+    target_item_can_be_removed, Abilities,
 };
 use super::damage_calc::move_type_effectiveness;
 use super::generate_instructions::{
@@ -1760,6 +1761,7 @@ fn return_damage(
             instructions,
         );
     }
+    steal_items_after_move(state, choice, attacking_side_ref, instructions);
 }
 
 fn soak(state: &mut State, side_ref: SideReference, instructions: &mut StateInstructions) {

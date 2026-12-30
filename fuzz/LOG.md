@@ -362,6 +362,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Magician activates after the abilities of the target**, so it steals back an item taken by Pickpocket.
 - **Focus Sash, Sturdy and Endure survive Counter, Mirror Coat, Metal Burst and Comeuppance.** Sturdy does not work against the holder of Neutralizing Gas.
 - **Rock Head and Magic Guard prevent recoil when the hit knocks out the holder of Neutralizing Gas.**
+- **Pickpocket and Magician steal items after the whole move**, so not between the hits of Triple Axel, and after Knock Off removed an item.
 
 ## Existing tests that were changed
 
@@ -417,7 +418,6 @@ Each of these needs a design decision or new state, so I left the engine as it i
 - **Alluring Voice and Burning Jealousy** do not confuse or burn a target whose stats rose this turn.
 - **Confusion** cannot end on the turn its Pokemon wakes up.
 - **Encore** works on a Pokemon that has not moved yet because of paralysis, sleep or flinching. The engine records the chosen move even if it was not used. For the same reason Encore can fail when it should work: a sleeping Sableye that chose Encore was encored into its last used move.
-- **Knock Off into Pickpocket**: Pickpocket should steal the attacker's item after Knock Off removes its own.
 - **Dancer** does not copy dances that do damage, such as Revelation Dance. A copied dance also always works, while confusion or paralysis can stop it in Showdown. That needs a branch after the move of the opponent.
 - **Magic Bounce** does not reflect Whirlwind and Roar.
 - **Anger Shell** should not activate if a multi-hit move triggers a Sitrus Berry that heals above half HP.
