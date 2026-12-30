@@ -1726,6 +1726,38 @@ fn return_damage(
     );
 }
 
+fn soak(state: &mut State, side_ref: SideReference, instructions: &mut StateInstructions) {
+    let side = state.get_side(&side_ref);
+    let target = side.get_active();
+    let new_types = (PokemonType::WATER, PokemonType::TYPELESS);
+    if target.hp == 0 || target.terastallized || target.types == new_types {
+        return;
+    }
+    instructions
+        .instruction_list
+        .push(Instruction::ChangeType(ChangeType {
+            side_ref,
+            new_types,
+            old_types: target.types,
+        }));
+    target.types = new_types;
+    if !side
+        .volatile_statuses
+        .contains(&PokemonVolatileStatus::TYPECHANGE)
+    {
+        side.volatile_statuses
+            .insert(PokemonVolatileStatus::TYPECHANGE);
+        instructions
+            .instruction_list
+            .push(Instruction::ApplyVolatileStatus(
+                ApplyVolatileStatusInstruction {
+                    side_ref,
+                    volatile_status: PokemonVolatileStatus::TYPECHANGE,
+                },
+            ));
+    }
+}
+
 pub fn choice_special_effect(
     state: &mut State,
     choice: &mut Choice,
@@ -2062,6 +2094,18 @@ pub fn choice_special_effect(
                         .insert(PokemonVolatileStatus::PERISH4);
                 }
             }
+        }
+        Choices::SOAK => {
+            let target_side_ref = match choice.target {
+                MoveTarget::User => *attacking_side_ref,
+                MoveTarget::Opponent => {
+                    if substitute_blocks_status_move(attacking_side, defending_side) {
+                        return;
+                    }
+                    attacking_side_ref.get_other_side()
+                }
+            };
+            soak(state, target_side_ref, instructions);
         }
         Choices::TRICK | Choices::SWITCHEROO => {
             let defender_has_sub = substitute_blocks_status_move(attacking_side, defending_side);

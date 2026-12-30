@@ -24672,6 +24672,52 @@ fn test_sturdy_survives_futuresight() {
     assert_eq!(1, state.side_two.get_active().hp);
 }
 
+#[cfg(not(feature = "gen4"))]
+#[test]
+fn test_soak_changes_the_type_of_the_target() {
+    for (ability, has_substitute, side_one_type, side_two_type) in [
+        (
+            Abilities::NONE,
+            false,
+            PokemonType::NORMAL,
+            PokemonType::WATER,
+        ),
+        (
+            Abilities::NONE,
+            true,
+            PokemonType::NORMAL,
+            PokemonType::NORMAL,
+        ),
+        (
+            Abilities::MAGICBOUNCE,
+            false,
+            PokemonType::WATER,
+            PokemonType::NORMAL,
+        ),
+    ] {
+        let mut state = State::default();
+        state.side_two.get_active().ability = ability;
+        if has_substitute {
+            state
+                .side_two
+                .volatile_statuses
+                .insert(PokemonVolatileStatus::SUBSTITUTE);
+            state.side_two.substitute_health = 25;
+        }
+
+        let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+            &mut state,
+            Choices::SOAK,
+            Choices::SPLASH,
+        );
+
+        assert_eq!(1, vec_of_instructions.len());
+        state.apply_instructions(&vec_of_instructions[0].instruction_list);
+        assert_eq!(side_one_type, state.side_one.get_active().types.0);
+        assert_eq!(side_two_type, state.side_two.get_active().types.0);
+    }
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();
