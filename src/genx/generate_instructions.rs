@@ -2513,6 +2513,11 @@ fn generate_instructions_from_damage(
                     &mut incoming_instructions.instruction_list,
                 );
             }
+            let had_rocky_helmet = state
+                .get_side_immutable(&attacking_side_ref.get_other_side())
+                .get_active_immutable()
+                .item
+                == Items::ROCKYHELMET;
             let had_lifeorb = state
                 .get_side_immutable(attacking_side_ref)
                 .get_active_immutable()
@@ -2525,13 +2530,15 @@ fn generate_instructions_from_damage(
                 damage_dealt,
                 &mut incoming_instructions,
             );
-            rocky_helmet_after_damage_hit(
-                &mut state,
-                attacking_side_ref,
-                choice,
-                damage_dealt,
-                &mut incoming_instructions,
-            );
+            if had_rocky_helmet {
+                rocky_helmet_after_damage_hit(
+                    &mut state,
+                    attacking_side_ref,
+                    choice,
+                    damage_dealt,
+                    &mut incoming_instructions,
+                );
+            }
             if had_lifeorb
                 && state
                     .get_side_immutable(attacking_side_ref)

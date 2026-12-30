@@ -1009,14 +1009,10 @@ pub fn rocky_helmet_after_damage_hit(
     damage_dealt: i16,
     instructions: &mut StateInstructions,
 ) {
-    let (attacking_side, defending_side) = state.get_both_sides(attacking_side_ref);
-    if damage_dealt <= 0
-        || !choice.flags.contact
-        || defending_side.get_active_immutable().item != Items::ROCKYHELMET
-    {
+    if damage_dealt <= 0 || !choice.flags.contact {
         return;
     }
-    let attacker = attacking_side.get_active();
+    let attacker = state.get_side(attacking_side_ref).get_active();
     let damage = cmp::min(attacker.maxhp / 6, attacker.hp);
     if attacker.ability != Abilities::MAGICGUARD && damage > 0 {
         attacker.hp -= damage;

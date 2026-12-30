@@ -24857,6 +24857,25 @@ fn test_guarddog_raises_attack_against_intimidate() {
     assert_eq!(1, state.side_two.attack_boost);
 }
 
+#[cfg(feature = "gen9")]
+#[test]
+fn test_rockyhelmet_stolen_by_pickpocket_does_not_hurt_the_attacker() {
+    let mut state = State::default();
+    state.side_one.get_active().item = Items::ROCKYHELMET;
+    state.side_two.get_active().ability = Abilities::PICKPOCKET;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::TACKLE,
+        Choices::SPLASH,
+    );
+
+    assert_eq!(1, vec_of_instructions.len());
+    state.apply_instructions(&vec_of_instructions[0].instruction_list);
+    assert_eq!(Items::ROCKYHELMET, state.side_two.get_active().item);
+    assert_eq!(100, state.side_one.get_active().hp);
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();

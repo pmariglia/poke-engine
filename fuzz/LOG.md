@@ -345,6 +345,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Knock Off is still boosted when its target eats a Colbur Berry**, because Showdown applies the boost first.
 - **Covert Cloak only stops secondary effects on its holder.** Rapid Spin and Fiery Dance did not boost their user.
 - **Guard Dog raises Attack instead of losing it to Intimidate.**
+- **A Rocky Helmet stolen by Pickpocket does not hurt the attacker it was stolen from.**
 
 ## Existing tests that were changed
 

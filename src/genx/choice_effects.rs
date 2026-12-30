@@ -1713,6 +1713,7 @@ fn return_damage(
             side_ref: target_side_ref,
             damage_amount,
         }));
+    let had_rocky_helmet = target.item == Items::ROCKYHELMET;
     ability_after_damage_hit(
         state,
         choice,
@@ -1720,13 +1721,15 @@ fn return_damage(
         damage_amount,
         instructions,
     );
-    rocky_helmet_after_damage_hit(
-        state,
-        attacking_side_ref,
-        choice,
-        damage_amount,
-        instructions,
-    );
+    if had_rocky_helmet {
+        rocky_helmet_after_damage_hit(
+            state,
+            attacking_side_ref,
+            choice,
+            damage_amount,
+            instructions,
+        );
+    }
 }
 
 fn soak(state: &mut State, side_ref: SideReference, instructions: &mut StateInstructions) {
