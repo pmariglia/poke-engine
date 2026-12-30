@@ -366,6 +366,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Neutralizing Gas stops abilities that change or prevent stat changes**, such as Contrary, Clear Body and Defiant, **and Heatproof's halved burn damage**.
 - **Confusion does not end on a turn in which Taunt or Heal Block prevents the move.**
 - **A frozen Pokemon that flinches is not thawed by its own move.**
+- **Leech Seed, trapping moves, Salt Cure and Curse deal damage in speed order**, not in the order in which the Pokemon moved.
 
 ## Existing tests that were changed
 

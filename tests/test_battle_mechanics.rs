@@ -25427,6 +25427,33 @@ fn test_flinching_prevents_a_move_from_thawing_its_user() {
     assert_eq!(PokemonStatus::FREEZE, state.side_one.get_active().status);
 }
 
+#[cfg(feature = "gen9")]
+#[test]
+fn test_residual_damage_is_dealt_in_speed_order_after_a_priority_move() {
+    let mut state = State::default();
+    state.side_one.get_active().hp = 5;
+    state.side_one.get_active().speed = 200;
+    state
+        .side_one
+        .volatile_statuses
+        .insert(PokemonVolatileStatus::SALTCURE);
+    state
+        .side_two
+        .volatile_statuses
+        .insert(PokemonVolatileStatus::PARTIALLYTRAPPED);
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SPLASH,
+        Choices::PROTECT,
+    );
+
+    assert_eq!(1, vec_of_instructions.len());
+    state.apply_instructions(&vec_of_instructions[0].instruction_list);
+    assert_eq!(0, state.side_one.get_active().hp);
+    assert_eq!(100, state.side_two.get_active().hp);
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();

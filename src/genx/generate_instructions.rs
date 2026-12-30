@@ -6276,8 +6276,17 @@ fn add_end_of_turn_instructions(
         | state.side_two.volatile_statuses.0)
         & RESIDUAL_DAMAGE_VOLATILES
         != 0;
+    let sides_by_speed = if any_residual_volatile {
+        match faster_side(state) {
+            Some(SideReference::SideOne) => [&SideReference::SideOne, &SideReference::SideTwo],
+            Some(SideReference::SideTwo) => [&SideReference::SideTwo, &SideReference::SideOne],
+            None => sides,
+        }
+    } else {
+        sides
+    };
     if any_residual_volatile {
-        end_of_turn_leech_seed(state, sides, incoming_instructions);
+        end_of_turn_leech_seed(state, sides_by_speed, incoming_instructions);
     }
 
     if any_status {
@@ -6285,7 +6294,7 @@ fn add_end_of_turn_instructions(
     }
 
     if any_residual_volatile {
-        end_of_turn_residual_volatiles(state, sides, incoming_instructions);
+        end_of_turn_residual_volatiles(state, sides_by_speed, incoming_instructions);
     }
 
     for side_ref in sides {
