@@ -109,6 +109,16 @@ fn substitute_blocks_status_move(attacking_side: &Side, defending_side: &Side) -
             || attacking_side.get_active_immutable().ability != Abilities::INFILTRATOR)
 }
 
+pub fn reacting_move_fails(choice: &Choice, defender_choice: &Choice) -> bool {
+    match choice.move_id {
+        Choices::SUCKERPUNCH | Choices::THUNDERCLAP => {
+            !choice.first_move || defender_choice.category == MoveCategory::Status
+        }
+        Choices::UPPERHAND => !choice.first_move || defender_choice.priority <= 0,
+        _ => false,
+    }
+}
+
 pub fn focus_was_lost(defending_side: &Side) -> bool {
     matches!(
         defending_side.damage_dealt.move_category,
@@ -792,14 +802,9 @@ pub fn modify_choice(
             let hp_ratio = attacker.hp as f32 / attacker.maxhp as f32;
             attacker_choice.base_power = (attacker_choice.base_power * hp_ratio).floor().max(1.0);
         }
-        Choices::SUCKERPUNCH | Choices::THUNDERCLAP => {
-            if !attacker_choice.first_move || defender_choice.category == MoveCategory::Status {
+        Choices::SUCKERPUNCH | Choices::THUNDERCLAP | Choices::UPPERHAND => {
+            if reacting_move_fails(attacker_choice, defender_choice) {
                 attacker_choice.remove_all_effects();
-            }
-        }
-        Choices::UPPERHAND => {
-            if !(attacker_choice.first_move && defender_choice.priority > 0) {
-                attacker_choice.remove_all_effects()
             }
         }
         Choices::COLLISIONCOURSE | Choices::ELECTRODRIFT => {

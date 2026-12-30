@@ -334,6 +334,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Endure, Baneful Bunker, Spiky Shield, Silk Trap and Burning Bulwark fail when the opponent switches**, like Protect.
 - **Smack Down and Thousand Arrows only ground a Flying type or a Pokemon with Levitate or Magnet Rise.**
 - **Air Balloon pops as soon as its holder is hit**, so Pickpocket can steal an item and Magician can not steal the balloon.
+- **Protean and Libero do not change type when Sucker Punch, Thunderclap or Upper Hand fails.**
 
 ## Existing tests that were changed
 

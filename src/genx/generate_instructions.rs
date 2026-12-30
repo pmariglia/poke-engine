@@ -11,7 +11,7 @@ use super::abilities::{
 use super::choice_effects::{
     charge_choice_to_volatile, choice_after_damage_hit, choice_before_move,
     choice_before_status_checks, choice_hazard_clear, choice_special_effect, disguise_was_broken,
-    focus_was_lost, modify_choice, user_can_finish_move,
+    focus_was_lost, modify_choice, reacting_move_fails, user_can_finish_move,
 };
 use crate::choices::{
     Boost, Choices, Effect, Heal, MoveTarget, MultiHitMove, Secondary, SideCondition, StatBoosts,
@@ -2929,6 +2929,7 @@ fn before_move(
         choice,
         attacking_side,
         hits_target,
+        reacting_move_fails(choice, defender_choice),
         incoming_instructions,
     );
     item_before_move(state, choice, attacking_side, incoming_instructions);

@@ -24567,6 +24567,28 @@ fn test_pickpocket_steals_after_airballoon_pops() {
     assert_eq!(Items::LEFTOVERS, state.side_two.get_active().item);
 }
 
+#[cfg(any(feature = "gen6", feature = "gen7", feature = "gen8", feature = "gen9"))]
+#[test]
+fn test_protean_does_not_change_type_when_suckerpunch_fails() {
+    for (opponent_move, expected_type) in [
+        (Choices::SPLASH, PokemonType::NORMAL),
+        (Choices::TACKLE, PokemonType::DARK),
+    ] {
+        let mut state = State::default();
+        state.side_one.get_active().ability = Abilities::PROTEAN;
+
+        let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+            &mut state,
+            Choices::SUCKERPUNCH,
+            opponent_move,
+        );
+
+        assert_eq!(1, vec_of_instructions.len());
+        state.apply_instructions(&vec_of_instructions[0].instruction_list);
+        assert_eq!(expected_type, state.side_one.get_active().types.0);
+    }
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();

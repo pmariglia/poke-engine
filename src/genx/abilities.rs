@@ -548,6 +548,7 @@ pub fn ability_before_move(
     choice: &mut Choice,
     side_ref: &SideReference,
     hits_target: bool,
+    move_fails: bool,
     instructions: &mut StateInstructions,
 ) {
     let (attacking_side, defending_side) = state.get_both_sides(side_ref);
@@ -665,7 +666,7 @@ pub fn ability_before_move(
             }
         }
         #[cfg(any(feature = "gen9", feature = "champions"))]
-        Abilities::PROTEAN | Abilities::LIBERO => {
+        Abilities::PROTEAN | Abilities::LIBERO if !move_fails => {
             if !attacking_side
                 .volatile_statuses
                 .contains(&PokemonVolatileStatus::TYPECHANGE)
@@ -699,7 +700,7 @@ pub fn ability_before_move(
             }
         }
         #[cfg(any(feature = "gen6", feature = "gen7", feature = "gen8"))]
-        Abilities::PROTEAN | Abilities::LIBERO => {
+        Abilities::PROTEAN | Abilities::LIBERO if !move_fails => {
             if active_pkmn.types != (choice.move_type, PokemonType::TYPELESS)
                 && choice.move_type != PokemonType::TYPELESS
                 && !active_pkmn.terastallized
