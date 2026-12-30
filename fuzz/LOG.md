@@ -61,7 +61,7 @@ with LTO.
 
 Then gen9ou was played with a folder of 228 teams (`--teams`). Seeds 1 to 8 finish 1000 games each
 with no divergence on the final code, after fixing or omitting what they found. Only seed 7 was clean
-on the first run, so a new seed will probably still find something. About 5% of the steps are skipped,
+on the first run, so a new seed will probably still find something. About 6% of the steps are skipped,
 nearly all because of Red Card, Eject Button, Eject Pack and Sticky Barb. The search benchmark is now
 about as fast as 66c6096, or about 2% slower if 66c6096 is also built with LTO.
 
