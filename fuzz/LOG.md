@@ -325,6 +325,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Sitrus, Lum and status berries are eaten between the hits of a multi-hit move.**
 - **Air Balloon and Weakness Policy activate when their holder is hit by Future Sight.**
 - **Water Compaction activates on every hit of a multi-hit move.**
+- **A Sitrus Berry is eaten before Magician can steal it.**
 
 ## Existing tests that were changed
 

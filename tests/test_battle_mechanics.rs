@@ -24464,6 +24464,29 @@ fn test_watercompaction_activates_on_every_hit() {
     assert_eq!(6, state.side_two.defense_boost);
 }
 
+#[cfg(not(any(feature = "gen4", feature = "gen5")))]
+#[test]
+fn test_sitrusberry_is_eaten_before_magician_steals_it() {
+    for (hp, attacker_item) in [(60, Items::NONE), (1000, Items::SITRUSBERRY)] {
+        let mut state = State::default();
+        state.side_one.get_active().ability = Abilities::MAGICIAN;
+        state.side_two.get_active().item = Items::SITRUSBERRY;
+        state.side_two.get_active().hp = hp;
+        state.side_two.get_active().maxhp = hp.max(100);
+
+        let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+            &mut state,
+            Choices::TACKLE,
+            Choices::SPLASH,
+        );
+
+        assert_eq!(1, vec_of_instructions.len());
+        state.apply_instructions(&vec_of_instructions[0].instruction_list);
+        assert_eq!(attacker_item, state.side_one.get_active().item);
+        assert_eq!(Items::NONE, state.side_two.get_active().item);
+    }
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();

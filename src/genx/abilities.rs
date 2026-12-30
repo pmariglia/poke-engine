@@ -818,6 +818,14 @@ pub fn ability_after_damage_hit(
             }
         }
         Abilities::MAGICIAN => {
+            if damage_dealt > 0
+                && active_pkmn.item == Items::NONE
+                && defending_side.get_active_immutable().hp > 0
+            {
+                berry_end_of_turn(state, &side_ref.get_other_side(), instructions);
+            }
+            let (attacking_side, defending_side) = state.get_both_sides(side_ref);
+            let active_pkmn = attacking_side.get_active();
             let defender_is_locked = defending_side
                 .volatile_statuses
                 .contains(&PokemonVolatileStatus::LOCKEDMOVE);
