@@ -24635,6 +24635,44 @@ fn test_steelbeam_costs_half_hp_when_it_misses_or_is_blocked() {
 }
 
 #[test]
+fn test_focussash_survives_futuresight() {
+    let mut state = State::default();
+    state.side_one.future_sight = (1, PokemonIndex::P0);
+    state.side_one.get_active().special_attack = 1000;
+    state.side_two.get_active().item = Items::FOCUSSASH;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SPLASH,
+        Choices::SPLASH,
+    );
+
+    assert_eq!(1, vec_of_instructions.len());
+    state.apply_instructions(&vec_of_instructions[0].instruction_list);
+    assert_eq!(1, state.side_two.get_active().hp);
+    assert_eq!(Items::NONE, state.side_two.get_active().item);
+}
+
+#[cfg(not(feature = "gen4"))]
+#[test]
+fn test_sturdy_survives_futuresight() {
+    let mut state = State::default();
+    state.side_one.future_sight = (1, PokemonIndex::P0);
+    state.side_one.get_active().special_attack = 1000;
+    state.side_two.get_active().ability = Abilities::STURDY;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SPLASH,
+        Choices::SPLASH,
+    );
+
+    assert_eq!(1, vec_of_instructions.len());
+    state.apply_instructions(&vec_of_instructions[0].instruction_list);
+    assert_eq!(1, state.side_two.get_active().hp);
+}
+
+#[test]
 fn test_technician() {
     let mut state = State::default();
     state.side_one.get_active().ability = Abilities::TECHNICIAN;

@@ -5038,6 +5038,21 @@ fn end_of_turn_future_sight(
                     }
                 } else {
                     let defender = defending_side.get_active();
+                    if damage >= defender.hp && defender.hp == defender.maxhp && defender.hp > 0 {
+                        if !cfg!(feature = "gen4") && defender.ability == Abilities::STURDY {
+                            damage = defender.hp - 1;
+                        } else if defender.item == Items::FOCUSSASH {
+                            damage = defender.hp - 1;
+                            defender.item = Items::NONE;
+                            incoming_instructions
+                                .instruction_list
+                                .push(Instruction::ChangeItem(ChangeItemInstruction {
+                                    side_ref: side_ref.get_other_side(),
+                                    current_item: Items::FOCUSSASH,
+                                    new_item: Items::NONE,
+                                }));
+                        }
+                    }
                     damage = cmp::min(damage, defender.hp);
                     let future_sight_damage_instruction = Instruction::Damage(DamageInstruction {
                         side_ref: side_ref.get_other_side(),
