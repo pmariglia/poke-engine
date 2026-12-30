@@ -340,6 +340,10 @@ fn damage_reduction_berry(
                 new_item: Items::NONE,
             }));
         defending_pkmn.item = Items::NONE;
+        #[cfg(not(any(feature = "gen4", feature = "gen5")))]
+        if choice.move_id == Choices::KNOCKOFF {
+            choice.base_power = (choice.base_power * 1.5).floor();
+        }
         choice.base_power /= 2.0;
     }
 }

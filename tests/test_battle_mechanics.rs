@@ -24800,6 +24800,28 @@ fn test_resist_berries_are_not_eaten_against_moves_without_calculated_damage() {
     }
 }
 
+#[cfg(feature = "gen9")]
+#[test]
+fn test_knockoff_is_still_boosted_when_colburberry_is_eaten() {
+    let damage_with_item = |item: Items| {
+        let mut state = State::default();
+        state.side_two.get_active().hp = 1000;
+        state.side_two.get_active().maxhp = 1000;
+        state.side_two.get_active().types = (PokemonType::GHOST, PokemonType::TYPELESS);
+        state.side_two.get_active().item = item;
+        let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+            &mut state,
+            Choices::KNOCKOFF,
+            Choices::SPLASH,
+        );
+        state.apply_instructions(&vec_of_instructions[0].instruction_list);
+        1000 - state.side_two.get_active().hp
+    };
+
+    let difference = damage_with_item(Items::LIFEORB) - 2 * damage_with_item(Items::COLBURBERRY);
+    assert!(difference.abs() <= 4);
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();
