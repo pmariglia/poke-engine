@@ -835,49 +835,6 @@ pub fn ability_after_damage_hit(
                 );
             }
         }
-        Abilities::MAGICIAN if choice.move_id != Choices::KNOCKOFF => {
-            if damage_dealt > 0
-                && active_pkmn.item == Items::NONE
-                && defending_side.get_active_immutable().hp > 0
-            {
-                berry_end_of_turn(state, &side_ref.get_other_side(), instructions);
-            }
-            let (attacking_side, defending_side) = state.get_both_sides(side_ref);
-            let active_pkmn = attacking_side.get_active();
-            let defender_is_locked = defending_side
-                .volatile_statuses
-                .contains(&PokemonVolatileStatus::LOCKEDMOVE);
-            let defending_pkmn = defending_side.get_active();
-            if damage_dealt > 0
-                && defending_pkmn.item_can_be_removed()
-                && active_pkmn.item == Items::NONE
-            {
-                instructions.instruction_list.push(Instruction::ChangeItem(
-                    ChangeItemInstruction {
-                        side_ref: *side_ref,
-                        current_item: active_pkmn.item,
-                        new_item: defending_pkmn.item,
-                    },
-                ));
-                active_pkmn.item = defending_pkmn.item;
-                instructions.instruction_list.push(Instruction::ChangeItem(
-                    ChangeItemInstruction {
-                        side_ref: side_ref.get_other_side(),
-                        current_item: defending_pkmn.item,
-                        new_item: Items::NONE,
-                    },
-                ));
-                let released_choice_lock =
-                    is_choice_item(defending_pkmn.item) && !defender_is_locked;
-                defending_pkmn.item = Items::NONE;
-                if released_choice_lock {
-                    state.re_enable_disabled_moves(
-                        &side_ref.get_other_side(),
-                        &mut instructions.instruction_list,
-                    );
-                }
-            }
-        }
         Abilities::MOXIE | Abilities::CHILLINGNEIGH | Abilities::ASONEGLASTRIER => {
             if damage_dealt > 0 && defending_side.get_active_immutable().hp == 0 {
                 apply_boost_instruction(
@@ -918,6 +875,62 @@ pub fn ability_after_damage_hit(
         _ => {}
     }
     defender_ability_after_damage_hit(state, choice, side_ref, damage_dealt, instructions);
+    if state
+        .get_side_immutable(side_ref)
+        .get_active_immutable()
+        .ability
+        == Abilities::MAGICIAN
+        && choice.move_id != Choices::KNOCKOFF
+    {
+        magician_steals_item(state, side_ref, damage_dealt, instructions);
+    }
+}
+
+fn magician_steals_item(
+    state: &mut State,
+    side_ref: &SideReference,
+    damage_dealt: i16,
+    instructions: &mut StateInstructions,
+) {
+    let (attacking_side, defending_side) = state.get_both_sides(side_ref);
+    let active_pkmn = attacking_side.get_active();
+    if damage_dealt > 0
+        && active_pkmn.item == Items::NONE
+        && defending_side.get_active_immutable().hp > 0
+    {
+        berry_end_of_turn(state, &side_ref.get_other_side(), instructions);
+    }
+    let (attacking_side, defending_side) = state.get_both_sides(side_ref);
+    let active_pkmn = attacking_side.get_active();
+    let defender_is_locked = defending_side
+        .volatile_statuses
+        .contains(&PokemonVolatileStatus::LOCKEDMOVE);
+    let defending_pkmn = defending_side.get_active();
+    if damage_dealt > 0 && defending_pkmn.item_can_be_removed() && active_pkmn.item == Items::NONE {
+        instructions
+            .instruction_list
+            .push(Instruction::ChangeItem(ChangeItemInstruction {
+                side_ref: *side_ref,
+                current_item: active_pkmn.item,
+                new_item: defending_pkmn.item,
+            }));
+        active_pkmn.item = defending_pkmn.item;
+        instructions
+            .instruction_list
+            .push(Instruction::ChangeItem(ChangeItemInstruction {
+                side_ref: side_ref.get_other_side(),
+                current_item: defending_pkmn.item,
+                new_item: Items::NONE,
+            }));
+        let released_choice_lock = is_choice_item(defending_pkmn.item) && !defender_is_locked;
+        defending_pkmn.item = Items::NONE;
+        if released_choice_lock {
+            state.re_enable_disabled_moves(
+                &side_ref.get_other_side(),
+                &mut instructions.instruction_list,
+            );
+        }
+    }
 }
 
 pub fn ability_after_future_sight(

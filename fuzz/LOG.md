@@ -359,6 +359,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Endure survives Future Sight.**
 - **Neutralizing Gas stops abilities that prevent status conditions, flinching or Taunt**, such as Purifying Salt.
 - **Custap Berry is also eaten on the turn its holder recharges.**
+- **Magician activates after the abilities of the target**, so it steals back an item taken by Pickpocket.
 
 ## Existing tests that were changed
 
