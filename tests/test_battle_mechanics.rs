@@ -24896,6 +24896,35 @@ fn test_magician_does_not_steal_the_item_removed_by_knockoff() {
 }
 
 #[test]
+fn test_status_moves_miss_a_semi_invulnerable_target() {
+    for (choice, is_taunted, spikes) in [(Choices::TAUNT, false, 0), (Choices::SPIKES, false, 1)] {
+        let mut state = State::default();
+        state.side_one.get_active().speed = 200;
+        state
+            .side_two
+            .volatile_statuses
+            .insert(PokemonVolatileStatus::PHANTOMFORCE);
+
+        let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+            &mut state,
+            choice,
+            Choices::PHANTOMFORCE,
+        );
+
+        assert_eq!(1, vec_of_instructions.len());
+        state.apply_instructions(&vec_of_instructions[0].instruction_list);
+        assert_eq!(
+            is_taunted,
+            state
+                .side_two
+                .volatile_statuses
+                .contains(&PokemonVolatileStatus::TAUNT)
+        );
+        assert_eq!(spikes, state.side_two.side_conditions.spikes);
+    }
+}
+
+#[test]
 fn test_technician() {
     let mut state = State::default();
     state.side_one.get_active().ability = Abilities::TECHNICIAN;

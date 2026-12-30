@@ -970,6 +970,19 @@ impl Side {
         }
         changed
     }
+    pub fn active_is_semi_invulnerable(&self) -> bool {
+        [
+            PokemonVolatileStatus::BOUNCE,
+            PokemonVolatileStatus::DIG,
+            PokemonVolatileStatus::DIVE,
+            PokemonVolatileStatus::FLY,
+            PokemonVolatileStatus::PHANTOMFORCE,
+            PokemonVolatileStatus::SHADOWFORCE,
+        ]
+        .iter()
+        .any(|v| self.volatile_statuses.contains(v))
+    }
+
     pub fn active_is_charging_move(&self) -> Option<PokemonMoveIndex> {
         const CHARGE_VOLATILES: &[(PokemonVolatileStatus, Choices)] = &[
             (PokemonVolatileStatus::BOUNCE, Choices::BOUNCE),

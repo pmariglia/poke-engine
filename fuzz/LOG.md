@@ -347,6 +347,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Guard Dog raises Attack instead of losing it to Intimidate.**
 - **A Rocky Helmet stolen by Pickpocket does not hurt the attacker it was stolen from.**
 - **Magician does not steal the item that Knock Off removes.**
+- **Status moves miss a target that is in the middle of Fly, Dig, Phantom Force and similar.** Taunt hit a Pokemon using Phantom Force.
 
 ## Existing tests that were changed
 

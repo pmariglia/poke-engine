@@ -2658,12 +2658,27 @@ fn explode_without_target(
 
 fn move_has_no_effect(state: &State, choice: &Choice, attacking_side_ref: &SideReference) -> bool {
     let (attacking_side, defending_side) = state.get_both_sides_immutable(attacking_side_ref);
+    let attacker = attacking_side.get_active_immutable();
     let defender = defending_side.get_active_immutable();
 
     #[cfg(not(any(feature = "gen4", feature = "gen5")))]
     if choice.flags.powder
         && choice.target == MoveTarget::Opponent
         && defender.has_type(&PokemonType::GRASS)
+    {
+        return true;
+    }
+
+    if choice.category == MoveCategory::Status
+        && choice.target == MoveTarget::Opponent
+        && choice.side_condition.is_none()
+        && (choice.flags.protect || choice.flags.reflectable)
+        && defending_side.active_is_semi_invulnerable()
+        && attacker.ability != Abilities::NOGUARD
+        && defender.ability != Abilities::NOGUARD
+        && !(choice.move_id == Choices::TOXIC
+            && !cfg!(any(feature = "gen4", feature = "gen5"))
+            && attacker.has_type(&PokemonType::POISON))
     {
         return true;
     }
