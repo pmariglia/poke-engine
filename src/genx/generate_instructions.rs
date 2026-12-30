@@ -47,7 +47,7 @@ use super::items::{
     berry_end_of_turn, is_choice_item, is_end_of_turn_item, is_residual_heal_item,
     item_after_future_sight, item_before_move, item_end_of_turn, item_modify_attack_against,
     item_modify_attack_being_used, item_on_residual_heal, item_on_switch_in,
-    prevents_eating_berries, rocky_helmet_after_damage_hit, Items,
+    prevents_eating_berries, rocky_helmet_after_damage_hit, use_terrain_seed, Items,
 };
 use super::state::{MoveChoice, PokemonVolatileStatus, Terrain, Weather};
 use crate::choices::{Choice, MoveCategory};
@@ -782,6 +782,11 @@ fn generate_instructions_from_switch_in_effects(
         protosynthesis_and_quarkdrive_after_field_change(state, incoming_instructions);
     }
     item_on_switch_in(state, &switching_side_ref, incoming_instructions);
+    use_terrain_seed(
+        state,
+        &switching_side_ref.get_other_side(),
+        incoming_instructions,
+    );
     for side_ref in [SideReference::SideOne, SideReference::SideTwo] {
         use_white_herb(state, side_ref, incoming_instructions);
     }
@@ -818,6 +823,7 @@ fn restart_ability_after_neutralizing_gas(
         }
         protosynthesis_and_quarkdrive_after_field_change(state, incoming_instructions);
     }
+    use_terrain_seed(state, &side_ref, incoming_instructions);
 
     state.get_side(&holder_side_ref).get_active().ability = Abilities::NEUTRALIZINGGAS;
 }
@@ -7035,6 +7041,9 @@ fn after_move_finish_applied(state: &mut State, state_instructions: &mut StateIn
         match active.item {
             Items::NONE => {}
             Items::WHITEHERB => use_white_herb(state, side_ref, state_instructions),
+            Items::ELECTRICSEED | Items::GRASSYSEED | Items::MISTYSEED | Items::PSYCHICSEED => {
+                use_terrain_seed(state, &side_ref, state_instructions)
+            }
             _ => {
                 if active.hp > 0 {
                     berry_end_of_turn(state, &side_ref, state_instructions);

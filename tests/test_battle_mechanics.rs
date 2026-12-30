@@ -25101,6 +25101,39 @@ fn test_payback_through_sleeptalk_is_boosted_when_moving_last() {
     assert!((damage_moving_last - 2 * damage_moving_first).abs() <= 3);
 }
 
+#[cfg(any(feature = "gen7", feature = "gen8", feature = "gen9"))]
+#[test]
+fn test_grassyseed_activates_when_the_opponent_sets_grassy_terrain() {
+    let mut state = State::default();
+    state.side_one.get_active().item = Items::GRASSYSEED;
+    state.side_two.pokemon[PokemonIndex::P1].ability = Abilities::GRASSYSURGE;
+
+    let vec_of_instructions = generate_instructions_with_state_assertion(
+        &mut state,
+        &MoveChoice::None,
+        &MoveChoice::Switch(PokemonIndex::P1),
+    );
+
+    assert_eq!(1, vec_of_instructions.len());
+    state.apply_instructions(&vec_of_instructions[0].instruction_list);
+    assert_eq!(Items::NONE, state.side_one.get_active().item);
+    assert_eq!(1, state.side_one.defense_boost);
+
+    let mut state = State::default();
+    state.side_one.get_active().item = Items::GRASSYSEED;
+
+    let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+        &mut state,
+        Choices::SPLASH,
+        Choices::GRASSYTERRAIN,
+    );
+
+    assert_eq!(1, vec_of_instructions.len());
+    state.apply_instructions(&vec_of_instructions[0].instruction_list);
+    assert_eq!(Items::NONE, state.side_one.get_active().item);
+    assert_eq!(1, state.side_one.defense_boost);
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();

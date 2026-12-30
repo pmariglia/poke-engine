@@ -1025,6 +1025,22 @@ pub fn rocky_helmet_after_damage_hit(
     }
 }
 
+pub fn use_terrain_seed(
+    state: &mut State,
+    side_ref: &SideReference,
+    instructions: &mut StateInstructions,
+) {
+    let active = state.get_side_immutable(side_ref).get_active_immutable();
+    if active.hp > 0
+        && matches!(
+            active.item,
+            Items::ELECTRICSEED | Items::GRASSYSEED | Items::MISTYSEED | Items::PSYCHICSEED
+        )
+    {
+        item_on_switch_in(state, side_ref, instructions);
+    }
+}
+
 pub fn item_on_switch_in(
     state: &mut State,
     side_ref: &SideReference,
