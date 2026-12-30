@@ -792,6 +792,18 @@ fn generate_instructions_from_switch_in_effects(
     }
 }
 
+fn has_embody_aspect_boost(side: &Side) -> bool {
+    match side.get_active_immutable().ability {
+        Abilities::EMBODYASPECTTEAL => side.speed_boost > 0,
+        Abilities::EMBODYASPECTWELLSPRING => side.special_defense_boost > 0,
+        Abilities::EMBODYASPECTHEARTHFLAME => side.attack_boost > 0,
+        Abilities::EMBODYASPECTCORNERSTONE => side.defense_boost > 0,
+        _ => false,
+    }
+}
+
+#[cold]
+#[inline(never)]
 fn restart_ability_after_neutralizing_gas(
     state: &mut State,
     holder_side_ref: SideReference,
@@ -803,6 +815,7 @@ fn restart_ability_after_neutralizing_gas(
     if active.hp <= 0
         || active.ability == Abilities::NEUTRALIZINGGAS
         || has_protosynthesis_or_quarkdrive_volatile(side)
+        || has_embody_aspect_boost(side)
         || side
             .volatile_statuses
             .contains(&PokemonVolatileStatus::SLOWSTART)

@@ -355,6 +355,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Payback through Sleep Talk is doubled when moving last.**
 - **Terrain seeds activate whenever their terrain starts**, not only when their holder switches in.
 - **Neutralizing Gas stops Magic Guard**, so its holder takes damage from status, hazards, weather and items.
+- **Embody Aspect does not boost again when Neutralizing Gas ends.** The engine does not know if it already activated, so it checks whether the stat is raised.
 
 ## Existing tests that were changed
 

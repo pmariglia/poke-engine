@@ -25155,6 +25155,27 @@ fn test_neutralizinggas_stops_magicguard() {
     }
 }
 
+#[cfg(feature = "gen9")]
+#[test]
+fn test_embodyaspect_does_not_activate_twice_when_neutralizinggas_ends() {
+    for special_defense_boost in [0, 1] {
+        let mut state = State::default();
+        state.side_one.get_active().ability = Abilities::NEUTRALIZINGGAS;
+        state.side_two.get_active().ability = Abilities::EMBODYASPECTWELLSPRING;
+        state.side_two.special_defense_boost = special_defense_boost;
+
+        let vec_of_instructions = generate_instructions_with_state_assertion(
+            &mut state,
+            &MoveChoice::Switch(PokemonIndex::P1),
+            &MoveChoice::None,
+        );
+
+        assert_eq!(1, vec_of_instructions.len());
+        state.apply_instructions(&vec_of_instructions[0].instruction_list);
+        assert_eq!(1, state.side_two.special_defense_boost);
+    }
+}
+
 #[test]
 fn test_technician() {
     let mut state = State::default();
