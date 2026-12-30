@@ -3319,6 +3319,9 @@ pub fn ability_modify_attack_against(
             if attacker_choice.move_type == PokemonType::GROUND
                 && attacker_choice.target == MoveTarget::Opponent
                 && attacker_choice.move_id != Choices::THOUSANDARROWS
+                && !defending_side
+                    .volatile_statuses
+                    .contains(&PokemonVolatileStatus::SMACKDOWN)
             {
                 attacker_choice.base_power = 0.0;
             }

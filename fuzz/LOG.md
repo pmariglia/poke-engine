@@ -351,6 +351,7 @@ allocations. The same 100 games still have no divergence and the same counts.
 - **Salac, Petaya and Liechi Berries are eaten as soon as HP is low enough**, not only before the next move of their holder.
 - **Neutralizing Gas also stops the boosts of Protosynthesis and Quark Drive and abilities that change Speed**, and it ends when its holder faints.
 - **The opponent's ability activates again when the holder of Neutralizing Gas leaves or faints**, such as Grassy Surge, Dauntless Shield and Quark Drive with a Booster Energy.
+- **A Pokemon grounded by Smack Down is hit by Ground moves and affected by terrain.**
 
 ## Existing tests that were changed
 

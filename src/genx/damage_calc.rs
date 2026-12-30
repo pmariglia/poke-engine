@@ -395,6 +395,18 @@ fn get_defending_types(
             defender_types = (defender_types.0, PokemonType::TYPELESS);
         }
     }
+    if attacking_choice.move_type == PokemonType::GROUND
+        && side
+            .volatile_statuses
+            .contains(&PokemonVolatileStatus::SMACKDOWN)
+    {
+        if defender_types.0 == PokemonType::FLYING {
+            defender_types = (PokemonType::TYPELESS, defender_types.1);
+        }
+        if defender_types.1 == PokemonType::FLYING {
+            defender_types = (defender_types.0, PokemonType::TYPELESS);
+        }
+    }
     defender_types
 }
 

@@ -1380,6 +1380,9 @@ pub fn item_modify_attack_against(
         Items::AIRBALLOON => {
             if attacking_choice.move_type == PokemonType::GROUND
                 && attacking_choice.move_id != Choices::THOUSANDARROWS
+                && !defending_side
+                    .volatile_statuses
+                    .contains(&PokemonVolatileStatus::SMACKDOWN)
             {
                 attacking_choice.base_power = 0.0;
             }

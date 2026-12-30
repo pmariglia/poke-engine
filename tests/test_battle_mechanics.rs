@@ -25029,6 +25029,39 @@ fn test_abilities_activate_once_when_neutralizinggas_holder_faints() {
 }
 
 #[test]
+fn test_ground_moves_hit_a_target_grounded_by_smackdown() {
+    for (types, ability) in [
+        ((PokemonType::NORMAL, PokemonType::FLYING), Abilities::NONE),
+        (
+            (PokemonType::NORMAL, PokemonType::TYPELESS),
+            Abilities::LEVITATE,
+        ),
+    ] {
+        for is_grounded in [false, true] {
+            let mut state = State::default();
+            state.side_two.get_active().types = types;
+            state.side_two.get_active().ability = ability;
+            if is_grounded {
+                state
+                    .side_two
+                    .volatile_statuses
+                    .insert(PokemonVolatileStatus::SMACKDOWN);
+            }
+
+            let vec_of_instructions = set_moves_on_pkmn_and_call_generate_instructions(
+                &mut state,
+                Choices::EARTHQUAKE,
+                Choices::SPLASH,
+            );
+
+            assert_eq!(1, vec_of_instructions.len());
+            state.apply_instructions(&vec_of_instructions[0].instruction_list);
+            assert_eq!(is_grounded, state.side_two.get_active().hp < 100);
+        }
+    }
+}
+
+#[test]
 fn test_technician() {
     let mut state = State::default();
     state.side_one.get_active().ability = Abilities::TECHNICIAN;

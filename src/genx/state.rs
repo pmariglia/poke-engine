@@ -836,6 +836,12 @@ const ALL_POKEMON_INDICES: [PokemonIndex; 6] = [
 impl Side {
     pub fn active_is_grounded(&self) -> bool {
         let active = self.get_active_immutable();
+        if self
+            .volatile_statuses
+            .contains(&PokemonVolatileStatus::SMACKDOWN)
+        {
+            return true;
+        }
         active.is_grounded()
             && (active.item == Items::IRONBALL
                 || !self
