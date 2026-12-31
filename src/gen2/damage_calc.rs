@@ -196,6 +196,7 @@ pub fn calculate_damage(
     let defender = defending_side.get_active_immutable();
 
     let (crit_attacking_stat, crit_defending_stat, boosted_attacking_stat, boosted_defending_stat);
+    // A crit ignores boosts, burn and screens, unless the attacker's boost is higher than the defender's
     let mut gen2_crit_ignore_effects = false;
     if choice.category == MoveCategory::Physical {
         boosted_attacking_stat =
@@ -204,11 +205,11 @@ pub fn calculate_damage(
             defending_side.calculate_boosted_stat(PokemonBoostableStat::Defense);
         if defending_side.defense_boost >= attacking_side.attack_boost {
             gen2_crit_ignore_effects = true;
-            crit_attacking_stat = boosted_attacking_stat;
-            crit_defending_stat = boosted_defending_stat;
-        } else {
             crit_attacking_stat = attacker.attack;
             crit_defending_stat = defender.defense;
+        } else {
+            crit_attacking_stat = boosted_attacking_stat;
+            crit_defending_stat = boosted_defending_stat;
         }
     } else {
         boosted_attacking_stat =
@@ -217,11 +218,11 @@ pub fn calculate_damage(
             defending_side.calculate_boosted_stat(PokemonBoostableStat::SpecialDefense);
         if defending_side.special_defense_boost >= attacking_side.special_attack_boost {
             gen2_crit_ignore_effects = true;
-            crit_attacking_stat = boosted_attacking_stat;
-            crit_defending_stat = boosted_defending_stat;
-        } else {
             crit_attacking_stat = attacker.special_attack;
             crit_defending_stat = defender.special_defense;
+        } else {
+            crit_attacking_stat = boosted_attacking_stat;
+            crit_defending_stat = boosted_defending_stat;
         }
     }
 
