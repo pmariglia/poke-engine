@@ -12,6 +12,7 @@ use poke_engine::instruction::{
     HealInstruction, Instruction, RemoveVolatileStatusInstruction, SetSleepTurnsInstruction,
     StateInstructions, SwitchInstruction,
 };
+use poke_engine::pokemon::PokemonName;
 use poke_engine::state::PokemonSideCondition;
 use poke_engine::state::{
     Move, PokemonIndex, PokemonMoveIndex, PokemonStatus, PokemonType, SideReference, State,
@@ -884,4 +885,35 @@ fn test_endeavor_when_attacker_hp_is_higher() {
         instruction_list: vec![],
     }];
     assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+#[test]
+fn test_metalpowder() {
+    let damage = |holder_defends: bool, move_id: Choices| -> i16 {
+        let mut state = State::default();
+        let side = if holder_defends {
+            &mut state.side_two
+        } else {
+            &mut state.side_one
+        };
+        side.get_active().id = PokemonName::DITTO;
+        side.get_active().item = Items::METALPOWDER;
+
+        let instructions =
+            set_moves_on_pkmn_and_call_generate_instructions(&mut state, move_id, Choices::SPLASH);
+        for instruction in &instructions[0].instruction_list {
+            if let Instruction::Damage(damage) = instruction {
+                return damage.damage_amount;
+            }
+        }
+        panic!("no damage: {:?}", instructions)
+    };
+
+    // Doubles the Defense of the holder, not its Special Defense
+    assert_eq!(24, damage(true, Choices::TACKLE));
+    assert_eq!(32, damage(true, Choices::WATERGUN));
+
+    // Does nothing when the holder attacks
+    assert_eq!(48, damage(false, Choices::TACKLE));
+    assert_eq!(32, damage(false, Choices::WATERGUN));
 }
