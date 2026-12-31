@@ -1,6 +1,7 @@
 #![cfg(feature = "gen2")]
 
-use poke_engine::choices::{Choices, MoveCategory};
+use poke_engine::choices::{Choices, MoveCategory, MOVES};
+use poke_engine::engine::damage_calc::{calculate_damage, DamageRolls};
 use poke_engine::engine::generate_instructions::generate_instructions_from_move_pair;
 use poke_engine::engine::items::Items;
 use poke_engine::engine::state::{MoveChoice, PokemonVolatileStatus};
@@ -1744,4 +1745,43 @@ fn test_superfang_at_1hp() {
         },
     ];
     assert_eq!(expected_instructions, vec_of_instructions);
+}
+
+fn tackle_crit_damage(state: &State) -> i16 {
+    let tackle = MOVES.get(&Choices::TACKLE).unwrap();
+    let (_, crit_damage) =
+        calculate_damage(state, &SideReference::SideOne, tackle, DamageRolls::Max).unwrap();
+    crit_damage
+}
+
+#[test]
+fn test_crit_uses_boosts_when_attack_boost_is_higher() {
+    let mut state = State::default();
+    let unboosted_crit = tackle_crit_damage(&state);
+
+    state.side_one.attack_boost = 2;
+    let boosted_crit = tackle_crit_damage(&state);
+    assert!(boosted_crit > unboosted_crit);
+
+    // screens and burn are not ignored either
+    state.side_two.side_conditions.reflect = 1;
+    let reflect_crit = tackle_crit_damage(&state);
+    assert_eq!(boosted_crit / 2, reflect_crit);
+}
+
+#[test]
+fn test_crit_ignores_boosts_when_attack_boost_is_not_higher() {
+    let mut state = State::default();
+    let unboosted_crit = tackle_crit_damage(&state);
+
+    state.side_two.defense_boost = 2;
+    state.side_two.side_conditions.reflect = 1;
+    assert_eq!(unboosted_crit, tackle_crit_damage(&state));
+
+    state.side_one.attack_boost = 2;
+    assert_eq!(unboosted_crit, tackle_crit_damage(&state));
+
+    state.side_one.attack_boost = -2;
+    state.side_two.defense_boost = 0;
+    assert_eq!(unboosted_crit, tackle_crit_damage(&state));
 }
