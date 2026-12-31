@@ -388,10 +388,12 @@ pub fn item_modify_attack_against(
     attacking_choice: &mut Choice,
     attacking_side_ref: &SideReference,
 ) {
-    let (attacking_side, defending_side) = state.get_both_sides_immutable(attacking_side_ref);
+    let (_, defending_side) = state.get_both_sides_immutable(attacking_side_ref);
     match defending_side.get_active_immutable().item {
-        Items::METALPOWDER if attacking_side.get_active_immutable().id == PokemonName::DITTO => {
-            attacking_choice.base_power /= 1.5;
+        Items::METALPOWDER if defending_side.get_active_immutable().id == PokemonName::DITTO => {
+            if attacking_choice.category == MoveCategory::Physical {
+                attacking_choice.base_power /= 2.0;
+            }
         }
         Items::SOULDEW => {
             if defending_side.get_active_immutable().id == PokemonName::LATIOS
